@@ -92,5 +92,14 @@ window.GAME_REGISTRY = [
     icon: '🐤',
     accent: '#14b8a6',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'tower-stack',
+    title: '方块叠塔',
+    description: '精准落块叠高塔，完美对齐额外加分！',
+    tags: ['休闲', '反应', '精准'],
+    icon: '🗼',
+    accent: '#6366f1',
+    addedAt: '2026-12-25'
   }
 ];

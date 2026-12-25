@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>方块叠塔 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #6366f1;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(99, 102, 241, 0.22), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(236, 72, 153, 0.12), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(99, 102, 241, 0.55);
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 58%, #6366f1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.32);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #a5b4fc;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(99, 102, 241, 0.24);
+    background: #0b1024;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.06);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #818cf8, #6366f1);
+    color: #0b1030;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(99, 102, 241, 0.3);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #c7d2fe; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #a5b4fc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">方块叠塔</h1>
+      <p class="subtitle">精准落块 · 叠得越高越好</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">层数<strong id="level-label">0</strong></div>
+    <div class="hud-item">完美<strong id="perfect-label">—</strong></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="方块叠塔游戏区域"></canvas>
+  </div>
+
+  <p class="hint">移动端点击画面落下方块；桌面端点击画面或按空格 / 回车键。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🗼</div>
+      <h2 class="panel-title" id="overlay-title">方块叠塔</h2>
+      <p class="panel-desc" id="overlay-desc">方块会在塔顶左右滑动，点击画面或按空格把它放下。只有与下方方块<b>重叠的部分</b>会保留，完全错开就失败；对准位置可触发<b>完美</b>额外加分，塔越高方块滑得越快！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var STEP = 30;          // 每层垂直间距
+  var BH = 26;            // 方块高度
+  var BASE_BOTTOM = H - 36;
+  var BASE_W = 180;
+  var BASE_SPEED = 170;   // 初始滑动速度（像素/秒）
+  var MAX_SPEED = 420;
+  var SPEED_ADD = 7;      // 每叠一层加速
+  var PERFECT_TOL = 4;    // 完美判定容差（像素）
+  var PALETTE = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#fb923c', '#facc15', '#4ade80', '#2dd4bf', '#38bdf8'];
+  var BEST_KEY = 'tower-stack-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    levelLabel: $('level-label'),
+    perfectLabel: $('perfect-label'),
+    bestScore: $('best-score'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var blocks = [];    // 已叠好的方块（世界坐标，index 0 为底座）
+  var current = null; // 正在滑动的方块 { x, w, dir }
+  var moveDir = 1;
+  var speed = BASE_SPEED;
+  var score = 0;
+  var placed = 0;
+  var perfectStreak = 0;
+  var maxPerfect = 0;
+  var camY = 0;
+  var debris = [];
+  var floats = [];
+  var spawnTimer = null;
+  var lastTime = 0;
+  var best = 0;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function colorFor(index) {
+    return PALETTE[index % PALETTE.length];
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.levelLabel.textContent = placed;
+    els.perfectLabel.textContent = perfectStreak > 0 ? 'x' + perfectStreak : '—';
+    els.bestScore.textContent = best;
+  }
+
+  // ===== 方块与物理 =====
+  function topWorldY() {
+    // 最上层方块的顶部世界坐标
+    var n = blocks.length;
+    return BASE_BOTTOM - (n - 1) * STEP - BH;
+  }
+
+  function spawnMoving() {
+    if (!blocks.length) return;
+    var top = blocks[blocks.length - 1];
+    speed = Math.min(MAX_SPEED, BASE_SPEED + placed * SPEED_ADD);
+    var x = moveDir > 0 ? 0 : W - top.w;
+    if (x < 0) x = 0;
+    if (x + top.w > W) x = W - top.w;
+    current = { x: x, w: top.w, dir: moveDir };
+  }
+
+  function addDebris(x, worldY, w, h, vx, vy, color) {
+    if (w <= 0) return;
+    debris.push({
+      x: x,
+      y: worldY,
+      w: w,
+      h: h,
+      vx: vx,
+      vy: vy,
+      rot: 0,
+      vr: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3),
+      color: color,
+      life: 2.2
+    });
+  }
+
+  function addFloat(text, x, worldY, color) {
+    floats.push({ text: text, x: x, y: worldY, color: color, life: 0.9, maxLife: 0.9 });
+  }
+
+  // ===== 落块判定 =====
+  function drop() {
+    if (phase !== 'playing' || !current) return;
+
+    var top = blocks[blocks.length - 1];
+    var prevX = top.x;
+    var prevW = top.w;
+    var x = current.x;
+    var w = current.w;
+    var newIndex = blocks.length;
+    var worldBottom = BASE_BOTTOM - newIndex * STEP;
+    var worldTop = worldBottom - BH;
+    var color = colorFor(newIndex);
+
+    var left = Math.max(x, prevX);
+    var right = Math.min(x + w, prevX + prevW);
+    var overlap = right - left;
+
+    // 完全错开：方块掉落，游戏结束
+    if (overlap <= 0) {
+      addDebris(x, worldTop, w, BH, current.dir * 90, -60, color);
+      endGame();
+      return;
+    }
+
+    if (Math.abs(x - prevX) <= PERFECT_TOL) {
+      // 完美对齐：吸附到上一块，宽度不变
+      left = prevX;
+      overlap = prevW;
+      score += 2;
+      perfectStreak += 1;
+      if (perfectStreak > maxPerfect) maxPerfect = perfectStreak;
+      addFloat('完美 +2', prevX + prevW / 2, worldTop - 8, '#fde047');
+    } else {
+      score += 1;
+      perfectStreak = 0;
+      // 悬空部分切成碎块掉落
+      if (x > prevX) {
+        addDebris(prevX + prevW, worldTop, w - overlap, BH, 80, -50, color);
+      } else {
+        addDebris(x, worldTop, w - overlap, BH, -80, -50, color);
+      }
+    }
+
+    blocks.push({ x: left, w: overlap, color: color });
+    placed += 1;
+    current = null;
+    updateHud();
+
+    clearTimeout(spawnTimer);
+    spawnTimer = setTimeout(function () {
+      if (phase !== 'playing') return;
+      moveDir = -moveDir;
+      spawnMoving();
+    }, 140);
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    // 镜头跟随塔顶
+    var targetCam = Math.max(0, 230 - topWorldY());
+    camY += (targetCam - camY) * Math.min(1, dt * 8);
+
+    // 滑动方块
+    if (current) {
+      current.x += current.dir * speed * dt;
+      if (current.x <= 0) {
+        current.x = 0;
+        current.dir = 1;
+      }
+      if (current.x + current.w >= W) {
+        current.x = W - current.w;
+        current.dir = -1;
+      }
+    }
+
+    // 碎块
+    for (var i = debris.length - 1; i >= 0; i--) {
+      var d = debris[i];
+      d.vy += 1500 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.rot += d.vr * dt;
+      d.life -= dt;
+      if (d.life <= 0 || d.y + camY > H + 120) {
+        debris.splice(i, 1);
+      }
+    }
+
+    // 飘字
+    for (var j = floats.length - 1; j >= 0; j--) {
+      var f = floats[j];
+      f.life -= dt;
+      if (f.life <= 0) {
+        floats.splice(j, 1);
+      }
+    }
+  }
+
+  // ===== 绘制 =====
+  function drawBlock(x, worldY, w, h, color, glow) {
+    if (w <= 0) return;
+    var y = worldY + camY;
+    if (y > H + 20 || y + h < -20) return;
+
+    ctx.save();
+    if (glow) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+    }
+    ctx.fillStyle = color;
+    roundRect(ctx, x, y, w, h, 6);
+    ctx.fill();
+    ctx.restore();
+
+    // 顶部高光
+    if (w > 10) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      roundRect(ctx, x + 3, y + 3, w - 6, 4, 2);
+      ctx.fill();
+      // 底部暗边
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.fillRect(x + 4, y + h - 5, w - 8, 3);
+    }
+  }
+
+  function draw() {
+    // 背景
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b1024');
+    bg.addColorStop(0.6, '#101735');
+    bg.addColorStop(1, '#151d42');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 背景水平细线
+    ctx.strokeStyle = 'rgba(165, 180, 252, 0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var ly = 20; ly < H; ly += 40) {
+      ctx.moveTo(0, ly + 0.5);
+      ctx.lineTo(W, ly + 0.5);
+    }
+    ctx.stroke();
+
+    // 已叠好的方块
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var worldY = BASE_BOTTOM - (i + 1) * STEP + (STEP - BH);
+      drawBlock(b.x, worldY, b.w, BH, b.color, i === blocks.length - 1);
+    }
+
+    // 正在滑动的方块
+    if (current && blocks.length) {
+      var mWorldY = BASE_BOTTOM - blocks.length * STEP + (STEP - BH);
+      drawBlock(current.x, mWorldY, current.w, BH, colorFor(blocks.length), true);
+    }
+
+    // 碎块
+    for (var k = 0; k < debris.length; k++) {
+      var d = debris[k];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, d.life));
+      ctx.translate(d.x + d.w / 2, d.y + camY + d.h / 2);
+      ctx.rotate(d.rot);
+      ctx.fillStyle = d.color;
+      ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+      ctx.restore();
+    }
+
+    // 飘字
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var t = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = '800 18px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y + camY - t * 34);
+      ctx.restore();
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.033) dt = 0.033;
+    if (phase === 'playing') {
+      update(dt);
+    }
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 流程控制 =====
+  function resetState() {
+    clearTimeout(spawnTimer);
+    blocks = [{ x: (W - BASE_W) / 2, w: BASE_W, color: colorFor(0) }];
+    current = null;
+    moveDir = 1;
+    speed = BASE_SPEED;
+    score = 0;
+    placed = 0;
+    perfectStreak = 0;
+    maxPerfect = 0;
+    camY = 0;
+    debris = [];
+    floats = [];
+    spawnMoving();
+    updateHud();
+  }
+
+  function startGame() {
+    resetState();
+    phase = 'playing';
+    els.overlay.hidden = true;
+  }
+
+  function endGame() {
+    phase = 'over';
+    clearTimeout(spawnTimer);
+    current = null;
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '🗼';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '游戏结束';
+    els.overlayDesc.textContent = isNewBest
+      ? '太棒了，你刷新了历史最佳成绩！'
+      : '方块没有对齐，再来一局叠得更高吧！';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + score + ' <small>分</small></div>' +
+      '<div>叠了 ' + placed + ' 层 · 最高完美连击 x' + maxPerfect + ' · 历史最佳 ' + best + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再来一局';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  canvas.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    drop();
+  });
+
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    drop();
+  }, { passive: false });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === ' ' || k === 'Spacebar' || k === 'Enter' || k === 'ArrowDown' || k === 's' || k === 'S') {
+      e.preventDefault();
+      drop();
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  resetState();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
