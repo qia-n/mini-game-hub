@@ -119,5 +119,14 @@ window.GAME_REGISTRY = [
     icon: '📦',
     accent: '#f97316',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'tetris',
+    title: '俄罗斯方块',
+    description: '旋转落下七种方块，填满整行消除得分！',
+    tags: ['街机', '经典', '益智'],
+    icon: '🧊',
+    accent: '#e879f9',
+    addedAt: '2026-12-25'
   }
 ];
