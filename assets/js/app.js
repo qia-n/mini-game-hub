@@ -45,7 +45,15 @@
     };
   }
 
-  var games = registry.filter(function (g) { return g && g.slug; }).map(normalize);
+  // 展示顺序：按 addedAt 倒序（新在前）；同一天按注册表顺序倒序（后添加的在前）
+  var games = registry.filter(function (g) { return g && g.slug; }).map(function (g, index) {
+    var item = normalize(g);
+    item.order = index;
+    return item;
+  }).sort(function (a, b) {
+    if (a.addedAt !== b.addedAt) return a.addedAt < b.addedAt ? 1 : -1;
+    return b.order - a.order;
+  });
 
   function allTags() {
     var seen = {};
