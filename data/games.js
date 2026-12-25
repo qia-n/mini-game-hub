@@ -12,4 +12,13 @@
  *   addedAt     string    上线日期 YYYY-MM-DD
  */
 window.GAME_REGISTRY = [
+  {
+    slug: 'chroma-lab',
+    title: '调色实验室',
+    description: '凭色感调出目标颜色，5 轮配色挑战你的眼力。',
+    tags: ['益智', '色感', '休闲'],
+    icon: '🎨',
+    accent: '#f59e0b',
+    addedAt: '2026-12-25'
+  }
 ];

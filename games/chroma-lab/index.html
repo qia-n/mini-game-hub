@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>调色实验室 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #f59e0b;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(245, 158, 11, 0.22), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(34, 211, 238, 0.15), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(245, 158, 11, 0.5);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fde68a 58%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fbbf24;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 倒计时条 */
+  .timer {
+    height: 8px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .timer-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    transition: width 0.1s linear, background 0.2s;
+  }
+
+  .timer-bar.low {
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+
+  /* 色块对比区 */
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .swatch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .swatch-label {
+    font-size: 12.5px;
+    color: var(--dim);
+    letter-spacing: 0.5px;
+  }
+
+  .swatch {
+    height: 112px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 10px 24px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.12s linear;
+  }
+
+  .hex {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--dim);
+  }
+
+  /* 本轮反馈 */
+  .feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    animation: pop 0.25s ease;
+  }
+
+  .feedback[hidden] { display: none; }
+
+  @keyframes pop {
+    from { transform: scale(0.97); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .fb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fb-score {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fbbf24;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-rank {
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .fb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 3px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip.good { color: #86efac; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.3); }
+  .chip.mid { color: #fde68a; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }
+  .chip.bad { color: #fca5a5; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
+
+  /* 调色滑块 */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .channel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+  }
+
+  .ch-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dim);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot.r { background: #ef4444; }
+  .dot.g { background: #22c55e; }
+  .dot.b { background: #3b82f6; }
+
+  .ch-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ch-body {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step {
+    flex: 0 0 34px;
+    height: 34px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .step:active {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  .step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #0a0c16;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #0a0c16;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+  }
+
+  input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  input[type="range"]:focus-visible {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 15px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1a1205;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.32);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+  .primary:disabled { filter: grayscale(0.5); opacity: 0.5; cursor: not-allowed; }
+
+  .hint {
+    margin: 12px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fde68a; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fbbf24;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 32px; }
+    .stage { gap: 10px; }
+    .swatch-card { padding: 12px; }
+    .swatch { height: 92px; }
+    .hud-item strong { font-size: 16px; }
+    .controls { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">调色实验室</h1>
+      <p class="subtitle">凭色感调出目标颜色 · 5 轮配色挑战</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">回合<strong id="round-label">1 / 5</strong></div>
+    <div class="hud-item">总分<strong id="total-label">0</strong></div>
+    <div class="hud-item">本轮<strong id="round-score">—</strong></div>
+  </div>
+
+  <div class="timer"><div class="timer-bar" id="timer-bar"></div></div>
+
+  <section class="stage">
+    <div class="swatch-card">
+      <span class="swatch-label">目标颜色</span>
+      <div class="swatch" id="target-swatch"></div>
+      <span class="hex" id="target-hex">#??????</span>
+    </div>
+    <div class="swatch-card">
+      <span class="swatch-label">你的配色</span>
+      <div class="swatch" id="player-swatch"></div>
+      <span class="hex" id="player-hex">#808080</span>
+    </div>
+  </section>
+
+  <section class="feedback" id="feedback" hidden>
+    <div class="fb-top">
+      <span class="fb-score" id="fb-score">0 分</span>
+      <span class="fb-rank" id="fb-rank">—</span>
+    </div>
+    <div class="fb-chips" id="fb-chips"></div>
+  </section>
+
+  <section class="controls">
+    <div class="channel">
+      <div class="ch-head">
+        <span class="ch-name"><i class="dot r"></i>红 R</span>
+        <span class="ch-val" id="r-val">128</span>
+      </div>
+      <div class="ch-body">
+        <button type="button" class="step" data-ch="r" data-delta="-1" aria-label="红色减一">−</button>
+        <input type="range" id="r-range" min="0" max="255" step="1" value="128" aria-label="红色通道" />
+        <button type="button" class="step" data-ch="r" data-delta="1" aria-label="红色加一">+</button>
+      </div>
+    </div>
+    <div class="channel">
+      <div class="ch-head">
+        <span class="ch-name"><i class="dot g"></i>绿 G</span>
+        <span class="ch-val" id="g-val">128</span>
+      </div>
+      <div class="ch-body">
+        <button type="button" class="step" data-ch="g" data-delta="-1" aria-label="绿色减一">−</button>
+        <input type="range" id="g-range" min="0" max="255" step="1" value="128" aria-label="绿色通道" />
+        <button type="button" class="step" data-ch="g" data-delta="1" aria-label="绿色加一">+</button>
+      </div>
+    </div>
+    <div class="channel">
+      <div class="ch-head">
+        <span class="ch-name"><i class="dot b"></i>蓝 B</span>
+        <span class="ch-val" id="b-val">128</span>
+      </div>
+      <div class="ch-body">
+        <button type="button" class="step" data-ch="b" data-delta="-1" aria-label="蓝色减一">−</button>
+        <input type="range" id="b-range" min="0" max="255" step="1" value="128" aria-label="蓝色通道" />
+        <button type="button" class="step" data-ch="b" data-delta="1" aria-label="蓝色加一">+</button>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" class="primary" id="main-btn">开始游戏</button>
+  <p class="hint">移动端拖动滑块或点按 ± 微调；桌面端用 Tab 切换通道、方向键调节，Enter 提交。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🎨</div>
+      <h2 class="panel-title" id="overlay-title">调色实验室</h2>
+      <p class="panel-desc" id="overlay-desc">每轮会给出一个<b>目标颜色</b>，用红、绿、蓝三支滑块调出你心中最接近的颜色。共 5 轮，每轮 25 秒，越接近得分越高（满分 100）。</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOTAL_ROUNDS = 5;
+  var ROUND_TIME = 25;
+  var MAX_DIST = 320;
+  var BEST_KEY = 'chroma-lab-best';
+  var CHANNELS = ['r', 'g', 'b'];
+
+  var state = {
+    phase: 'idle',
+    round: 0,
+    total: 0,
+    target: { r: 128, g: 128, b: 128 },
+    player: { r: 128, g: 128, b: 128 },
+    timeLeft: ROUND_TIME,
+    lastScore: null,
+    best: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    bestScore: $('best-score'),
+    roundLabel: $('round-label'),
+    totalLabel: $('total-label'),
+    roundScore: $('round-score'),
+    timerBar: $('timer-bar'),
+    targetSwatch: $('target-swatch'),
+    targetHex: $('target-hex'),
+    playerSwatch: $('player-swatch'),
+    playerHex: $('player-hex'),
+    feedback: $('feedback'),
+    fbScore: $('fb-score'),
+    fbRank: $('fb-rank'),
+    fbChips: $('fb-chips'),
+    mainBtn: $('main-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn'),
+    controls: document.querySelector('.controls'),
+    sliders: { r: $('r-range'), g: $('g-range'), b: $('b-range') },
+    values: { r: $('r-val'), g: $('g-val'), b: $('b-val') }
+  };
+
+  try {
+    state.best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    state.best = 0;
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function toHex(v) {
+    var s = Math.round(v).toString(16);
+    return s.length < 2 ? '0' + s : s;
+  }
+
+  function hexOf(c) {
+    return '#' + toHex(c.r) + toHex(c.g) + toHex(c.b);
+  }
+
+  function rgbOf(c) {
+    return 'rgb(' + Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b) + ')';
+  }
+
+  function roundRank(score) {
+    if (score >= 95) return '色神降临';
+    if (score >= 85) return '火眼金睛';
+    if (score >= 70) return '色感在线';
+    if (score >= 50) return '略有色差';
+    return '再接再厉';
+  }
+
+  function finalRank(total) {
+    if (total >= 450) return '调色大师';
+    if (total >= 380) return '色彩高手';
+    if (total >= 280) return '色感不错';
+    if (total >= 150) return '初露锋芒';
+    return '继续修炼';
+  }
+
+  // 生成目标颜色：各通道留出边界，并保证足够鲜艳（通道差 >= 45）
+  function randomTarget() {
+    var t, max, min, guard = 0;
+    do {
+      t = {
+        r: 24 + Math.floor(Math.random() * 208),
+        g: 24 + Math.floor(Math.random() * 208),
+        b: 24 + Math.floor(Math.random() * 208)
+      };
+      max = Math.max(t.r, t.g, t.b);
+      min = Math.min(t.r, t.g, t.b);
+      guard += 1;
+    } while (max - min < 45 && guard < 30);
+    return t;
+  }
+
+  function calcScore(t, p) {
+    var dr = t.r - p.r;
+    var dg = t.g - p.g;
+    var db = t.b - p.b;
+    var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    var score = Math.max(0, Math.round(100 - (dist * 100) / MAX_DIST));
+    return { score: score, dist: dist, dr: dr, dg: dg, db: db };
+  }
+
+  function renderPlayer() {
+    var p = state.player;
+    els.playerSwatch.style.backgroundColor = rgbOf(p);
+    els.playerHex.textContent = hexOf(p);
+    CHANNELS.forEach(function (ch) {
+      els.sliders[ch].value = p[ch];
+      els.values[ch].textContent = p[ch];
+    });
+    // 滑块轨道渐变随其他两个通道实时变化
+    els.sliders.r.style.background = 'linear-gradient(90deg, rgb(0,' + p.g + ',' + p.b + '), rgb(255,' + p.g + ',' + p.b + '))';
+    els.sliders.g.style.background = 'linear-gradient(90deg, rgb(' + p.r + ',0,' + p.b + '), rgb(' + p.r + ',255,' + p.b + '))';
+    els.sliders.b.style.background = 'linear-gradient(90deg, rgb(' + p.r + ',' + p.g + ',0), rgb(' + p.r + ',' + p.g + ',255))';
+  }
+
+  function renderTarget(reveal) {
+    if (state.phase === 'idle') {
+      els.targetSwatch.style.backgroundColor = '#232842';
+      els.targetHex.textContent = '#??????';
+      return;
+    }
+    els.targetSwatch.style.backgroundColor = rgbOf(state.target);
+    els.targetHex.textContent = reveal ? hexOf(state.target) : '？？？';
+  }
+
+  function renderHud() {
+    els.bestScore.textContent = state.best;
+    els.roundLabel.textContent = (state.round > 0 ? state.round : 1) + ' / ' + TOTAL_ROUNDS;
+    els.totalLabel.textContent = state.total;
+    els.roundScore.textContent = state.lastScore === null ? '—' : state.lastScore;
+  }
+
+  function renderTimer() {
+    var pct = clamp(state.timeLeft / ROUND_TIME, 0, 1) * 100;
+    els.timerBar.style.width = pct + '%';
+    els.timerBar.className = state.timeLeft <= 6 ? 'timer-bar low' : 'timer-bar';
+  }
+
+  function setControlsDisabled(disabled) {
+    CHANNELS.forEach(function (ch) {
+      els.sliders[ch].disabled = disabled;
+    });
+    var steps = document.querySelectorAll('.step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].disabled = disabled;
+    }
+  }
+
+  function showOverlay() {
+    els.overlay.hidden = false;
+  }
+
+  function hideOverlay() {
+    els.overlay.hidden = true;
+  }
+
+  function startGame() {
+    state.round = 0;
+    state.total = 0;
+    hideOverlay();
+    startRound();
+  }
+
+  function startRound() {
+    state.round += 1;
+    state.phase = 'playing';
+    state.target = randomTarget();
+    state.player = { r: 128, g: 128, b: 128 };
+    state.timeLeft = ROUND_TIME;
+    state.lastScore = null;
+    els.feedback.hidden = true;
+    els.fbChips.innerHTML = '';
+    els.mainBtn.textContent = '提交配色';
+    els.mainBtn.disabled = false;
+    setControlsDisabled(false);
+    renderTarget(false);
+    renderPlayer();
+    renderHud();
+    renderTimer();
+  }
+
+  function renderFeedback(res, timedOut) {
+    els.fbScore.textContent = res.score + ' 分';
+    els.fbRank.textContent = roundRank(res.score) + (timedOut ? ' · 时间到' : '');
+    var diffs = [
+      { label: '红', v: res.dr },
+      { label: '绿', v: res.dg },
+      { label: '蓝', v: res.db }
+    ];
+    els.fbChips.innerHTML = diffs.map(function (d) {
+      var a = Math.abs(d.v);
+      var cls = a <= 6 ? 'good' : (a <= 20 ? 'mid' : 'bad');
+      var text = d.label + ' ' + (d.v > 0 ? '+' + d.v : String(d.v));
+      if (d.v === 0) text = d.label + ' 刚好';
+      return '<span class="chip ' + cls + '">' + text + '</span>';
+    }).join('');
+    els.feedback.hidden = false;
+  }
+
+  function submitRound(timedOut) {
+    if (state.phase !== 'playing') return;
+    state.phase = 'result';
+    setControlsDisabled(true);
+    var res = calcScore(state.target, state.player);
+    state.total += res.score;
+    state.lastScore = res.score;
+    renderTarget(true);
+    renderFeedback(res, timedOut);
+    renderHud();
+    els.mainBtn.textContent = state.round < TOTAL_ROUNDS ? '下一轮' : '查看总成绩';
+    if (timedOut) {
+      els.timerBar.style.width = '0%';
+    }
+  }
+
+  function endGame() {
+    state.phase = 'over';
+    var isNewBest = state.total > state.best;
+    if (isNewBest) {
+      state.best = state.total;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(state.best));
+      } catch (e) {}
+    }
+    renderHud();
+    var rank = finalRank(state.total);
+    els.overlayIcon.textContent = state.total >= 380 ? '🏆' : '🎨';
+    els.overlayTitle.textContent = rank;
+    els.overlayDesc.textContent = state.total >= 380
+      ? '你的色感非常敏锐，目标颜色几乎分毫不差。'
+      : '多练几局，你对色彩的判断会越来越准。';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + state.total + ' <small>/ ' + (TOTAL_ROUNDS * 100) + ' 分</small></div>' +
+      '<div>' + (isNewBest ? '🎉 刷新历史最佳！' : '历史最佳：' + state.best + ' 分') + '</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再来一局';
+    showOverlay();
+  }
+
+  // 事件绑定
+  els.overlayBtn.addEventListener('click', function () {
+    startGame();
+  });
+
+  els.mainBtn.addEventListener('click', function () {
+    if (state.phase === 'playing') {
+      submitRound(false);
+    } else if (state.phase === 'result') {
+      if (state.round < TOTAL_ROUNDS) {
+        startRound();
+      } else {
+        endGame();
+      }
+    }
+  });
+
+  CHANNELS.forEach(function (ch) {
+    els.sliders[ch].addEventListener('input', function () {
+      if (state.phase !== 'playing') return;
+      state.player[ch] = parseInt(els.sliders[ch].value, 10) || 0;
+      renderPlayer();
+    });
+  });
+
+  els.controls.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.step') : null;
+    if (!btn || state.phase !== 'playing') return;
+    var ch = btn.getAttribute('data-ch');
+    var delta = parseInt(btn.getAttribute('data-delta'), 10) || 0;
+    state.player[ch] = clamp(state.player[ch] + delta, 0, 255);
+    renderPlayer();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var isEnter = e.key === 'Enter' || e.keyCode === 13;
+    if (!isEnter || state.phase !== 'playing') return;
+    var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'BUTTON') return;
+    e.preventDefault();
+    submitRound(false);
+  });
+
+  setInterval(function () {
+    if (state.phase !== 'playing') return;
+    state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+    renderTimer();
+    if (state.timeLeft <= 0) {
+      submitRound(true);
+    }
+  }, 100);
+
+  // 初始化
+  renderTarget(false);
+  renderPlayer();
+  renderHud();
+  renderTimer();
+  setControlsDisabled(true);
+  showOverlay();
+})();
+</script>
+</body>
+</html>
