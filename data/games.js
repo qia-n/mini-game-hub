@@ -1,0 +1,15 @@
+/**
+ * 游戏注册表 —— 聚合页的唯一数据源
+ *
+ * 新增游戏时在数组末尾追加一条记录（保持字段完整），slug 必须全局唯一。
+ * 字段说明：
+ *   slug        string    唯一标识，小写字母/数字/连字符，同时是目录名 games/<slug>/
+ *   title       string    游戏名称
+ *   description string    一句话简介（建议 30 字以内）
+ *   tags        string[]  玩法标签（用于聚合页筛选）
+ *   icon        string    封面 emoji
+ *   accent      string    主题色（十六进制，如 #7c5cff）
+ *   addedAt     string    上线日期 YYYY-MM-DD
+ */
+window.GAME_REGISTRY = [
+];

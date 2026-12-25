@@ -1,0 +1,147 @@
+# Agent.md — 小游戏聚合页（Mini Game Hub）
+
+> 本文件是项目的「交接说明书」。任何 agent 接手本项目前请先完整阅读本文件；每次新增游戏后必须同步更新本文件。
+
+## 1. 项目简介
+
+一个静态的小游戏聚合页：每天新增并上线一款**全新、不重复**的小游戏，自动集成到聚合页，并推送部署到 GitHub Pages。
+所有游戏均为零依赖、单文件（内联 CSS/JS）的纯前端小游戏，打开即玩，无需安装。
+
+- 项目目录：`E:\Users\admin\Documents\Trae-CN\temp_20261225_01\mini-game-hub`
+- 主分支：`main`
+- 远端仓库：待配置（GitHub 授权确认后补充）
+- 线上地址：待配置（预计 `https://<github-username>.github.io/<repo-name>/`）
+
+## 2. 技术栈
+
+| 项目 | 说明 |
+| --- | --- |
+| 页面 | 原生 HTML + CSS + JavaScript（ES5 兼容写法，无框架、无构建步骤） |
+| 数据 | `data/games.js` 中的 `window.GAME_REGISTRY`（聚合页唯一数据源） |
+| 游戏 | 每款游戏为独立目录 `games/<slug>/index.html`，内联 CSS/JS，无外部依赖、无网络请求 |
+| 校验 | Node.js 脚本 `scripts/validate-games.js`（本机 Node v14，无需 npm install） |
+| 版本管理 | Git，远端 GitHub，主分支 `main` |
+| 托管 | GitHub Pages，Source = `main` 分支 `/ (root)` 目录，静态直出，无需 Actions 构建 |
+
+## 3. 项目结构
+
+```text
+mini-game-hub/
+├─ index.html                 # 聚合页入口（头部、搜索、标签筛选、游戏网格、空状态）
+├─ Agent.md                   # 本文件：项目交接文档（必须持续维护）
+├─ .nojekyll                  # 关闭 GitHub Pages 的 Jekyll 处理，原样发布静态文件
+├─ .gitignore
+├─ assets/
+│  ├─ css/style.css           # 聚合页样式（深色主题、响应式网格）
+│  └─ js/app.js               # 聚合页逻辑：读取注册表、渲染卡片、搜索与标签筛选
+├─ data/
+│  └─ games.js                # 游戏注册表 window.GAME_REGISTRY（唯一数据源）
+├─ games/
+│  └─ <slug>/index.html       # 每款小游戏一个目录（自包含单文件）
+└─ scripts/
+   └─ validate-games.js       # 校验注册表字段、slug/名称唯一性、目录与入口文件一致性
+```
+
+## 4. 聚合页工作原理
+
+1. `index.html` 依次加载 `data/games.js` 与 `assets/js/app.js`。
+2. `app.js` 读取 `window.GAME_REGISTRY`，渲染游戏卡片，链接指向 `games/<slug>/index.html`。
+3. 卡片展示：emoji 图标、名称、简介、标签、上线日期、主题色 `accent`。
+4. 注册表为空时显示空状态；有游戏时显示搜索框与标签筛选。
+5. 无需构建、无需接口，直接静态托管。
+
+### 注册表记录格式（`data/games.js`）
+
+```js
+{
+  slug: 'snake-classic',        // 必填，唯一，小写字母/数字/连字符，同时是目录名
+  title: '经典贪吃蛇',           // 必填，游戏名称（不可与已有游戏重复）
+  description: '方向键控制小蛇吃豆，越吃越长，别撞墙。', // 必填，30 字以内
+  tags: ['街机', '反应'],        // 必填，非空数组，用于筛选
+  icon: '🐍',                   // 必填，封面 emoji
+  accent: '#22c55e',            // 必填，十六进制主题色
+  addedAt: '2026-12-26'         // 必填，上线日期 YYYY-MM-DD
+}
+```
+
+## 5. 已集成游戏清单
+
+> 新增游戏后必须在下方表格追加一行，并保持 `slug`、`title` 与 `data/games.js` 完全一致。**开发新游戏前必须先读此表，禁止与表中任何游戏重复（名称、核心玩法均不可重复）。**
+
+| 序号 | slug | 名称 | 类型 / 核心玩法 | 目录 | 上线日期 |
+| --- | --- | --- | --- | --- | --- |
+| — | — | 暂无（骨架已就绪，等待首次每日任务上线） | — | — | — |
+
+## 6. 每日新增游戏标准流程（SOP）
+
+每天 06:00 的定时任务按以下步骤执行，**每一步都要真实完成并验证**：
+
+1. **读取现状**：阅读本文件第 5 节清单、`data/games.js`、`games/` 目录，确认已有游戏（名称、slug、玩法）。
+2. **选题（防重复）**：
+   - 新游戏的名称、slug、核心玩法均不得与已有游戏重复或高度雷同；
+   - slug 采用「英文小写 + 连字符」的语义化命名，如 `2048-merge`、`whack-a-mole`；
+   - 优先选择规则简单、单局 1–3 分钟、纯前端可实现的小游戏（益智、街机、反应、记忆、文字、休闲等）。
+3. **开发游戏**：新建 `games/<slug>/index.html`，要求：
+   - 单文件自包含（内联 CSS/JS），不引用任何外部资源、CDN、图片、字体或网络接口；
+   - 移动端适配（响应式 + 触屏操作），桌面端支持键盘或鼠标；
+   - 有清晰的标题、玩法说明、开始/重开入口、分数或进度反馈；
+   - 页面内提供「返回聚合页」链接：`<a href="../../index.html">← 返回游戏大厅</a>`；
+   - 视觉风格与聚合页协调（深色背景、圆角卡片），并使用注册表中对应的 `accent` 主题色。
+4. **注册游戏**：在 `data/games.js` 的 `window.GAME_REGISTRY` 数组**末尾追加**一条记录（字段见第 4 节）。
+5. **更新本文件**：
+   - 第 5 节表格追加一行；
+   - 第 8 节「当前状态」更新游戏总数、最近更新日期、最近新增游戏。
+6. **校验**：运行 `node scripts/validate-games.js`，必须输出「校验通过」，否则修复后再继续。
+7. **本地冒烟验证**：确认新游戏文件存在、无外部链接（可 grep `http`）、聚合页能引用到它。
+8. **提交并推送**：
+   ```powershell
+   git add -A
+   git commit -m "feat(game): 新增 <游戏名称> (<slug>)"
+   git push origin main
+   ```
+9. **确认托管可访问**：等待 GitHub Pages 构建（通常 30–90 秒，可轮询），用 `curl` 检查聚合页与新游戏地址均返回 200：
+   - 聚合页：`https://<github-username>.github.io/<repo-name>/`
+   - 新游戏：`https://<github-username>.github.io/<repo-name>/games/<slug>/index.html`
+   - 若首次检查未生效，间隔 15 秒重试，最多约 5 分钟；仍失败则在最终汇报中说明。
+10. **汇报**：输出本次新增的游戏名称、slug、玩法简介、提交哈希、线上地址与验证结果。
+
+### 异常处理约定
+
+- 若 `git push` 因认证/网络失败：保留本地提交，在汇报中明确说明失败原因，不要伪造成功。
+- 若 Pages 暂未生效：本地提交与推送已完成即可视为代码已交付，在汇报中标注「Pages 尚未确认生效」。
+- 若 `validate-games.js` 失败：禁止提交，先修复问题。
+- 不要修改或删除已有游戏的目录与注册表记录（除非是修复该游戏本身的明显缺陷）。
+
+## 7. 部署与托管
+
+- **托管平台**：GitHub Pages（免费、静态、随仓库推送自动发布）
+- **发布方式**：分支直出 —— `main` 分支根目录，无构建步骤；仓库设置中 Pages → Build and deployment → Source 选择 `Deploy from a branch`，Branch 选择 `main` / `/ (root)`
+- **配置要点**：
+  - 仓库必须为 **Public**（免费账号下 Pages 仅对公开仓库开放）
+  - 根目录保留 `.nojekyll`，避免 Jekyll 处理静态资源
+  - 所有资源使用**相对路径**（如 `assets/css/style.css`、`games/<slug>/index.html`），保证在 `https://<user>.github.io/<repo>/` 子路径下正常访问
+- **访问地址**：待配置（GitHub 仓库创建并开启 Pages 后回填到本节与第 1 节）
+- **发布延迟**：推送后通常 30–90 秒生效，CDN 缓存最长约数分钟
+- **回滚**：`git revert <commit>` 后推送，或 `git reset --hard <commit> && git push --force-with-lease`（仅在明确需要时使用）
+
+## 8. 当前状态
+
+| 项目 | 状态 |
+| --- | --- |
+| 阶段 | 基础搭建完成（骨架 / 注册表 / 校验脚本 / 文档 / 本地首次提交） |
+| 已集成游戏数 | 0 |
+| 最近更新 | 2026-12-25 |
+| 最近新增游戏 | 无 |
+| GitHub 远端 | 待配置（等待用户提供账号、仓库名与授权） |
+| GitHub Pages | 待开启 |
+| 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
+
+## 9. 给接手 Agent 的注意事项
+
+1. **先读后写**：动手前先读本文件与 `data/games.js`，确认不重复。
+2. **保持零依赖**：不要引入框架、构建工具、npm 包或外部 CDN；Pages 是纯静态直出，没有构建流程。
+3. **相对路径**：聚合页在仓库根，游戏在 `games/<slug>/` 下，注意资源引用层级（游戏内返回聚合页用 `../../index.html`）。
+4. **编码**：所有文件使用 UTF-8（无 BOM），换行 LF 或 CRLF 均可（仓库开启 `core.autocrlf=true`）。
+5. **每次改动都要同步本文件**：清单、当前状态、必要时补充约定。
+6. **不要跳过校验与线上验证**：`node scripts/validate-games.js` + `curl` 检查 Pages 地址。
+7. **Git 身份**：本机已配置 `user.name` / `user.email`；推送认证方式见下节（待补充）。
