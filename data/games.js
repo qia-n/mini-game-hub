@@ -29,5 +29,14 @@ window.GAME_REGISTRY = [
     icon: '🧱',
     accent: '#22d3ee',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'lights-out',
+    title: '熄灯挑战',
+    description: '翻转灯格与相邻灯光，用最少步数熄灭全部灯。',
+    tags: ['益智', '烧脑', '解谜'],
+    icon: '💡',
+    accent: '#eab308',
+    addedAt: '2026-12-25'
   }
 ];

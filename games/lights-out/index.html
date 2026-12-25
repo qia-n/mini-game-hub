@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>熄灯挑战 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #eab308;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(234, 179, 8, 0.2), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(168, 85, 247, 0.16), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(234, 179, 8, 0.5);
+    background: rgba(234, 179, 8, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fef08a 58%, #eab308 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fde047;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 棋盘 */
+  .stage {
+    position: relative;
+    max-width: 420px;
+    margin: 0 auto 14px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .board.solved {
+    animation: solvedPulse 0.6s ease;
+  }
+
+  @keyframes solvedPulse {
+    0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.55), 0 18px 40px rgba(0, 0, 0, 0.35); }
+    100% { box-shadow: 0 0 0 24px rgba(234, 179, 8, 0), 0 18px 40px rgba(0, 0, 0, 0.35); }
+  }
+
+  .cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+  }
+
+  .cell::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26%;
+    height: 26%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    transition: width 0.18s ease, height 0.18s ease, background 0.18s ease;
+  }
+
+  .cell.on {
+    background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #fde047 45%, #eab308 100%);
+    border-color: rgba(254, 240, 138, 0.8);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.55), 0 0 44px rgba(234, 179, 8, 0.25), inset 0 -3px 8px rgba(180, 120, 0, 0.35);
+  }
+
+  .cell.on::after {
+    width: 34%;
+    height: 34%;
+    background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.2) 68%, transparent 74%);
+  }
+
+  .cell:active {
+    transform: scale(0.93);
+  }
+
+  .cell.cursor {
+    outline: 2px solid rgba(234, 179, 8, 0.85);
+    outline-offset: 3px;
+  }
+
+  /* 提示条 */
+  .toast {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(10, 14, 30, 0.86);
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    color: #fef08a;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* 辅助按钮 */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(234, 179, 8, 0.5);
+    background: rgba(234, 179, 8, 0.08);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 12px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fde047, #eab308);
+    color: #201a03;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(234, 179, 8, 0.28);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(234, 179, 8, 0.28);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fef08a; }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .board { gap: 8px; padding: 12px; }
+    .cell { border-radius: 12px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">熄灯挑战</h1>
+      <p class="subtitle">翻转灯格 · 让所有灯都熄灭</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1</strong></div>
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">步数<strong id="moves-label">0</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="board" id="board" role="group" aria-label="5 乘 5 灯格"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="reset-level">重开本关</button>
+    <button type="button" class="ghost" id="restart-game">重新开始</button>
+  </div>
+
+  <p class="hint">触屏点击灯格；桌面端可用方向键 / WASD 移动光标，空格或回车翻转。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" aria-hidden="true">💡</div>
+      <h2 class="panel-title">熄灯挑战</h2>
+      <p class="panel-desc">点击任意灯格，会同时翻转<b>它自己和上下左右</b>相邻的灯。把所有灯都熄灭即可过关；每关初始亮灯随机生成且必定有解，步数越少加分越多。</p>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SIZE = 5;
+  var TOTAL = SIZE * SIZE;
+  var BEST_KEY = 'lights-out-best';
+  var BASE_SCORE = 100;
+  var BONUS_STEP = 20;
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    board: $('board'),
+    toast: $('toast'),
+    levelLabel: $('level-label'),
+    scoreLabel: $('score-label'),
+    movesLabel: $('moves-label'),
+    bestScore: $('best-score'),
+    resetLevel: $('reset-level'),
+    restartGame: $('restart-game'),
+    overlay: $('overlay'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing
+  var locked = true;
+  var level = 1;
+  var score = 0;
+  var moves = 0;
+  var best = 0;
+  var cells = [];
+  var startGrid = [];
+  var currentTapCount = 3;
+  var cursor = { r: 0, c: 0 };
+  var cellEls = [];
+  var toastTimer = null;
+  var nextTimer = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  // ===== 工具函数 =====
+  function allOff(arr) {
+    for (var i = 0; i < TOTAL; i++) {
+      if (arr[i]) return false;
+    }
+    return true;
+  }
+
+  function toggleArr(arr, idx) {
+    var r = Math.floor(idx / SIZE);
+    var c = idx % SIZE;
+    arr[idx] = arr[idx] ? 0 : 1;
+    if (r > 0) arr[idx - SIZE] = arr[idx - SIZE] ? 0 : 1;
+    if (r < SIZE - 1) arr[idx + SIZE] = arr[idx + SIZE] ? 0 : 1;
+    if (c > 0) arr[idx - 1] = arr[idx - 1] ? 0 : 1;
+    if (c < SIZE - 1) arr[idx + 1] = arr[idx + 1] ? 0 : 1;
+  }
+
+  // 从全灭状态随机翻转若干次，保证生成的局面必定有解
+  function generatePuzzle(tapCount) {
+    var arr, lit, guard = 0;
+    do {
+      arr = [];
+      for (var i = 0; i < TOTAL; i++) arr.push(0);
+      for (var t = 0; t < tapCount; t++) {
+        toggleArr(arr, Math.floor(Math.random() * TOTAL));
+      }
+      lit = 0;
+      for (var j = 0; j < TOTAL; j++) lit += arr[j];
+      guard += 1;
+    } while (lit < 2 && guard < 40);
+    return arr;
+  }
+
+  // ===== 渲染 =====
+  function buildCells() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < TOTAL; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell';
+      btn.setAttribute('data-idx', String(i));
+      btn.setAttribute('aria-label', '第 ' + (Math.floor(i / SIZE) + 1) + ' 行第 ' + (i % SIZE + 1) + ' 列灯格');
+      btn.setAttribute('aria-pressed', 'false');
+      frag.appendChild(btn);
+      cellEls.push(btn);
+    }
+    els.board.appendChild(frag);
+  }
+
+  function updateCursor() {
+    var active = cursor.r * SIZE + cursor.c;
+    for (var i = 0; i < TOTAL; i++) {
+      if (i === active && phase === 'playing') {
+        cellEls[i].classList.add('cursor');
+      } else {
+        cellEls[i].classList.remove('cursor');
+      }
+    }
+  }
+
+  function renderBoard() {
+    for (var i = 0; i < TOTAL; i++) {
+      if (cells[i]) {
+        cellEls[i].classList.add('on');
+      } else {
+        cellEls[i].classList.remove('on');
+      }
+      cellEls[i].setAttribute('aria-pressed', cells[i] ? 'true' : 'false');
+    }
+    updateCursor();
+  }
+
+  function updateHud() {
+    els.levelLabel.textContent = level;
+    els.scoreLabel.textContent = score;
+    els.movesLabel.textContent = moves;
+    els.bestScore.textContent = best;
+  }
+
+  function toast(text) {
+    els.toast.textContent = text;
+    els.toast.className = 'toast show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      els.toast.className = 'toast';
+    }, 1200);
+  }
+
+  // ===== 游戏流程 =====
+  function startLevel() {
+    clearTimeout(nextTimer);
+    els.board.className = 'board';
+    currentTapCount = Math.min(7, 2 + level);
+    cells = generatePuzzle(currentTapCount);
+    startGrid = cells.slice();
+    moves = 0;
+    locked = false;
+    cursor = { r: 0, c: 0 };
+    renderBoard();
+    updateHud();
+  }
+
+  function startGame() {
+    phase = 'playing';
+    level = 1;
+    score = 0;
+    els.overlay.hidden = true;
+    startLevel();
+  }
+
+  function restartGame() {
+    if (phase !== 'playing') return;
+    level = 1;
+    score = 0;
+    startLevel();
+    toast('重新开始');
+  }
+
+  function restartLevel() {
+    if (phase !== 'playing' || locked) return;
+    clearTimeout(nextTimer);
+    cells = startGrid.slice();
+    moves = 0;
+    renderBoard();
+    updateHud();
+    toast('本关已重置');
+  }
+
+  function flipCell(idx) {
+    cells[idx] = cells[idx] ? 0 : 1;
+    if (cells[idx]) {
+      cellEls[idx].classList.add('on');
+    } else {
+      cellEls[idx].classList.remove('on');
+    }
+    cellEls[idx].setAttribute('aria-pressed', cells[idx] ? 'true' : 'false');
+  }
+
+  function toggleAt(idx) {
+    var r = Math.floor(idx / SIZE);
+    var c = idx % SIZE;
+    flipCell(idx);
+    if (r > 0) flipCell(idx - SIZE);
+    if (r < SIZE - 1) flipCell(idx + SIZE);
+    if (c > 0) flipCell(idx - 1);
+    if (c < SIZE - 1) flipCell(idx + 1);
+  }
+
+  function levelComplete() {
+    locked = true;
+    var bonus = Math.max(0, currentTapCount - moves) * BONUS_STEP;
+    var gained = BASE_SCORE + bonus;
+    score += gained;
+    if (score > best) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    els.board.className = 'board solved';
+    toast('第 ' + level + ' 关完成！+' + gained + ' 分');
+    nextTimer = setTimeout(function () {
+      level += 1;
+      startLevel();
+    }, 1100);
+  }
+
+  function makeMove(idx) {
+    if (phase !== 'playing' || locked) return;
+    cursor.r = Math.floor(idx / SIZE);
+    cursor.c = idx % SIZE;
+    toggleAt(idx);
+    moves += 1;
+    updateHud();
+    updateCursor();
+    if (allOff(cells)) {
+      levelComplete();
+    }
+  }
+
+  // ===== 事件绑定 =====
+  els.overlayBtn.addEventListener('click', function () {
+    startGame();
+  });
+
+  els.board.addEventListener('click', function (e) {
+    var cell = e.target.closest ? e.target.closest('.cell') : null;
+    if (!cell) return;
+    var idx = parseInt(cell.getAttribute('data-idx'), 10);
+    if (isNaN(idx)) return;
+    if (cell.blur) cell.blur();
+    makeMove(idx);
+  });
+
+  els.resetLevel.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    restartLevel();
+  });
+
+  els.restartGame.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    restartGame();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing' || locked) return;
+    var target = e.target;
+    var isCell = target && target.classList && target.classList.contains('cell');
+    var isBody = !target || target === document.body || target === document.documentElement;
+    if (!isCell && !isBody) return;
+
+    var k = e.key;
+    var handled = true;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') {
+      cursor.r = (cursor.r + SIZE - 1) % SIZE;
+    } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+      cursor.r = (cursor.r + 1) % SIZE;
+    } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      cursor.c = (cursor.c + SIZE - 1) % SIZE;
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      cursor.c = (cursor.c + 1) % SIZE;
+    } else if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
+      makeMove(cursor.r * SIZE + cursor.c);
+    } else {
+      handled = false;
+    }
+
+    if (handled) {
+      e.preventDefault();
+      updateCursor();
+    }
+  });
+
+  // ===== 初始化 =====
+  buildCells();
+  currentTapCount = Math.min(7, 2 + level);
+  cells = generatePuzzle(currentTapCount);
+  startGrid = cells.slice();
+  renderBoard();
+  updateHud();
+})();
+</script>
+</body>
+</html>
