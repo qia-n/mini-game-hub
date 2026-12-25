@@ -164,5 +164,14 @@ window.GAME_REGISTRY = [
     icon: '🌊',
     accent: '#0891b2',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'code-breaker',
+    title: '密码破译',
+    description: '10 次机会推理破译 4 色密码！',
+    tags: ['益智', '逻辑', '解谜'],
+    icon: '🔐',
+    accent: '#7c3aed',
+    addedAt: '2026-12-25'
   }
 ];
