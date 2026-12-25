@@ -56,5 +56,14 @@ window.GAME_REGISTRY = [
     icon: '🃏',
     accent: '#a855f7',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'merge-2048',
+    title: '合成 2048',
+    description: '滑动合并相同数字，向 2048 进发！',
+    tags: ['益智', '数字', '休闲'],
+    icon: '🔢',
+    accent: '#3b82f6',
+    addedAt: '2026-12-25'
   }
 ];
