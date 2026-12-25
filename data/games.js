@@ -101,5 +101,14 @@ window.GAME_REGISTRY = [
     icon: '🗼',
     accent: '#6366f1',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'maze-quest',
+    title: '迷宫寻宝',
+    description: '探索随机迷宫，集齐宝石开启传送门过关！',
+    tags: ['益智', '迷宫', '冒险'],
+    icon: '🧭',
+    accent: '#0ea5e9',
+    addedAt: '2026-12-25'
   }
 ];
