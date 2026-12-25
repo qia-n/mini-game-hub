@@ -38,5 +38,14 @@ window.GAME_REGISTRY = [
     icon: '💡',
     accent: '#eab308',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'whack-a-mole',
+    title: '地鼠快打',
+    description: '30 秒内敲中更多地鼠，连击加分，小心炸弹！',
+    tags: ['反应', '街机', '休闲'],
+    icon: '🔨',
+    accent: '#22c55e',
+    addedAt: '2026-12-25'
   }
 ];
