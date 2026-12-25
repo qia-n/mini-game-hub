@@ -110,5 +110,14 @@ window.GAME_REGISTRY = [
     icon: '🧭',
     accent: '#0ea5e9',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'sokoban',
+    title: '推箱子',
+    description: '把箱子推上目标点，挑战 6 关经典仓库番！',
+    tags: ['益智', '解谜', '经典'],
+    icon: '📦',
+    accent: '#f97316',
+    addedAt: '2026-12-25'
   }
 ];
