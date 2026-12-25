@@ -155,5 +155,14 @@ window.GAME_REGISTRY = [
     icon: '🍉',
     accent: '#10b981',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'stone-skipping',
+    title: '打水漂',
+    description: '锁定力度与角度，让石子在水面连续弹跳！',
+    tags: ['休闲', '技巧', '街机'],
+    icon: '🌊',
+    accent: '#0891b2',
+    addedAt: '2026-12-25'
   }
 ];

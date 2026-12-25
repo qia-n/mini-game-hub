@@ -87,6 +87,7 @@ mini-game-hub/
 | 14 | slide-puzzle | 数字华容道 | 益智 / 数字：3×3 / 4×4 滑块拼图，随机合法步打乱保证有解，归位高亮，记录步数与用时最佳 | `games/slide-puzzle/` | 2026-12-25 |
 | 15 | minesweeper | 扫雷 | 益智 / 解谜：9×9 / 12×12 / 16×16 三档难度，首次点击必定安全，空格自动扩散，右键 / 长按 / 插旗模式标记地雷，记录各难度最佳用时 | `games/minesweeper/` | 2026-12-25 |
 | 16 | fruit-catcher | 水果接接乐 | 街机 / 反应：移动果篮接苹果 +10 / 橙子 +15 / 西瓜 +25，连击加分，躲开炸弹（−1 命），爱心回血，速度与密度随时间提升 | `games/fruit-catcher/` | 2026-12-25 |
+| 17 | stone-skipping | 打水漂 | 休闲 / 技巧：两段式锁定力度与角度投掷石子，按入射陡峭度判定弹跳或沉没，每次弹跳 +10 分并按距离加分，累计总分记录最佳 | `games/stone-skipping/` | 2026-12-25 |
 
 ## 6. 每日新增游戏标准流程（SOP）
 
@@ -147,9 +148,9 @@ mini-game-hub/
 | 项目 | 状态 |
 | --- | --- |
 | 阶段 | 每日循环运行中（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管均已就绪） |
-| 已集成游戏数 | 16 |
+| 已集成游戏数 | 17 |
 | 最近更新 | 2026-12-25 |
-| 最近新增游戏 | 水果接接乐（`fruit-catcher`，2026-12-25） |
+| 最近新增游戏 | 打水漂（`stone-skipping`，2026-12-25） |
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |

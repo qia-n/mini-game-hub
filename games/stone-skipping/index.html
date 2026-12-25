@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>打水漂 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #0891b2;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(8, 145, 178, 0.24), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(251, 191, 36, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(8, 145, 178, 0.55);
+    background: rgba(8, 145, 178, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 58%, #0891b2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(8, 145, 178, 0.14);
+    border: 1px solid rgba(8, 145, 178, 0.36);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #67e8f9;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(8, 145, 178, 0.26);
+    background: #0a0f1e;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(8, 145, 178, 0.06);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(8, 145, 178, 0.55);
+    background: rgba(8, 145, 178, 0.08);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #22d3ee, #0891b2);
+    color: #04222b;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(8, 145, 178, 0.32);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(8, 145, 178, 0.34);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #a5f3fc; }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">打水漂</h1>
+      <p class="subtitle">锁定力度与角度 · 让石子在水面连续弹跳</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">总分<strong id="total-label">0</strong></div>
+    <div class="hud-item">弹跳<strong id="skip-label">0</strong></div>
+    <div class="hud-item">距离<strong id="dist-label">0 m</strong></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="打水漂游戏区域"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">点击画面或按空格：先锁定力度，再锁定角度。角度越平、力度越足，弹跳越多、飞得越远。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" aria-hidden="true">🌊</div>
+      <h2 class="panel-title">打水漂</h2>
+      <p class="panel-desc">点击画面或按空格先锁定<b>力度</b>，再锁定<b>角度</b>，石子就会贴着水面飞出。每次成功弹跳 <b>+10 分</b>，结束时再按飞行距离加分；角度太平或太陡都会让石子直接沉没。找准绿色甜区，试试能弹几次吧！</p>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var WATER_Y = 330;
+  var START_X = 72;
+  var START_Y = WATER_Y - 42;
+  var GRAVITY = 900;
+  var P_MAX = 100;
+  var P_SPEED = 130;       // 力度条变化速度（每秒）
+  var ANG_MIN = 12;
+  var ANG_MAX = 48;
+  var ANG_SPEED = 55;      // 角度条变化速度（度/秒）
+  var ANG_SWEET_MIN = 16;
+  var ANG_SWEET_MAX = 28;
+  var BOUNCE_THRESHOLD = 1.02; // 入射陡峭度阈值（超过则沉没）
+  var SKIP_SCORE = 10;
+  var PIXELS_PER_METER = 20;
+  var BEST_KEY = 'stone-skipping-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    totalLabel: $('total-label'),
+    skipLabel: $('skip-label'),
+    distLabel: $('dist-label'),
+    bestScore: $('best-score'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing
+  var state = 'aimPower'; // aimPower | aimAngle | flying | result
+  var totalScore = 0;
+  var best = 0;
+  var throwCount = 0;
+  var power = 0;
+  var powerDir = 1;
+  var angle = ANG_MIN;
+  var angleDir = 1;
+  var stone = null;
+  var skips = 0;
+  var maxX = START_X;
+  var sinking = false;
+  var sinkNext = false;
+  var sinkTimer = 0;
+  var resultTimer = 0;
+  var ripples = [];
+  var particles = [];
+  var floats = [];
+  var elapsed = 0;
+  var lastTime = 0;
+  var lastDistShown = -1;
+  var stars = [];
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function buildStars() {
+    stars = [];
+    for (var i = 0; i < 34; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: 12 + Math.random() * (WATER_Y - 120),
+        r: 0.6 + Math.random() * 1.3,
+        a: 0.18 + Math.random() * 0.4
+      });
+    }
+  }
+
+  // ===== 界面更新 =====
+  function currentDist() {
+    return Math.max(0, Math.round((maxX - START_X) / PIXELS_PER_METER));
+  }
+
+  function updateHud() {
+    els.totalLabel.textContent = totalScore;
+    els.skipLabel.textContent = skips;
+    els.distLabel.textContent = currentDist() + ' m';
+    els.bestScore.textContent = best;
+  }
+
+  function addRipple(x, y) {
+    ripples.push({ x: x, y: y, r: 4, maxR: 46, life: 0.8, maxLife: 0.8 });
+  }
+
+  function addSplash(x, y) {
+    for (var i = 0; i < 7; i++) {
+      var ang = -Math.PI * (0.25 + Math.random() * 0.5);
+      var sp = 60 + Math.random() * 110;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * sp * (Math.random() < 0.5 ? -1 : 1) * 0.6,
+        vy: Math.sin(ang) * sp,
+        r: 1.5 + Math.random() * 2,
+        life: 0.45,
+        maxLife: 0.45
+      });
+    }
+  }
+
+  function addFloat(text, x, y, color) {
+    floats.push({ text: text, x: x, y: y, color: color, life: 1.0, maxLife: 1.0 });
+  }
+
+  // ===== 投掷流程 =====
+  function advance() {
+    if (phase !== 'playing') return;
+    if (state === 'aimPower') {
+      state = 'aimAngle';
+      angle = ANG_MIN;
+      angleDir = 1;
+    } else if (state === 'aimAngle') {
+      throwStone();
+    }
+  }
+
+  function throwStone() {
+    var vx = 110 + power * 3.4;
+    var rad = angle * Math.PI / 180;
+    var vy = -vx * Math.tan(rad);
+    stone = { x: START_X, y: START_Y, vx: vx, vy: vy, rot: 0, spin: -(8 + vx * 0.03) };
+    skips = 0;
+    maxX = START_X;
+    sinking = false;
+    sinkNext = false;
+    sinkTimer = 0;
+    lastDistShown = 0;
+    throwCount += 1;
+    state = 'flying';
+    updateHud();
+  }
+
+  function endThrow() {
+    if (state !== 'flying') return;
+    var dist = currentDist();
+    var gained = skips * SKIP_SCORE + dist;
+    totalScore += gained;
+    if (totalScore > best) {
+      best = totalScore;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    addFloat('弹跳 ' + skips + ' 次 · ' + dist + ' 米  +' + gained, W / 2, WATER_Y - 74, '#fde68a');
+    stone = null;
+    state = 'result';
+    resultTimer = 1.05;
+    updateHud();
+  }
+
+  function resetThrow() {
+    state = 'aimPower';
+    power = 0;
+    powerDir = 1;
+    angle = ANG_MIN;
+    angleDir = 1;
+    skips = 0;
+    maxX = START_X;
+    sinking = false;
+    sinkNext = false;
+    sinkTimer = 0;
+    stone = null;
+    lastDistShown = -1;
+    updateHud();
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    elapsed += dt;
+
+    if (state === 'aimPower') {
+      power += powerDir * P_SPEED * dt;
+      if (power >= P_MAX) {
+        power = P_MAX;
+        powerDir = -1;
+      }
+      if (power <= 0) {
+        power = 0;
+        powerDir = 1;
+      }
+    } else if (state === 'aimAngle') {
+      angle += angleDir * ANG_SPEED * dt;
+      if (angle >= ANG_MAX) {
+        angle = ANG_MAX;
+        angleDir = -1;
+      }
+      if (angle <= ANG_MIN) {
+        angle = ANG_MIN;
+        angleDir = 1;
+      }
+    }
+
+    if (state === 'flying' && stone) {
+      stone.vy += GRAVITY * dt;
+      stone.x += stone.vx * dt;
+      stone.y += stone.vy * dt;
+      stone.rot += stone.spin * dt;
+
+      if (stone.x > maxX) maxX = stone.x;
+      var distNow = currentDist();
+      if (distNow !== lastDistShown) {
+        lastDistShown = distNow;
+        els.distLabel.textContent = distNow + ' m';
+      }
+
+      if (stone.x > W + 30) {
+        endThrow();
+      } else if (!sinking && stone.y >= WATER_Y && stone.vy > 0) {
+        if (!sinkNext) {
+          var steep = stone.vy / Math.max(1, Math.abs(stone.vx));
+          if (steep < BOUNCE_THRESHOLD) {
+            // 成功弹跳
+            stone.y = WATER_Y;
+            var factor = Math.max(0.2, 0.66 - steep * 0.36);
+            stone.vy = -stone.vy * factor;
+            stone.vx *= 0.92;
+            skips += 1;
+            addRipple(stone.x, WATER_Y);
+            addSplash(stone.x, WATER_Y);
+            addFloat('+' + SKIP_SCORE, stone.x, WATER_Y - 30, '#7dd3fc');
+            updateHud();
+            if (Math.abs(stone.vy) < 28 || Math.abs(stone.vx) < 50) {
+              sinkNext = true;
+            }
+          } else {
+            // 入射角度过陡，直接沉没
+            stone.y = WATER_Y;
+            sinking = true;
+            sinkTimer = 0;
+            addRipple(stone.x, WATER_Y);
+            addSplash(stone.x, WATER_Y);
+          }
+        } else {
+          // 能量不足，下一次触水沉没
+          stone.y = WATER_Y;
+          sinking = true;
+          sinkTimer = 0;
+          addRipple(stone.x, WATER_Y);
+        }
+      }
+
+      if (sinking) {
+        sinkTimer += dt;
+        if (stone.y > WATER_Y + 70 || sinkTimer > 0.75) {
+          endThrow();
+        }
+      }
+    }
+
+    if (state === 'result') {
+      resultTimer -= dt;
+      if (resultTimer <= 0) resetThrow();
+    }
+
+    // 涟漪
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var rp = ripples[i];
+      rp.life -= dt;
+      rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 5);
+      if (rp.life <= 0) ripples.splice(i, 1);
+    }
+
+    // 水花
+    for (var p = particles.length - 1; p >= 0; p--) {
+      var pt = particles[p];
+      pt.vy += 620 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(p, 1);
+    }
+
+    // 飘字
+    for (var f = floats.length - 1; f >= 0; f--) {
+      floats[f].life -= dt;
+      if (floats[f].life <= 0) floats.splice(f, 1);
+    }
+  }
+
+  // ===== 绘制 =====
+  function drawScene() {
+    // 天空
+    var sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
+    sky.addColorStop(0, '#081226');
+    sky.addColorStop(0.55, '#12324e');
+    sky.addColorStop(1, '#2a6470');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, WATER_Y);
+
+    // 星星
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = '#e2f7ff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 落日
+    var sunX = 330;
+    var sunY = WATER_Y - 26;
+    var sg = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 54);
+    sg.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+    sg.addColorStop(0.3, 'rgba(251, 191, 36, 0.55)');
+    sg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 远山剪影
+    ctx.fillStyle = '#0d2438';
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y);
+    ctx.lineTo(0, WATER_Y - 22);
+    ctx.quadraticCurveTo(60, WATER_Y - 58, 130, WATER_Y - 28);
+    ctx.quadraticCurveTo(190, WATER_Y - 54, 260, WATER_Y - 24);
+    ctx.quadraticCurveTo(330, WATER_Y - 44, W, WATER_Y - 18);
+    ctx.lineTo(W, WATER_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 水面
+    var wg = ctx.createLinearGradient(0, WATER_Y, 0, H);
+    wg.addColorStop(0, '#0e4a5e');
+    wg.addColorStop(0.45, '#0a3247');
+    wg.addColorStop(1, '#061e2e');
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
+
+    // 水波
+    for (var row = 0; row < 10; row++) {
+      var wy = WATER_Y + 16 + row * 24;
+      var alpha = 0.05 + row * 0.008;
+      ctx.strokeStyle = 'rgba(165, 243, 252, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (var wx = -20; wx < W + 20; wx += 46) {
+        var off = Math.sin(elapsed * 1.4 + row * 1.3 + wx * 0.02) * 9;
+        ctx.moveTo(wx + off, wy);
+        ctx.lineTo(wx + off + 24, wy);
+      }
+      ctx.stroke();
+    }
+
+    // 落日倒影
+    for (var ry = 0; ry < 7; ry++) {
+      var yy = WATER_Y + 10 + ry * 20;
+      var ww = 46 - ry * 4 + Math.sin(elapsed * 2 + ry) * 6;
+      ctx.fillStyle = 'rgba(253, 230, 138, ' + (0.28 - ry * 0.03).toFixed(3) + ')';
+      roundRect(ctx, sunX - ww / 2, yy, ww, 4, 2);
+      ctx.fill();
+    }
+
+    // 岸边石台
+    ctx.fillStyle = '#12263a';
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y + 10);
+    ctx.lineTo(0, WATER_Y - 50);
+    ctx.lineTo(56, WATER_Y - 50);
+    ctx.lineTo(90, WATER_Y - 36);
+    ctx.lineTo(98, WATER_Y + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(165, 243, 252, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y - 50);
+    ctx.lineTo(56, WATER_Y - 50);
+    ctx.lineTo(90, WATER_Y - 36);
+    ctx.stroke();
+  }
+
+  function drawStone(x, y, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(226, 232, 240, 0.45)';
+    ctx.shadowBlur = 8;
+    var g = ctx.createLinearGradient(-12, -6, 12, 6);
+    g.addColorStop(0, '#e2e8f0');
+    g.addColorStop(0.5, '#94a3b8');
+    g.addColorStop(1, '#475569');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(x - 3, y - 2, 4, 1.4, rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawMeters() {
+    if (state === 'flying') return;
+
+    var barX = 76;
+    var barW = 236;
+    var barH = 14;
+    var y1 = H - 96;
+    var y2 = H - 56;
+    var pActive = state === 'aimPower';
+    var aActive = state === 'aimAngle';
+
+    ctx.font = '700 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textBaseline = 'middle';
+
+    // 力度
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pActive ? '#e0f2fe' : 'rgba(154, 163, 199, 0.8)';
+    ctx.fillText('力度', 38, y1 + barH / 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    roundRect(ctx, barX, y1, barW, barH, 7);
+    ctx.fill();
+    var pf = power / P_MAX;
+    if (pf > 0.01) {
+      var pg = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      pg.addColorStop(0, '#34d399');
+      pg.addColorStop(0.6, '#fbbf24');
+      pg.addColorStop(1, '#ef4444');
+      ctx.save();
+      if (pActive) {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 10;
+      }
+      ctx.globalAlpha = pActive ? 1 : 0.5;
+      ctx.fillStyle = pg;
+      roundRect(ctx, barX, y1, Math.max(barH, barW * pf), barH, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 力度游标
+    var pmx = barX + barW * pf;
+    ctx.fillStyle = pActive ? '#ffffff' : 'rgba(255, 255, 255, 0.5)';
+    roundRect(ctx, pmx - 2, y1 - 4, 4, barH + 8, 2);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pActive ? '#e0f2fe' : 'rgba(154, 163, 199, 0.8)';
+    ctx.fillText(Math.round(power) + '', barX + barW + 8, y1 + barH / 2);
+
+    // 角度
+    ctx.textAlign = 'center';
+    ctx.fillStyle = aActive ? '#e0f2fe' : 'rgba(154, 163, 199, 0.8)';
+    ctx.fillText('角度', 38, y2 + barH / 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    roundRect(ctx, barX, y2, barW, barH, 7);
+    ctx.fill();
+    // 甜区
+    var s1 = (ANG_SWEET_MIN - ANG_MIN) / (ANG_MAX - ANG_MIN);
+    var s2 = (ANG_SWEET_MAX - ANG_MIN) / (ANG_MAX - ANG_MIN);
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+    roundRect(ctx, barX + barW * s1, y2, barW * (s2 - s1), barH, 5);
+    ctx.fill();
+    // 角度填充
+    var af = (angle - ANG_MIN) / (ANG_MAX - ANG_MIN);
+    if (af > 0.005) {
+      ctx.save();
+      if (aActive) {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 10;
+      }
+      ctx.globalAlpha = aActive ? 1 : 0.5;
+      ctx.fillStyle = '#38bdf8';
+      roundRect(ctx, barX, y2, Math.max(barH, barW * af), barH, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    var amx = barX + barW * af;
+    ctx.fillStyle = aActive ? '#ffffff' : 'rgba(255, 255, 255, 0.5)';
+    roundRect(ctx, amx - 2, y2 - 4, 4, barH + 8, 2);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = aActive ? '#e0f2fe' : 'rgba(154, 163, 199, 0.8)';
+    ctx.fillText(Math.round(angle) + '°', barX + barW + 8, y2 + barH / 2);
+
+    // 操作提示
+    if (state === 'aimPower' || state === 'aimAngle') {
+      var tip = state === 'aimPower' ? '点击画面 / 按空格 锁定力度' : '点击画面 / 按空格 锁定角度';
+      ctx.textAlign = 'center';
+      ctx.font = '700 15px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      var tw = ctx.measureText(tip).width;
+      var bw = tw + 30;
+      var bx = (W - bw) / 2;
+      var by = 16;
+      ctx.fillStyle = 'rgba(6, 16, 30, 0.72)';
+      roundRect(ctx, bx, by, bw, 32, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, bx + 0.5, by + 0.5, bw - 1, 31, 15);
+      ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tip, W / 2, by + 17);
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawScene();
+
+    // 涟漪
+    for (var i = 0; i < ripples.length; i++) {
+      var rp = ripples[i];
+      var a = Math.max(0, rp.life / rp.maxLife);
+      ctx.strokeStyle = 'rgba(165, 243, 252, ' + (a * 0.75).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 水花
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      var pa = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = 'rgba(186, 230, 253, ' + (pa * 0.9).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 石子
+    if (state === 'flying' && stone) {
+      if (sinking) {
+        var fade = Math.max(0, 1 - (stone.y - WATER_Y) / 70);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        drawStone(stone.x, stone.y, stone.rot);
+        ctx.restore();
+      } else {
+        drawStone(stone.x, stone.y, stone.rot);
+      }
+    } else if (state !== 'result') {
+      drawStone(START_X, START_Y + Math.sin(elapsed * 3) * 1.5, 0);
+    }
+
+    // 弹跳飘字
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var t = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = '800 16px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ft.text, ft.x, ft.y - t * 30);
+      ctx.restore();
+    }
+
+    drawMeters();
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    if (phase === 'playing') {
+      update(dt);
+    }
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    totalScore = 0;
+    throwCount = 0;
+    ripples = [];
+    particles = [];
+    floats = [];
+    resetThrow();
+    phase = 'playing';
+    els.overlay.hidden = true;
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    totalScore = 0;
+    ripples = [];
+    particles = [];
+    floats = [];
+    resetThrow();
+  });
+
+  canvas.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    advance();
+  });
+
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    advance();
+  }, { passive: false });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+      e.preventDefault();
+      advance();
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  buildStars();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
