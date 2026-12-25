@@ -47,5 +47,14 @@ window.GAME_REGISTRY = [
     icon: '🔨',
     accent: '#22c55e',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'memory-flip',
+    title: '记忆翻牌',
+    description: '60 秒翻牌配对，连击加分，清空整副奖励时间。',
+    tags: ['记忆', '休闲', '益智'],
+    icon: '🃏',
+    accent: '#a855f7',
+    addedAt: '2026-12-25'
   }
 ];

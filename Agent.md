@@ -74,6 +74,7 @@ mini-game-hub/
 | 2 | neon-breaker | 霓虹打砖块 | 街机 / 弹球：拖动挡板反弹小球击碎砖块，3 条命，清空进下一关并逐关提速 | `games/neon-breaker/` | 2026-12-25 |
 | 3 | lights-out | 熄灯挑战 | 益智 / 解谜：5×5 灯格，点击翻转自身与上下左右，全部熄灭过关，步数越少得分越高 | `games/lights-out/` | 2026-12-25 |
 | 4 | whack-a-mole | 地鼠快打 | 反应 / 街机：30 秒九宫格打地鼠，普通 +10、金色 +30、炸弹 −20 并断连击，连击有额外加分 | `games/whack-a-mole/` | 2026-12-25 |
+| 5 | memory-flip | 记忆翻牌 | 记忆 / 休闲：4×4 卡牌配对，60 秒限时，开局预览、连击加分，清空整副 +60 分并奖励 15 秒 | `games/memory-flip/` | 2026-12-25 |
 
 ## 6. 每日新增游戏标准流程（SOP）
 
@@ -134,9 +135,9 @@ mini-game-hub/
 | 项目 | 状态 |
 | --- | --- |
 | 阶段 | 每日循环运行中（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管均已就绪） |
-| 已集成游戏数 | 4 |
+| 已集成游戏数 | 5 |
 | 最近更新 | 2026-12-25 |
-| 最近新增游戏 | 地鼠快打（`whack-a-mole`，2026-12-25） |
+| 最近新增游戏 | 记忆翻牌（`memory-flip`，2026-12-25） |
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
