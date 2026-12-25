@@ -20,5 +20,14 @@ window.GAME_REGISTRY = [
     icon: '🎨',
     accent: '#f59e0b',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'neon-breaker',
+    title: '霓虹打砖块',
+    description: '拖动挡板弹球击碎霓虹砖块，清空进入下一关。',
+    tags: ['街机', '反应', '弹球'],
+    icon: '🧱',
+    accent: '#22d3ee',
+    addedAt: '2026-12-25'
   }
 ];

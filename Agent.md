@@ -71,6 +71,7 @@ mini-game-hub/
 | 序号 | slug | 名称 | 类型 / 核心玩法 | 目录 | 上线日期 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | chroma-lab | 调色实验室 | 益智 / 色感：观察目标色块，用 R/G/B 滑块调出最接近的颜色，5 轮限时计分 | `games/chroma-lab/` | 2026-12-25 |
+| 2 | neon-breaker | 霓虹打砖块 | 街机 / 弹球：拖动挡板反弹小球击碎砖块，3 条命，清空进下一关并逐关提速 | `games/neon-breaker/` | 2026-12-25 |
 
 ## 6. 每日新增游戏标准流程（SOP）
 
@@ -131,9 +132,9 @@ mini-game-hub/
 | 项目 | 状态 |
 | --- | --- |
 | 阶段 | 每日循环运行中（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管均已就绪） |
-| 已集成游戏数 | 1 |
+| 已集成游戏数 | 2 |
 | 最近更新 | 2026-12-25 |
-| 最近新增游戏 | 调色实验室（`chroma-lab`，2026-12-25） |
+| 最近新增游戏 | 霓虹打砖块（`neon-breaker`，2026-12-25） |
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
