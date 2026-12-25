@@ -83,5 +83,14 @@ window.GAME_REGISTRY = [
     icon: '🧮',
     accent: '#f43f5e',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'pixel-bird',
+    title: '像素小鸟',
+    description: '点击扇动翅膀，穿过管道间隙，越飞越快！',
+    tags: ['休闲', '反应', '街机'],
+    icon: '🐤',
+    accent: '#14b8a6',
+    addedAt: '2026-12-25'
   }
 ];

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>像素小鸟 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #14b8a6;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(20, 184, 166, 0.2), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(250, 204, 21, 0.12), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(20, 184, 166, 0.55);
+    background: rgba(20, 184, 166, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #99f6e4 58%, #14b8a6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(20, 184, 166, 0.12);
+    border: 1px solid rgba(20, 184, 166, 0.32);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #5eead4;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(20, 184, 166, 0.22);
+    background: #0b1626;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(20, 184, 166, 0.06);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #5eead4, #14b8a6);
+    color: #04231f;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(20, 184, 166, 0.28);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #99f6e4; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #5eead4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">像素小鸟</h1>
+      <p class="subtitle">点击扇动翅膀 · 穿过管道 · 越飞越快</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">用时<strong id="time-label">0</strong></div>
+    <div class="hud-item">速度<strong id="speed-label">x1</strong></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="像素小鸟游戏区域"></canvas>
+  </div>
+
+  <p class="hint">移动端点击画面扇动翅膀；桌面端点击画面或按空格 / ↑ 键。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🐤</div>
+      <h2 class="panel-title" id="overlay-title">像素小鸟</h2>
+      <p class="panel-desc" id="overlay-desc">点击画面或按空格让小鸟<b>扇动翅膀</b>，穿过一对对管道间隙即可得分。每通过一根管道速度都会加快，撞到管道或落到地面游戏结束。</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var GROUND_Y = H - 56;
+  var BIRD_X = 112;
+  var BIRD_R = 13;
+  var GRAVITY = 1500;
+  var FLAP_V = -420;
+  var MAX_FALL = 720;
+  var BASE_SPEED = 150;
+  var MAX_SPEED_ADD = 85;
+  var PIPE_W = 64;
+  var PIPE_CAP = 12;
+  var PIPE_SPACING = 215;
+  var PIPE_GAP_BASE = 156;
+  var PIPE_GAP_MIN = 128;
+  var BEST_KEY = 'pixel-bird-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    timeLabel: $('time-label'),
+    speedLabel: $('speed-label'),
+    bestScore: $('best-score'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var started = false;
+  var bird = { y: H * 0.42, vy: 0, rot: 0 };
+  var pipes = [];
+  var score = 0;
+  var elapsed = 0;
+  var speed = BASE_SPEED;
+  var lastShownSec = -1;
+  var lastTime = 0;
+  var best = 0;
+  var stars = [];
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function buildStars() {
+    stars = [];
+    for (var i = 0; i < 42; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * (GROUND_Y - 40),
+        r: 0.6 + Math.random() * 1.4,
+        a: 0.25 + Math.random() * 0.5
+      });
+    }
+  }
+
+  function circleHitsRect(cx, cy, cr, rx, ry, rw, rh) {
+    if (rw <= 0 || rh <= 0) return false;
+    var nx = cx < rx ? rx : (cx > rx + rw ? rx + rw : cx);
+    var ny = cy < ry ? ry : (cy > ry + rh ? ry + rh : cy);
+    var dx = cx - nx;
+    var dy = cy - ny;
+    return dx * dx + dy * dy <= cr * cr;
+  }
+
+  // ===== 界面更新 =====
+  function speedLevel() {
+    return 1 + Math.floor(Math.min(MAX_SPEED_ADD, score * 3) / 20);
+  }
+
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.speedLabel.textContent = 'x' + speedLevel();
+    els.bestScore.textContent = best;
+  }
+
+  function updateTimeLabel() {
+    els.timeLabel.textContent = Math.floor(elapsed);
+  }
+
+  // ===== 管道 =====
+  function makePipe(x) {
+    var gap = Math.max(PIPE_GAP_MIN, PIPE_GAP_BASE - score * 1.5);
+    var minTop = 80;
+    var maxTop = GROUND_Y - gap - 80;
+    var gapY = randInt(minTop, maxTop);
+    return { x: x, gapY: gapY, gap: gap, passed: false };
+  }
+
+  // ===== 游戏逻辑 =====
+  function resetState() {
+    started = false;
+    bird.y = H * 0.42;
+    bird.vy = 0;
+    bird.rot = 0;
+    pipes = [];
+    score = 0;
+    elapsed = 0;
+    speed = BASE_SPEED;
+    lastShownSec = -1;
+    updateHud();
+    updateTimeLabel();
+  }
+
+  function flap() {
+    if (phase !== 'playing') return;
+    if (!started) {
+      started = true;
+      bird.vy = FLAP_V;
+      pipes.push(makePipe(W + 60));
+      return;
+    }
+    bird.vy = FLAP_V;
+  }
+
+  function update(dt) {
+    elapsed += dt;
+
+    if (!started) {
+      bird.y = H * 0.42 + Math.sin(elapsed * 4) * 8;
+      bird.vy = 0;
+      bird.rot = 0;
+    } else {
+      bird.vy += GRAVITY * dt;
+      if (bird.vy > MAX_FALL) bird.vy = MAX_FALL;
+      bird.y += bird.vy * dt;
+      if (bird.y - BIRD_R < 0) {
+        bird.y = BIRD_R;
+        if (bird.vy < 0) bird.vy = 0;
+      }
+      bird.rot = Math.max(-0.5, Math.min(1.1, bird.vy / 520));
+
+      speed = BASE_SPEED + Math.min(MAX_SPEED_ADD, score * 3);
+
+      for (var i = 0; i < pipes.length; i++) {
+        var p = pipes[i];
+        p.x -= speed * dt;
+
+        if (!p.passed && p.x + PIPE_W < BIRD_X - BIRD_R) {
+          p.passed = true;
+          score += 1;
+          updateHud();
+        }
+
+        // 上管道 / 下管道碰撞
+        if (circleHitsRect(BIRD_X, bird.y, BIRD_R, p.x, 0, PIPE_W, p.gapY) ||
+            circleHitsRect(BIRD_X, bird.y, BIRD_R, p.x, p.gapY + p.gap, PIPE_W, GROUND_Y - (p.gapY + p.gap))) {
+          endGame();
+          return;
+        }
+      }
+
+      while (pipes.length && pipes[0].x + PIPE_W < -10) {
+        pipes.shift();
+      }
+
+      if (!pipes.length || pipes[pipes.length - 1].x < W - PIPE_SPACING) {
+        var nx = pipes.length ? pipes[pipes.length - 1].x + PIPE_SPACING : W + 60;
+        pipes.push(makePipe(nx));
+      }
+
+      if (bird.y + BIRD_R >= GROUND_Y) {
+        bird.y = GROUND_Y - BIRD_R;
+        endGame();
+        return;
+      }
+    }
+
+    var sec = Math.floor(elapsed);
+    if (sec !== lastShownSec) {
+      lastShownSec = sec;
+      updateTimeLabel();
+    }
+  }
+
+  // ===== 绘制 =====
+  function drawPipe(p) {
+    var topH = p.gapY;
+    var botY = p.gapY + p.gap;
+    var botH = GROUND_Y - botY;
+
+    var grad = ctx.createLinearGradient(p.x, 0, p.x + PIPE_W, 0);
+    grad.addColorStop(0, '#0f766e');
+    grad.addColorStop(0.5, '#2dd4bf');
+    grad.addColorStop(1, '#0d9488');
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(20, 184, 166, 0.55)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = grad;
+
+    roundRect(ctx, p.x, 0, PIPE_W, topH, 8);
+    ctx.fill();
+    roundRect(ctx, p.x, botY, PIPE_W, botH, 8);
+    ctx.fill();
+
+    // 管口加宽
+    ctx.shadowBlur = 0;
+    roundRect(ctx, p.x - PIPE_CAP, topH - 20, PIPE_W + PIPE_CAP * 2, 20, 6);
+    ctx.fill();
+    roundRect(ctx, p.x - PIPE_CAP, botY, PIPE_W + PIPE_CAP * 2, 20, 6);
+    ctx.fill();
+    ctx.restore();
+
+    // 高光
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(p.x + 9, 0, 6, Math.max(0, topH - 22));
+    ctx.fillRect(p.x + 9, botY + 22, 6, Math.max(0, botH - 22));
+  }
+
+  function drawBird() {
+    ctx.save();
+    ctx.translate(BIRD_X, bird.y);
+    ctx.rotate(bird.rot);
+
+    // 身体
+    ctx.save();
+    ctx.shadowColor = 'rgba(250, 204, 21, 0.6)';
+    ctx.shadowBlur = 14;
+    var bg = ctx.createRadialGradient(-4, -5, 2, 0, 0, BIRD_R + 2);
+    bg.addColorStop(0, '#fef9c3');
+    bg.addColorStop(0.55, '#fde047');
+    bg.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 翅膀（随时间上下扇动）
+    var wing = Math.sin(elapsed * 22) * 4;
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.ellipse(-4, 2 + wing, 7, 4.5, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 眼睛
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(5, -4, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(6.4, -4, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 鸟喙
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(11, -1);
+    ctx.lineTo(21, 2.5);
+    ctx.lineTo(11, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function draw() {
+    // 夜空背景
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#081422');
+    sky.addColorStop(0.55, '#0d2436');
+    sky.addColorStop(1, '#123647');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 星星
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = '#e2f7ff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 管道
+    for (var p = 0; p < pipes.length; p++) {
+      drawPipe(pipes[p]);
+    }
+
+    // 地面
+    ctx.fillStyle = '#081420';
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.fillStyle = 'rgba(20, 184, 166, 0.55)';
+    ctx.fillRect(0, GROUND_Y, W, 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    for (var gx = 0; gx < W; gx += 28) {
+      ctx.fillRect(gx, GROUND_Y + 10, 14, 4);
+    }
+
+    drawBird();
+
+    // 等待起飞的提示
+    if (phase === 'playing' && !started) {
+      var blink = 0.55 + Math.sin(elapsed * 5) * 0.25;
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = '#e2f7ff';
+      ctx.font = '700 16px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('点击画面 / 按空格 扇动翅膀', W / 2, 140);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.033) dt = 0.033;
+    if (phase === 'playing') {
+      update(dt);
+    }
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    resetState();
+    phase = 'playing';
+    els.overlay.hidden = true;
+  }
+
+  function endGame() {
+    phase = 'over';
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '🐤';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '游戏结束';
+    els.overlayDesc.textContent = isNewBest
+      ? '太棒了，你刷新了历史最佳成绩！'
+      : '小鸟撞到了障碍，再来一局飞得更远吧！';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + score + ' <small>分</small></div>' +
+      '<div>穿过 ' + score + ' 根管道 · 用时 ' + Math.floor(elapsed) + ' 秒 · 历史最佳 ' + best + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再来一局';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  canvas.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    flap();
+  });
+
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    flap();
+  }, { passive: false });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'Enter') {
+      e.preventDefault();
+      flap();
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  buildStars();
+  resetState();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
