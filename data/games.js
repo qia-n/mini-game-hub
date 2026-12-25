@@ -173,5 +173,14 @@ window.GAME_REGISTRY = [
     icon: '🔐',
     accent: '#7c3aed',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'connect-four',
+    title: '四子棋',
+    description: '人机对战四子棋，横竖斜先连成四子者胜！',
+    tags: ['策略', '对战', '益智'],
+    icon: '🎯',
+    accent: '#2563eb',
+    addedAt: '2026-12-25'
   }
 ];

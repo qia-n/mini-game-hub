@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>四子棋 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #2563eb;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(37, 99, 235, 0.24), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(239, 68, 68, 0.12), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(37, 99, 235, 0.55);
+    background: rgba(37, 99, 235, 0.1);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #bfdbfe 58%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.38);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #bfdbfe;
+    font-size: 14px;
+    margin: 0 2px;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 6px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 17px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  #status-label { font-size: 14.5px; color: #bfdbfe; }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(37, 99, 235, 0.28);
+    background: #0a0f1e;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(37, 99, 235, 0.06);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(37, 99, 235, 0.55);
+    background: rgba(37, 99, 235, 0.1);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #60a5fa, #2563eb);
+    color: #0b1e4d;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.34);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.07); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(37, 99, 235, 0.36);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #bfdbfe; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #93c5fd;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 15px; }
+    #status-label { font-size: 13px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">四子棋</h1>
+      <p class="subtitle">人机对战 · 横竖斜先连成四子者胜</p>
+    </div>
+    <div class="best">你执<strong>🔴</strong>先手</div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">步数<strong id="moves-label">0</strong></div>
+    <div class="hud-item">状态<strong id="status-label">准备开始</strong></div>
+    <div class="hud-item">胜 / 负 / 平<strong id="record-label">0 / 0 / 0</strong></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="420" aria-label="四子棋游戏区域"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">点击或点按某一列放下红棋；桌面端也可用 ←/→ 选择列、空格或回车落子。电脑执黄棋。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🎯</div>
+      <h2 class="panel-title" id="overlay-title">四子棋</h2>
+      <p class="panel-desc" id="overlay-desc">你执<b>红棋先手</b>，电脑执黄棋。点击某一列，棋子会落到该列最底部的空位；横、竖、斜任意方向先连成 <b>4 颗</b>就获胜！小心别让电脑抢先连成四子，也要学会制造「双重威胁」哦。</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var COLS = 7;
+  var ROWS = 6;
+  var CELL = 56;
+  var W = 420;
+  var H = 420;
+  var BOARD_W = COLS * CELL;   // 392
+  var BOARD_H = ROWS * CELL;   // 336
+  var BOARD_X = (W - BOARD_W) / 2; // 14
+  var BOARD_Y = 62;
+  var DISC_R = 21;
+  var DROP_SPEED = 2500;       // 落子动画速度（像素/秒）
+  var AI_DELAY = 420;          // 电脑思考延迟（毫秒）
+  var RECORD_KEY = 'connect-four-record';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    movesLabel: $('moves-label'),
+    statusLabel: $('status-label'),
+    recordLabel: $('record-label'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | won | lost | draw
+  var board = [];
+  var turn = 1;          // 1 = 玩家（红），2 = 电脑（黄）
+  var moves = 0;
+  var anim = null;       // 落子动画 { col, row, color, y, targetY }
+  var aiTimer = null;
+  var endTimer = null;
+  var winningCells = [];
+  var hoverCol = 3;
+  var elapsed = 0;
+  var lastTime = 0;
+  var record = { w: 0, l: 0, d: 0 };
+
+  try {
+    var raw = window.localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      var r = JSON.parse(raw);
+      if (r && typeof r.w === 'number') record.w = r.w;
+      if (r && typeof r.l === 'number') record.l = r.l;
+      if (r && typeof r.d === 'number') record.d = r.d;
+    }
+  } catch (e) {
+    record = { w: 0, l: 0, d: 0 };
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.movesLabel.textContent = moves;
+    var status;
+    if (phase === 'won') status = '你赢了！';
+    else if (phase === 'lost') status = '电脑获胜';
+    else if (phase === 'draw') status = '平局';
+    else if (phase === 'playing') status = turn === 2 ? '电脑思考中…' : '你的回合';
+    else status = '准备开始';
+    els.statusLabel.textContent = status;
+    els.recordLabel.textContent = record.w + ' / ' + record.l + ' / ' + record.d;
+  }
+
+  function saveRecord() {
+    try {
+      window.localStorage.setItem(RECORD_KEY, JSON.stringify(record));
+    } catch (e) {}
+  }
+
+  // ===== 棋盘逻辑 =====
+  function newBoard() {
+    board = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = [];
+      for (var c = 0; c < COLS; c++) row.push(0);
+      board.push(row);
+    }
+  }
+
+  function dropRow(col) {
+    for (var r = ROWS - 1; r >= 0; r--) {
+      if (board[r][col] === 0) return r;
+    }
+    return -1;
+  }
+
+  function isBoardFull() {
+    for (var c = 0; c < COLS; c++) {
+      if (board[0][c] === 0) return false;
+    }
+    return true;
+  }
+
+  function getWinCells(row, col, p) {
+    var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (var d = 0; d < 4; d++) {
+      var dr = dirs[d][0];
+      var dc = dirs[d][1];
+      var cells = [[row, col]];
+      var r = row + dr;
+      var c = col + dc;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === p) {
+        cells.push([r, c]);
+        r += dr;
+        c += dc;
+      }
+      r = row - dr;
+      c = col - dc;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === p) {
+        cells.push([r, c]);
+        r -= dr;
+        c -= dc;
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return null;
+  }
+
+  // ===== 电脑 AI（启发式 + 两步预判） =====
+  function evalBoard() {
+    var score = 0;
+    var W4 = [0, 1, 12, 60, 10000];
+
+    function scoreWindow(a, b, c, d) {
+      var ai = 0;
+      var pl = 0;
+      var arr = [a, b, c, d];
+      for (var i = 0; i < 4; i++) {
+        if (arr[i] === 2) ai += 1;
+        else if (arr[i] === 1) pl += 1;
+      }
+      if (ai > 0 && pl === 0) return W4[ai];
+      if (pl > 0 && ai === 0) return -W4[pl] * 1.15;
+      return 0;
+    }
+
+    var r, c;
+    // 横向
+    for (r = 0; r < ROWS; r++) {
+      for (c = 0; c < COLS - 3; c++) {
+        score += scoreWindow(board[r][c], board[r][c + 1], board[r][c + 2], board[r][c + 3]);
+      }
+    }
+    // 纵向
+    for (c = 0; c < COLS; c++) {
+      for (r = 0; r < ROWS - 3; r++) {
+        score += scoreWindow(board[r][c], board[r + 1][c], board[r + 2][c], board[r + 3][c]);
+      }
+    }
+    // 斜向 ↘
+    for (r = 0; r < ROWS - 3; r++) {
+      for (c = 0; c < COLS - 3; c++) {
+        score += scoreWindow(board[r][c], board[r + 1][c + 1], board[r + 2][c + 2], board[r + 3][c + 3]);
+      }
+    }
+    // 斜向 ↗
+    for (r = 3; r < ROWS; r++) {
+      for (c = 0; c < COLS - 3; c++) {
+        score += scoreWindow(board[r][c], board[r - 1][c + 1], board[r - 2][c + 2], board[r - 3][c + 3]);
+      }
+    }
+    // 中心列偏好
+    for (r = 0; r < ROWS; r++) {
+      if (board[r][3] === 2) score += 4;
+      else if (board[r][3] === 1) score -= 4;
+      if (board[r][2] === 2) score += 2;
+      else if (board[r][2] === 1) score -= 2;
+      if (board[r][4] === 2) score += 2;
+      else if (board[r][4] === 1) score -= 2;
+    }
+    return score;
+  }
+
+  function aiChoose() {
+    var bestCol = -1;
+    var bestScore = -Infinity;
+    for (var c = 0; c < COLS; c++) {
+      var r = dropRow(c);
+      if (r < 0) continue;
+      board[r][c] = 2;
+      if (getWinCells(r, c, 2)) {
+        board[r][c] = 0;
+        return c; // 能直接获胜就获胜
+      }
+      // 模拟对手最有利的回应
+      var worst = Infinity;
+      for (var oc = 0; oc < COLS; oc++) {
+        var or = dropRow(oc);
+        if (or < 0) continue;
+        board[or][oc] = 1;
+        var val;
+        if (getWinCells(or, oc, 1)) val = -100000;
+        else val = evalBoard();
+        board[or][oc] = 0;
+        if (val < worst) worst = val;
+      }
+      if (worst === Infinity) worst = 0;
+      board[r][c] = 0;
+      var s = worst + (3 - Math.abs(c - 3)) * 2 + Math.random() * 3;
+      if (s > bestScore) {
+        bestScore = s;
+        bestCol = c;
+      }
+    }
+    return bestCol;
+  }
+
+  // ===== 落子与流程 =====
+  function startAnim(col, row, color) {
+    anim = {
+      col: col,
+      row: row,
+      color: color,
+      y: BOARD_Y - CELL * 1.3,
+      targetY: BOARD_Y + row * CELL
+    };
+  }
+
+  function commitAnim() {
+    var a = anim;
+    anim = null;
+    if (!a) return;
+    board[a.row][a.col] = a.color;
+    moves += 1;
+
+    var winCells = getWinCells(a.row, a.col, a.color);
+    if (winCells) {
+      winningCells = winCells;
+      updateHud();
+      endRound(a.color === 1 ? 'won' : 'lost');
+      return;
+    }
+    if (isBoardFull()) {
+      updateHud();
+      endRound('draw');
+      return;
+    }
+    if (a.color === 1) {
+      turn = 2;
+      updateHud();
+      aiTimer = setTimeout(aiMove, AI_DELAY);
+    } else {
+      turn = 1;
+      updateHud();
+    }
+  }
+
+  function playerDrop(col) {
+    if (phase !== 'playing' || turn !== 1 || anim || aiTimer) return;
+    if (col < 0 || col >= COLS) return;
+    var row = dropRow(col);
+    if (row < 0) return;
+    startAnim(col, row, 1);
+  }
+
+  function aiMove() {
+    aiTimer = null;
+    if (phase !== 'playing') return;
+    var col = aiChoose();
+    if (col < 0) {
+      endRound('draw');
+      return;
+    }
+    var row = dropRow(col);
+    if (row < 0) {
+      endRound('draw');
+      return;
+    }
+    startAnim(col, row, 2);
+  }
+
+  function endRound(result) {
+    phase = result;
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    if (result === 'won') record.w += 1;
+    else if (result === 'lost') record.l += 1;
+    else record.d += 1;
+    saveRecord();
+    updateHud();
+
+    var finalMoves = moves;
+    clearTimeout(endTimer);
+    endTimer = setTimeout(function () {
+      if (result === 'won') {
+        els.overlayIcon.textContent = '🏆';
+        els.overlayTitle.textContent = '你赢了！';
+        els.overlayDesc.textContent = '漂亮！红棋率先连成四子，再来一局继续挑战电脑吧！';
+        els.overlayStats.innerHTML =
+          '<div class="big">' + finalMoves + ' <small>手获胜</small></div>' +
+          '<div>战绩：胜 ' + record.w + ' · 负 ' + record.l + ' · 平 ' + record.d + '</div>';
+      } else if (result === 'lost') {
+        els.overlayIcon.textContent = '🤖';
+        els.overlayTitle.textContent = '电脑获胜';
+        els.overlayDesc.textContent = '差一点！记得提前堵住电脑的连线，或者制造双重威胁让它顾不过来。';
+        els.overlayStats.innerHTML =
+          '<div class="big">' + finalMoves + ' <small>手落败</small></div>' +
+          '<div>战绩：胜 ' + record.w + ' · 负 ' + record.l + ' · 平 ' + record.d + '</div>';
+      } else {
+        els.overlayIcon.textContent = '🤝';
+        els.overlayTitle.textContent = '平局';
+        els.overlayDesc.textContent = '棋盘下满啦，双方都没能连成四子，势均力敌！';
+        els.overlayStats.innerHTML =
+          '<div class="big">棋盘已满</div>' +
+          '<div>战绩：胜 ' + record.w + ' · 负 ' + record.l + ' · 平 ' + record.d + '</div>';
+      }
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 720);
+  }
+
+  function startGame() {
+    clearTimeout(aiTimer);
+    clearTimeout(endTimer);
+    aiTimer = null;
+    newBoard();
+    turn = 1;
+    moves = 0;
+    anim = null;
+    winningCells = [];
+    hoverCol = 3;
+    phase = 'playing';
+    els.overlay.hidden = true;
+    updateHud();
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    elapsed += dt;
+    if (anim) {
+      anim.y += DROP_SPEED * dt;
+      if (anim.y >= anim.targetY) {
+        anim.y = anim.targetY;
+        commitAnim();
+      }
+    }
+  }
+
+  // ===== 绘制 =====
+  function drawDisc(cx, cy, color, alpha) {
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    var g = ctx.createRadialGradient(cx - 7, cy - 8, 3, cx, cy, DISC_R);
+    if (color === 1) {
+      g.addColorStop(0, '#fca5a5');
+      g.addColorStop(0.55, '#ef4444');
+      g.addColorStop(1, '#991b1b');
+    } else {
+      g.addColorStop(0, '#fef08a');
+      g.addColorStop(0.55, '#facc15');
+      g.addColorStop(1, '#a16207');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, DISC_R, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, DISC_R - 5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.beginPath();
+    ctx.ellipse(cx - 7, cy - 9, 6, 3.2, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBoardPanel() {
+    var g = ctx.createLinearGradient(0, BOARD_Y, 0, BOARD_Y + BOARD_H);
+    g.addColorStop(0, '#1e3a8a');
+    g.addColorStop(1, '#172554');
+    ctx.fillStyle = g;
+    roundRect(ctx, BOARD_X - 8, BOARD_Y - 8, BOARD_W + 16, BOARD_H + 16, 18);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, BOARD_X - 7, BOARD_Y - 7, BOARD_W + 14, BOARD_H + 14, 17);
+    ctx.stroke();
+
+    // 孔洞
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var cx = BOARD_X + c * CELL + CELL / 2;
+        var cy = BOARD_Y + r * CELL + CELL / 2;
+        ctx.fillStyle = '#0b1024';
+        ctx.beginPath();
+        ctx.arc(cx, cy, DISC_R + 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, DISC_R + 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 1, DISC_R + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a1226');
+    bg.addColorStop(1, '#0c0f1e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawBoardPanel();
+
+    // 已落棋子
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (board[r][c]) {
+          drawDisc(BOARD_X + c * CELL + CELL / 2, BOARD_Y + r * CELL + CELL / 2, board[r][c]);
+        }
+      }
+    }
+
+    // 落子动画
+    if (anim) {
+      drawDisc(BOARD_X + anim.col * CELL + CELL / 2, anim.y + CELL / 2, anim.color);
+    }
+
+    // 获胜高亮
+    if (winningCells.length) {
+      var pulse = 0.5 + 0.5 * Math.sin(elapsed * 5);
+      for (var i = 0; i < winningCells.length; i++) {
+        var wr = winningCells[i][0];
+        var wc = winningCells[i][1];
+        var wx = BOARD_X + wc * CELL + CELL / 2;
+        var wy = BOARD_Y + wr * CELL + CELL / 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.35 + pulse * 0.55).toFixed(3) + ')';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(wx, wy, DISC_R + 2 + pulse * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 悬停列提示
+    if (phase === 'playing' && turn === 1 && !anim && !aiTimer && hoverCol >= 0 && dropRow(hoverCol) >= 0) {
+      var hx = BOARD_X + hoverCol * CELL + CELL / 2;
+      drawDisc(hx, 24, 1, 0.72);
+      ctx.fillStyle = 'rgba(252, 165, 165, 0.8)';
+      ctx.beginPath();
+      ctx.moveTo(hx - 7, 48);
+      ctx.lineTo(hx + 7, 48);
+      ctx.lineTo(hx, 55);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    if (phase === 'playing') update(dt);
+    else elapsed += dt;
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  function colFromEvent(e) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return -1;
+    var x = (e.clientX - rect.left) / rect.width * W;
+    var c = Math.floor((x - BOARD_X) / CELL);
+    if (c < 0 || c >= COLS) return -1;
+    return c;
+  }
+
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    if (phase !== 'playing') return;
+    var c = colFromEvent(e);
+    if (c < 0) return;
+    hoverCol = c;
+    playerDrop(c);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var c = colFromEvent(e);
+    if (c >= 0) hoverCol = c;
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      e.preventDefault();
+      hoverCol = (hoverCol + COLS - 1) % COLS;
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      e.preventDefault();
+      hoverCol = (hoverCol + 1) % COLS;
+    } else if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+      e.preventDefault();
+      playerDrop(hoverCol);
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  newBoard();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
