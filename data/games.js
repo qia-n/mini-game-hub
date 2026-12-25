@@ -137,5 +137,14 @@ window.GAME_REGISTRY = [
     icon: '🧩',
     accent: '#ec4899',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'minesweeper',
+    title: '扫雷',
+    description: '翻开安全格，推理并标记所有地雷！',
+    tags: ['益智', '解谜', '经典'],
+    icon: '💣',
+    accent: '#ef4444',
+    addedAt: '2026-12-25'
   }
 ];
