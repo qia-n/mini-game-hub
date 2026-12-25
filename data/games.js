@@ -128,5 +128,14 @@ window.GAME_REGISTRY = [
     icon: '🧊',
     accent: '#e879f9',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'slide-puzzle',
+    title: '数字华容道',
+    description: '滑动数字块，按顺序复原 3×3 / 4×4 棋盘！',
+    tags: ['益智', '数字', '经典'],
+    icon: '🧩',
+    accent: '#ec4899',
+    addedAt: '2026-12-25'
   }
 ];
