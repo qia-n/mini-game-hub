@@ -74,5 +74,14 @@ window.GAME_REGISTRY = [
     icon: '🐍',
     accent: '#84cc16',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'speed-math',
+    title: '极速心算',
+    description: '60 秒算术抢答，连击加分，答错扣时！',
+    tags: ['数学', '益智', '反应'],
+    icon: '🧮',
+    accent: '#f43f5e',
+    addedAt: '2026-12-25'
   }
 ];

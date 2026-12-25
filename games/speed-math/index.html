@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>极速心算 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #f43f5e;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(244, 63, 94, 0.2), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(251, 146, 60, 0.14), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.08);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fecdd3 58%, #f43f5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.32);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fda4af;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 倒计时条 */
+  .timer {
+    height: 8px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .timer-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f43f5e, #fb923c);
+    transition: width 0.1s linear, background 0.2s;
+  }
+
+  .timer-bar.low {
+    background: linear-gradient(90deg, #ef4444, #f97316);
+    animation: lowBlink 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes lowBlink {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+
+  /* 题目卡片 */
+  .question-card {
+    display: grid;
+    place-items: center;
+    min-height: 128px;
+    margin-bottom: 14px;
+    padding: 20px 16px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid rgba(244, 63, 94, 0.26);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  }
+
+  .question {
+    font-size: clamp(30px, 8vw, 44px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 26px rgba(244, 63, 94, 0.35);
+  }
+
+  /* 选项 */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .option {
+    position: relative;
+    min-height: 76px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(24px, 6vw, 30px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.08);
+  }
+
+  .option:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .option:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dim);
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+  }
+
+  .option.correct {
+    border-color: rgba(34, 197, 94, 0.8);
+    background: rgba(34, 197, 94, 0.2);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4), 0 0 24px rgba(34, 197, 94, 0.3);
+    color: #bbf7d0;
+  }
+
+  .option.wrong {
+    border-color: rgba(239, 68, 68, 0.85);
+    background: rgba(239, 68, 68, 0.22);
+    box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.4), 0 0 24px rgba(239, 68, 68, 0.3);
+    color: #fecaca;
+    animation: shake 0.24s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* 得分飘字 */
+  .float {
+    position: absolute;
+    left: 50%;
+    top: -8px;
+    z-index: 5;
+    transform: translate(-50%, 0);
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+    color: #86efac;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    animation: floatUp 0.55s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    from { opacity: 1; transform: translate(-50%, 0); }
+    to { opacity: 0; transform: translate(-50%, -24px); }
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fb7185, #f43f5e);
+    color: #2b0710;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(244, 63, 94, 0.3);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fecdd3; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fda4af;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .options { gap: 10px; }
+    .option { min-height: 68px; border-radius: 14px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">极速心算</h1>
+      <p class="subtitle">60 秒算术挑战 · 连击加分，答错扣时</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">连击<strong id="streak-label">—</strong></div>
+    <div class="hud-item">时间<strong id="time-label">60</strong></div>
+  </div>
+
+  <div class="timer"><div class="timer-bar" id="timer-bar"></div></div>
+
+  <section class="question-card">
+    <div class="question" id="question">? + ? = ?</div>
+  </section>
+
+  <section class="options" id="options" aria-label="答案选项">
+    <button type="button" class="option" data-idx="0"><span class="opt-key">1</span><span class="opt-val">—</span></button>
+    <button type="button" class="option" data-idx="1"><span class="opt-key">2</span><span class="opt-val">—</span></button>
+    <button type="button" class="option" data-idx="2"><span class="opt-key">3</span><span class="opt-val">—</span></button>
+    <button type="button" class="option" data-idx="3"><span class="opt-key">4</span><span class="opt-val">—</span></button>
+  </section>
+
+  <p class="hint">点击选项作答；桌面端也可按数字键 1-4 快速选择。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🧮</div>
+      <h2 class="panel-title" id="overlay-title">极速心算</h2>
+      <p class="panel-desc" id="overlay-desc">在 <b>60 秒</b>内尽可能多地答对算术题！点击选项或按数字键 1-4 作答。答对连击加分，答错会<b>扣 3 秒</b>并重置连击；题目会随着答对数量越来越多、越来越难。</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var ROUND_TIME = 60;
+  var WRONG_PENALTY = 3;
+  var BASE_POINTS = 10;
+  var BEST_KEY = 'speed-math-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    streakLabel: $('streak-label'),
+    timeLabel: $('time-label'),
+    timerBar: $('timer-bar'),
+    bestScore: $('best-score'),
+    question: $('question'),
+    options: $('options'),
+    optionBtns: [],
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  var btns = els.options.querySelectorAll('.option');
+  for (var bi = 0; bi < btns.length; bi++) {
+    els.optionBtns.push(btns[bi]);
+  }
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var score = 0;
+  var streak = 0;
+  var maxStreak = 0;
+  var solved = 0;
+  var timeLeft = ROUND_TIME;
+  var best = 0;
+  var current = null;
+  var locked = false;
+  var tickTimer = null;
+  var nextTimer = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // ===== 出题 =====
+  function makeQuestion() {
+    var q;
+    if (solved < 5) {
+      // 入门：20 以内加减法
+      if (Math.random() < 0.5) {
+        var a = randInt(2, 15);
+        var b = randInt(2, 20 - a);
+        q = { text: a + ' + ' + b, answer: a + b };
+      } else {
+        var a2 = randInt(6, 20);
+        var b2 = randInt(1, a2 - 1);
+        q = { text: a2 + ' − ' + b2, answer: a2 - b2 };
+      }
+    } else if (solved < 12) {
+      // 进阶：50 以内加减、九九乘法
+      var r = Math.random();
+      if (r < 0.4) {
+        var a3 = randInt(10, 45);
+        var b3 = randInt(5, 45);
+        q = { text: a3 + ' + ' + b3, answer: a3 + b3 };
+      } else if (r < 0.7) {
+        var a4 = randInt(20, 60);
+        var b4 = randInt(5, a4 - 2);
+        q = { text: a4 + ' − ' + b4, answer: a4 - b4 };
+      } else {
+        var x = randInt(2, 9);
+        var y = randInt(2, 9);
+        q = { text: x + ' × ' + y, answer: x * y };
+      }
+    } else if (solved < 22) {
+      // 熟练：100 以上加减、表内除法
+      var r2 = Math.random();
+      if (r2 < 0.3) {
+        var a5 = randInt(15, 80);
+        var b5 = randInt(10, 80);
+        q = { text: a5 + ' + ' + b5, answer: a5 + b5 };
+      } else if (r2 < 0.55) {
+        var a6 = randInt(30, 120);
+        var b6 = randInt(10, a6 - 2);
+        q = { text: a6 + ' − ' + b6, answer: a6 - b6 };
+      } else if (r2 < 0.8) {
+        var x2 = randInt(3, 12);
+        var y2 = randInt(3, 12);
+        q = { text: x2 + ' × ' + y2, answer: x2 * y2 };
+      } else {
+        var d = randInt(2, 9);
+        var res = randInt(2, 12);
+        q = { text: (d * res) + ' ÷ ' + d, answer: res };
+      }
+    } else {
+      // 大师：大数加减、两位数乘法、两步混合
+      var r3 = Math.random();
+      if (r3 < 0.3) {
+        var a7 = randInt(20, 120);
+        var b7 = randInt(10, 100);
+        q = { text: a7 + ' + ' + b7, answer: a7 + b7 };
+      } else if (r3 < 0.55) {
+        var a8 = randInt(50, 200);
+        var b8 = randInt(10, a8 - 2);
+        q = { text: a8 + ' − ' + b8, answer: a8 - b8 };
+      } else if (r3 < 0.8) {
+        var x3 = randInt(4, 15);
+        var y3 = randInt(4, 15);
+        q = { text: x3 + ' × ' + y3, answer: x3 * y3 };
+      } else {
+        var x4 = randInt(2, 9);
+        var y4 = randInt(2, 9);
+        var c4 = randInt(1, 20);
+        q = { text: x4 + ' × ' + y4 + ' + ' + c4, answer: x4 * y4 + c4 };
+      }
+    }
+    q.options = makeOptions(q.answer);
+    return q;
+  }
+
+  function makeOptions(answer) {
+    var opts = [answer];
+    var guard = 0;
+    while (opts.length < 4 && guard < 60) {
+      guard += 1;
+      var span = Math.max(3, Math.min(12, Math.round(Math.abs(answer) * 0.15) + 2));
+      var delta = randInt(1, span) * (Math.random() < 0.5 ? -1 : 1);
+      var v = answer + delta;
+      if (v < 0) continue;
+      if (opts.indexOf(v) !== -1) continue;
+      opts.push(v);
+    }
+    var extra = 1;
+    while (opts.length < 4) {
+      if (opts.indexOf(answer + extra) === -1) opts.push(answer + extra);
+      extra += 1;
+    }
+    for (var i = opts.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = opts[i];
+      opts[i] = opts[j];
+      opts[j] = tmp;
+    }
+    return opts;
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.streakLabel.textContent = streak >= 2 ? 'x' + streak : '—';
+    els.bestScore.textContent = best;
+  }
+
+  function updateTimerUI() {
+    var pct = Math.max(0, timeLeft / ROUND_TIME) * 100;
+    els.timerBar.style.width = pct + '%';
+    els.timeLabel.textContent = Math.ceil(timeLeft);
+    els.timerBar.className = timeLeft <= 10 ? 'timer-bar low' : 'timer-bar';
+  }
+
+  function showFloat(btn, text) {
+    var span = document.createElement('span');
+    span.className = 'float';
+    span.textContent = text;
+    btn.appendChild(span);
+    setTimeout(function () {
+      if (span.parentNode) span.parentNode.removeChild(span);
+    }, 560);
+  }
+
+  function renderQuestion() {
+    els.question.textContent = current.text + ' = ?';
+    for (var i = 0; i < els.optionBtns.length; i++) {
+      var btn = els.optionBtns[i];
+      btn.className = 'option';
+      btn.disabled = false;
+      var valEl = btn.querySelector('.opt-val');
+      if (valEl) valEl.textContent = current.options[i];
+    }
+  }
+
+  function nextQuestion() {
+    if (phase !== 'playing') return;
+    current = makeQuestion();
+    locked = false;
+    renderQuestion();
+  }
+
+  // ===== 作答 =====
+  function answer(idx) {
+    if (phase !== 'playing' || locked) return;
+    if (idx < 0 || idx >= els.optionBtns.length) return;
+    locked = true;
+
+    var chosen = current.options[idx];
+    var correctIdx = current.options.indexOf(current.answer);
+    var i;
+    for (i = 0; i < els.optionBtns.length; i++) {
+      els.optionBtns[i].disabled = true;
+    }
+
+    if (chosen === current.answer) {
+      solved += 1;
+      streak += 1;
+      if (streak > maxStreak) maxStreak = streak;
+      var bonus = Math.min(10, Math.floor((streak - 1) / 3) * 2);
+      var pts = BASE_POINTS + bonus;
+      score += pts;
+      els.optionBtns[idx].classList.add('correct');
+      showFloat(els.optionBtns[idx], '+' + pts);
+      updateHud();
+      nextTimer = setTimeout(function () {
+        if (phase === 'playing') nextQuestion();
+      }, 220);
+    } else {
+      streak = 0;
+      timeLeft = Math.max(0, timeLeft - WRONG_PENALTY);
+      els.optionBtns[idx].classList.add('wrong');
+      if (correctIdx !== -1) els.optionBtns[correctIdx].classList.add('correct');
+      updateHud();
+      updateTimerUI();
+      nextTimer = setTimeout(function () {
+        if (phase !== 'playing') return;
+        if (timeLeft <= 0) {
+          endGame();
+          return;
+        }
+        nextQuestion();
+      }, 700);
+    }
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearInterval(tickTimer);
+    clearTimeout(nextTimer);
+
+    phase = 'playing';
+    score = 0;
+    streak = 0;
+    maxStreak = 0;
+    solved = 0;
+    timeLeft = ROUND_TIME;
+    locked = false;
+    els.overlay.hidden = true;
+    updateHud();
+    updateTimerUI();
+    nextQuestion();
+
+    tickTimer = setInterval(function () {
+      if (phase !== 'playing') return;
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 100);
+  }
+
+  function endGame() {
+    phase = 'over';
+    locked = true;
+    clearInterval(tickTimer);
+    clearTimeout(nextTimer);
+
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '🧮';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '时间到！';
+    els.overlayDesc.textContent = isNewBest
+      ? '太棒了，你刷新了历史最佳成绩！'
+      : '再来一局，看看能不能算得更快更准！';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + score + ' <small>分</small></div>' +
+      '<div>答对 ' + solved + ' 题 · 最高连击 x' + maxStreak + ' · 历史最佳 ' + best + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再来一局';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 输入事件 =====
+  els.overlayBtn.addEventListener('click', function () {
+    startGame();
+  });
+
+  els.options.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.option') : null;
+    if (!btn) return;
+    if (btn.blur) btn.blur();
+    var idx = parseInt(btn.getAttribute('data-idx'), 10);
+    if (!isNaN(idx)) answer(idx);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k >= '1' && k <= '4') {
+      e.preventDefault();
+      answer(parseInt(k, 10) - 1);
+    }
+  });
+
+  // ===== 初始化 =====
+  current = makeQuestion();
+  renderQuestion();
+  updateHud();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>
