@@ -9,8 +9,8 @@
 
 - 项目目录：`E:\Users\admin\Documents\Trae-CN\temp_20261225_01\mini-game-hub`
 - 主分支：`main`
-- 远端仓库：待配置（GitHub 授权确认后补充）
-- 线上地址：待配置（预计 `https://<github-username>.github.io/<repo-name>/`）
+- 远端仓库：<https://github.com/qia-n/mini-game-hub>（公开仓库，owner：`qia-n`）
+- 线上地址：<https://qia-n.github.io/mini-game-hub/>
 
 ## 2. 技术栈
 
@@ -100,8 +100,8 @@ mini-game-hub/
    git push origin main
    ```
 9. **确认托管可访问**：等待 GitHub Pages 构建（通常 30–90 秒，可轮询），用 `curl` 检查聚合页与新游戏地址均返回 200：
-   - 聚合页：`https://<github-username>.github.io/<repo-name>/`
-   - 新游戏：`https://<github-username>.github.io/<repo-name>/games/<slug>/index.html`
+   - 聚合页：`https://qia-n.github.io/mini-game-hub/`
+   - 新游戏：`https://qia-n.github.io/mini-game-hub/games/<slug>/index.html`
    - 若首次检查未生效，间隔 15 秒重试，最多约 5 分钟；仍失败则在最终汇报中说明。
 10. **汇报**：输出本次新增的游戏名称、slug、玩法简介、提交哈希、线上地址与验证结果。
 
@@ -120,7 +120,9 @@ mini-game-hub/
   - 仓库必须为 **Public**（免费账号下 Pages 仅对公开仓库开放）
   - 根目录保留 `.nojekyll`，避免 Jekyll 处理静态资源
   - 所有资源使用**相对路径**（如 `assets/css/style.css`、`games/<slug>/index.html`），保证在 `https://<user>.github.io/<repo>/` 子路径下正常访问
-- **访问地址**：待配置（GitHub 仓库创建并开启 Pages 后回填到本节与第 1 节）
+- **访问地址**：<https://qia-n.github.io/mini-game-hub/>（已开启：`main` / `/ (root)`，HTTPS 强制）
+- **仓库**：<https://github.com/qia-n/mini-game-hub>（Public，默认分支 `main`）
+- **查看发布状态**：`GET https://api.github.com/repos/qia-n/mini-game-hub/pages`，或 `GET https://api.github.com/repos/qia-n/mini-game-hub/pages/builds/latest`
 - **发布延迟**：推送后通常 30–90 秒生效，CDN 缓存最长约数分钟
 - **回滚**：`git revert <commit>` 后推送，或 `git reset --hard <commit> && git push --force-with-lease`（仅在明确需要时使用）
 
@@ -128,12 +130,12 @@ mini-game-hub/
 
 | 项目 | 状态 |
 | --- | --- |
-| 阶段 | 基础搭建完成（骨架 / 注册表 / 校验脚本 / 文档 / 本地首次提交） |
+| 阶段 | 基础搭建完成并已上线（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管） |
 | 已集成游戏数 | 0 |
 | 最近更新 | 2026-12-25 |
 | 最近新增游戏 | 无 |
-| GitHub 远端 | 待配置（等待用户提供账号、仓库名与授权） |
-| GitHub Pages | 待开启 |
+| GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
+| GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
 
 ## 9. 给接手 Agent 的注意事项
@@ -144,4 +146,8 @@ mini-game-hub/
 4. **编码**：所有文件使用 UTF-8（无 BOM），换行 LF 或 CRLF 均可（仓库开启 `core.autocrlf=true`）。
 5. **每次改动都要同步本文件**：清单、当前状态、必要时补充约定。
 6. **不要跳过校验与线上验证**：`node scripts/validate-games.js` + `curl` 检查 Pages 地址。
-7. **Git 身份**：本机已配置 `user.name` / `user.email`；推送认证方式见下节（待补充）。
+7. **Git 身份与推送认证**：本机已配置 `user.name=Lihaoyan` / `user.email=hy.li@wxmilo.com`；GitHub 推送认证使用本机 Windows 凭据管理器中的 `git:https://github.com`（账号 `qia-n`，credential helper 为 `manager-core`），`git push origin main` 可直接执行，无需交互输入。
+   - 若推送报 401/403：凭据可能已过期，需要用户在凭据管理器或 GitHub 重新授权后再推送。
+   - 不要把任何 token / 密码写入仓库文件或提交历史。
+   - 本机没有 `gh` CLI、没有 SSH key，统一走 HTTPS remote。
+   - 网络说明：本机访问 `github.com` 偶发较慢，push 可能需要等待 30–120 秒；`api.github.com` 可直接访问。
