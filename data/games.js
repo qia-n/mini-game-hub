@@ -146,5 +146,14 @@ window.GAME_REGISTRY = [
     icon: '💣',
     accent: '#ef4444',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'fruit-catcher',
+    title: '水果接接乐',
+    description: '移动果篮接水果躲炸弹，连击加分！',
+    tags: ['街机', '反应', '休闲'],
+    icon: '🍉',
+    accent: '#10b981',
+    addedAt: '2026-12-25'
   }
 ];
