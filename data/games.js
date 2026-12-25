@@ -182,5 +182,14 @@ window.GAME_REGISTRY = [
     icon: '🎯',
     accent: '#2563eb',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'tower-of-hanoi',
+    title: '汉诺塔',
+    description: '小盘压大盘，用最少步数搬完整座塔！',
+    tags: ['益智', '逻辑', '经典'],
+    icon: '🏗️',
+    accent: '#d97706',
+    addedAt: '2026-12-25'
   }
 ];

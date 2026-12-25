@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>汉诺塔 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #d97706;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(217, 119, 6, 0.22), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(251, 191, 36, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(217, 119, 6, 0.55);
+    background: rgba(217, 119, 6, 0.1);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fde68a 58%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(217, 119, 6, 0.14);
+    border: 1px solid rgba(217, 119, 6, 0.38);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fcd34d;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 难度切换 */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 420px;
+    margin: 0 auto 12px;
+  }
+
+  .mode-btn {
+    padding: 9px 6px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+
+  .mode-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .mode-btn:hover {
+    border-color: rgba(217, 119, 6, 0.45);
+    color: var(--text);
+  }
+
+  .mode-btn.active {
+    border-color: rgba(217, 119, 6, 0.65);
+    background: rgba(217, 119, 6, 0.16);
+    color: #fde68a;
+  }
+
+  /* 棋盘 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 14px 10px 10px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(217, 119, 6, 0.26);
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.8), rgba(18, 21, 42, 0.8));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .pegs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .peg-col {
+    position: relative;
+    height: 236px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    padding-bottom: 16px;
+  }
+
+  .rod {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    width: 8px;
+    height: 186px;
+    margin-left: -4px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .peg-col.sel .rod {
+    background: #fbbf24;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+  }
+
+  .base {
+    position: absolute;
+    left: 4%;
+    bottom: 0;
+    width: 92%;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #475569, #1e293b);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .peg-col.sel .base {
+    border-color: rgba(251, 191, 36, 0.7);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+  }
+
+  .discs {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .disc {
+    height: 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 3px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    flex: none;
+  }
+
+  .disc.picked {
+    transform: translateY(-12px);
+    box-shadow: 0 0 0 2px #fde68a, 0 8px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .d1 { background: linear-gradient(180deg, #f9a8d4, #ec4899); }
+  .d2 { background: linear-gradient(180deg, #fdba74, #f97316); }
+  .d3 { background: linear-gradient(180deg, #fde047, #eab308); }
+  .d4 { background: linear-gradient(180deg, #86efac, #22c55e); }
+  .d5 { background: linear-gradient(180deg, #7dd3fc, #0ea5e9); }
+
+  .peg-col.shake { animation: shake 0.35s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s, opacity 0.2s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(217, 119, 6, 0.55);
+    background: rgba(217, 119, 6, 0.1);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+  .ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #3b1d04;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(217, 119, 6, 0.32);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(217, 119, 6, 0.34);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fde68a; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #fcd34d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .mode-btn { font-size: 12px; padding: 8px 4px; }
+    .ghost { font-size: 13px; }
+    .peg-col { height: 216px; }
+    .rod { height: 168px; }
+    .disc { height: 22px; border-radius: 11px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">汉诺塔</h1>
+      <p class="subtitle">小盘压大盘 · 把整座塔从最左移到最右</p>
+    </div>
+    <div class="best">最佳用时<strong id="best-time">--</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">步数<strong id="moves-label">0</strong></div>
+    <div class="hud-item">用时<strong id="time-label">0:00</strong></div>
+    <div class="hud-item">最少步数<strong id="min-label">7</strong></div>
+  </div>
+
+  <div class="modes" id="modes" aria-label="难度选择">
+    <button type="button" class="mode-btn active" data-disks="3">3 层<small>最少 7 步</small></button>
+    <button type="button" class="mode-btn" data-disks="4">4 层<small>最少 15 步</small></button>
+    <button type="button" class="mode-btn" data-disks="5">5 层<small>最少 31 步</small></button>
+  </div>
+
+  <div class="stage">
+    <div class="pegs" id="pegs" aria-label="汉诺塔棋盘">
+      <div class="peg-col" data-p="0">
+        <div class="rod"></div>
+        <div class="discs" data-discs="0"></div>
+        <div class="base"></div>
+      </div>
+      <div class="peg-col" data-p="1">
+        <div class="rod"></div>
+        <div class="discs" data-discs="1"></div>
+        <div class="base"></div>
+      </div>
+      <div class="peg-col" data-p="2">
+        <div class="rod"></div>
+        <div class="discs" data-discs="2"></div>
+        <div class="base"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="undo-btn" disabled>↶ 撤销一步</button>
+    <button type="button" class="ghost" id="restart-btn" disabled>↻ 重新开始</button>
+  </div>
+
+  <p class="hint">点击柱子拿起最上方圆盘，再点击目标柱子放下；任何时刻圆盘都不能大压小。键盘可用 1 / 2 / 3 选择柱子，Z 撤销，Esc 取消选中。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🏗️</div>
+      <h2 class="panel-title" id="overlay-title">汉诺塔</h2>
+      <p class="panel-desc" id="overlay-desc">把左边柱子上的整座塔，一根一根地搬到<b>最右边的柱子</b>上。每次只能移动<b>最上方</b>的一个圆盘，并且<b>大盘不能压在小盘上</b>。经典解法需要 2ⁿ−1 步，试试用最少步数和最快速度通关吧！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var MODES = [3, 4, 5];
+  var BEST_PREFIX = 'tower-of-hanoi-best-';
+  var DISC_WIDTHS = { 1: '36%', 2: '48%', 3: '60%', 4: '72%', 5: '84%' };
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    pegs: $('pegs'),
+    movesLabel: $('moves-label'),
+    timeLabel: $('time-label'),
+    minLabel: $('min-label'),
+    bestTime: $('best-time'),
+    modes: $('modes'),
+    undoBtn: $('undo-btn'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  var pegCols = [];
+  var discsContainers = [];
+
+  (function initRefs() {
+    var cols = els.pegs.querySelectorAll('.peg-col');
+    for (var i = 0; i < cols.length; i++) {
+      pegCols.push(cols[i]);
+      discsContainers.push(cols[i].querySelector('.discs'));
+    }
+  })();
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | won
+  var disks = 3;
+  var pegs = [[], [], []]; // 每根柱子：数组下标 0 为底部，末尾为顶部
+  var selected = null;     // 当前选中柱子下标
+  var moves = 0;
+  var elapsed = 0;
+  var timerRunning = false;
+  var lastShownSec = -1;
+  var history = [];
+  var bestTimeVal = null;
+  var lastTime = 0;
+  var winTimer = null;
+
+  function fmtTime(sec) {
+    var s = Math.floor(sec);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function minMoves() {
+    return Math.pow(2, disks) - 1;
+  }
+
+  // ===== 最佳成绩 =====
+  function loadBest() {
+    bestTimeVal = null;
+    try {
+      var raw = window.localStorage.getItem(BEST_PREFIX + disks);
+      if (raw) {
+        var v = parseFloat(raw);
+        if (!isNaN(v)) bestTimeVal = v;
+      }
+    } catch (e) {
+      bestTimeVal = null;
+    }
+  }
+
+  function saveBest() {
+    try {
+      window.localStorage.setItem(BEST_PREFIX + disks, String(bestTimeVal));
+    } catch (e) {}
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.movesLabel.textContent = moves;
+    els.timeLabel.textContent = fmtTime(elapsed);
+    els.minLabel.textContent = minMoves();
+    els.bestTime.textContent = bestTimeVal === null ? '--' : fmtTime(bestTimeVal);
+    els.undoBtn.disabled = !(phase === 'playing' && history.length > 0);
+    els.restartBtn.disabled = phase !== 'playing';
+  }
+
+  function updateTimeLabel() {
+    els.timeLabel.textContent = fmtTime(elapsed);
+  }
+
+  // ===== 渲染 =====
+  function renderPegs() {
+    for (var p = 0; p < 3; p++) {
+      var box = discsContainers[p];
+      box.innerHTML = '';
+      var arr = pegs[p];
+      for (var i = 0; i < arr.length; i++) {
+        var size = arr[i];
+        var disc = document.createElement('div');
+        disc.className = 'disc d' + size;
+        disc.style.width = DISC_WIDTHS[size] || '36%';
+        if (selected === p && i === arr.length - 1) {
+          disc.classList.add('picked');
+        }
+        box.appendChild(disc);
+      }
+      if (selected === p) pegCols[p].classList.add('sel');
+      else pegCols[p].classList.remove('sel');
+    }
+  }
+
+  function shakePeg(p) {
+    var col = pegCols[p];
+    col.classList.remove('shake');
+    // 强制重排以便重复触发动画
+    void col.offsetWidth;
+    col.classList.add('shake');
+    setTimeout(function () {
+      col.classList.remove('shake');
+    }, 380);
+  }
+
+  // ===== 操作 =====
+  function onPeg(p) {
+    if (phase !== 'playing') return;
+
+    if (selected === null) {
+      if (pegs[p].length > 0) {
+        selected = p;
+        renderPegs();
+      }
+      return;
+    }
+
+    if (selected === p) {
+      selected = null;
+      renderPegs();
+      return;
+    }
+
+    var from = selected;
+    var moving = pegs[from][pegs[from].length - 1];
+    var targetTop = pegs[p].length > 0 ? pegs[p][pegs[p].length - 1] : null;
+    if (targetTop !== null && targetTop < moving) {
+      // 非法：大盘压小盘
+      shakePeg(p);
+      return;
+    }
+
+    pegs[from].pop();
+    pegs[p].push(moving);
+    history.push({ from: from, to: p });
+    selected = null;
+    moves += 1;
+    if (!timerRunning) timerRunning = true;
+    renderPegs();
+    updateHud();
+
+    if (pegs[2].length === disks) {
+      win();
+    }
+  }
+
+  function undo() {
+    if (phase !== 'playing' || !history.length) return;
+    var last = history.pop();
+    var moving = pegs[last.to].pop();
+    pegs[last.from].push(moving);
+    moves -= 1;
+    selected = null;
+    renderPegs();
+    updateHud();
+  }
+
+  // ===== 流程控制 =====
+  function resetPegs() {
+    pegs = [[], [], []];
+    for (var s = disks; s >= 1; s--) {
+      pegs[0].push(s);
+    }
+    selected = null;
+    history = [];
+    moves = 0;
+    elapsed = 0;
+    timerRunning = false;
+    lastShownSec = -1;
+  }
+
+  function startRound() {
+    clearTimeout(winTimer);
+    resetPegs();
+    loadBest();
+    phase = 'playing';
+    els.overlay.hidden = true;
+    renderPegs();
+    updateHud();
+  }
+
+  function setMode(d) {
+    disks = d;
+    var btns = els.modes.querySelectorAll('.mode-btn');
+    for (var i = 0; i < btns.length; i++) {
+      if (parseInt(btns[i].getAttribute('data-disks'), 10) === disks) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+    loadBest();
+    clearTimeout(winTimer);
+    if (phase === 'idle') {
+      resetPegs();
+      renderPegs();
+      updateHud();
+    } else {
+      startRound();
+    }
+  }
+
+  function win() {
+    phase = 'won';
+    timerRunning = false;
+    var isNewBest = bestTimeVal === null || elapsed < bestTimeVal;
+    if (isNewBest) {
+      bestTimeVal = elapsed;
+      saveBest();
+    }
+    updateHud();
+
+    var finalMoves = moves;
+    var finalTime = elapsed;
+    var perfect = finalMoves === minMoves();
+    var bestNow = bestTimeVal;
+    var usedDisks = disks;
+
+    clearTimeout(winTimer);
+    winTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🏗️';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '通关成功！';
+      if (isNewBest) {
+        els.overlayDesc.textContent = '太棒了，你刷新了本难度的最佳用时！';
+      } else if (perfect) {
+        els.overlayDesc.textContent = '用最少的步数完成搬运，逻辑满分！';
+      } else {
+        els.overlayDesc.textContent = '恭喜完成汉诺塔，再来一局挑战更快速度吧！';
+      }
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalMoves + ' <small>步</small></div>' +
+        '<div>用时 ' + fmtTime(finalTime) + ' · ' + usedDisks + ' 层最少 ' + (Math.pow(2, usedDisks) - 1) + ' 步 · 最佳用时 ' + fmtTime(bestNow) + '</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 380);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    els.overlay.hidden = true;
+    startRound();
+  });
+
+  els.modes.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.mode-btn') : null;
+    if (!btn) return;
+    if (btn.blur) btn.blur();
+    var d = parseInt(btn.getAttribute('data-disks'), 10);
+    if (!d) return;
+    if (d === disks && phase !== 'idle') {
+      startRound();
+      return;
+    }
+    setMode(d);
+  });
+
+  els.undoBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    undo();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startRound();
+  });
+
+  els.pegs.addEventListener('click', function (e) {
+    var col = e.target.closest ? e.target.closest('.peg-col') : null;
+    if (!col) return;
+    var p = parseInt(col.getAttribute('data-p'), 10);
+    if (isNaN(p)) return;
+    onPeg(p);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === '1' || k === '2' || k === '3') {
+      onPeg(parseInt(k, 10) - 1);
+    } else if (k === 'z' || k === 'Z') {
+      undo();
+    } else if (k === 'Escape') {
+      if (selected !== null) {
+        selected = null;
+        renderPegs();
+      }
+    }
+  });
+
+  // ===== 主循环（计时） =====
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (phase === 'playing' && timerRunning) {
+      elapsed += dt;
+      var sec = Math.floor(elapsed);
+      if (sec !== lastShownSec) {
+        lastShownSec = sec;
+        updateTimeLabel();
+      }
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 初始化 =====
+  loadBest();
+  resetPegs();
+  renderPegs();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
