@@ -65,5 +65,14 @@ window.GAME_REGISTRY = [
     icon: '🔢',
     accent: '#3b82f6',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'snake-classic',
+    title: '经典贪吃蛇',
+    description: '控制小蛇吃果实变长，抢限时金豆，别撞墙！',
+    tags: ['街机', '经典', '反应'],
+    icon: '🐍',
+    accent: '#84cc16',
+    addedAt: '2026-12-25'
   }
 ];
