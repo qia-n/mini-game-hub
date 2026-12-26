@@ -245,5 +245,14 @@ window.GAME_REGISTRY = [
     icon: '🧠',
     accent: '#4338ca',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'star-shooter',
+    title: '星际防线',
+    description: '自动开火击落敌机，守住底部防线！',
+    tags: ['射击', '街机', '反应'],
+    icon: '🚀',
+    accent: '#be185d',
+    addedAt: '2026-12-26'
   }
 ];
