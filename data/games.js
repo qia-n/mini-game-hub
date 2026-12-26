@@ -308,5 +308,14 @@ window.GAME_REGISTRY = [
     icon: '🎼',
     accent: '#9333ea',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'mini-golf',
+    title: '迷你高尔夫',
+    description: '拖拽蓄力推杆，绕过障碍打进洞！',
+    tags: ['体育', '物理', '休闲'],
+    icon: '⛳',
+    accent: '#047857',
+    addedAt: '2026-12-26'
   }
 ];
