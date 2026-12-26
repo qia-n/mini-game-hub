@@ -200,5 +200,14 @@ window.GAME_REGISTRY = [
     icon: '🔲',
     accent: '#0f766e',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'bubble-shooter',
+    title: '泡泡龙',
+    description: '瞄准射击同色气泡，三个相连即消除！',
+    tags: ['街机', '消除', '益智'],
+    icon: '🎈',
+    accent: '#c026d3',
+    addedAt: '2026-12-26'
   }
 ];
