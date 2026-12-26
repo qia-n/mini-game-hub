@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>接水管 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #0369a1;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(3, 105, 161, 0.28), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(56, 189, 248, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(3, 105, 161, 0.6);
+    background: rgba(3, 105, 161, 0.12);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 58%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(3, 105, 161, 0.18);
+    border: 1px solid rgba(3, 105, 161, 0.45);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #7dd3fc;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 棋盘 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(3, 105, 161, 0.32);
+    background: var(--card);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid rgba(125, 211, 252, 0.35);
+    background: #0a1024;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .cell {
+    position: relative;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+  }
+
+  .cell.src { box-shadow: inset 0 0 0 1.5px rgba(56, 189, 248, 0.6); }
+  .cell.snk { box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.55); }
+
+  .cell.src::after {
+    content: '入';
+    position: absolute;
+    left: 4px;
+    top: 2px;
+    z-index: 2;
+    font-size: 10px;
+    font-weight: 800;
+    color: #38bdf8;
+    pointer-events: none;
+  }
+
+  .cell.snk::after {
+    content: '出';
+    position: absolute;
+    right: 4px;
+    top: 2px;
+    z-index: 2;
+    font-size: 10px;
+    font-weight: 800;
+    color: #4ade80;
+    pointer-events: none;
+  }
+
+  .cell.cursor {
+    box-shadow: inset 0 0 0 2px #fde68a;
+  }
+
+  .pipe {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.18s ease;
+    will-change: transform;
+  }
+
+  .pipe svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pipe .po {
+    stroke: #475569;
+    stroke-width: 30;
+    fill: none;
+    transition: stroke 0.25s;
+  }
+
+  .pipe .pi {
+    stroke: #94a3b8;
+    stroke-width: 14;
+    fill: none;
+    transition: stroke 0.25s;
+  }
+
+  .cell.flow .pipe .po { stroke: #0369a1; }
+  .cell.flow .pipe .pi { stroke: #7dd3fc; }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(3, 105, 161, 0.6);
+    background: rgba(3, 105, 161, 0.12);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #38bdf8, #0369a1);
+    color: #04212e;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(3, 105, 161, 0.36);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(3, 105, 161, 0.42);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #bae6fd; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .stage { padding: 8px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">接水管</h1>
+      <p class="subtitle">旋转管道 · 把水从左中进水口接到右中出水口</p>
+    </div>
+    <div class="best">累计通关<strong id="cleared-label">0 关</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1</strong></div>
+    <div class="hud-item">步数<strong id="moves-label">0</strong></div>
+    <div class="hud-item">用时<strong id="time-label">0:00</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="grid" id="grid" aria-label="接水管棋盘"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新打乱本关</button>
+  </div>
+
+  <p class="hint">点击（或点按）任意格子将管道顺时针旋转 90°；「入」为左侧进水口，「出」为右侧出水口，通水的管道会变蓝。桌面端可用方向键移动光标、空格旋转。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🔧</div>
+      <h2 class="panel-title" id="overlay-title">接水管</h2>
+      <p class="panel-desc" id="overlay-desc">棋盘上摆满了直管与弯管，点击任意格子可以让它<b>顺时针旋转 90°</b>。请把带「入」标记格子左侧的进水口，一路连通到带「出」标记格子右侧的出水口——已经通水的管道会变成<b>蓝色</b>，方便你判断水流通向。每关题目都保证有解，转动次数越少、用时越短越厉害！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var COLS = 6;
+  var ROWS = 6;
+  var SRC_R = 2;      // 进水口所在行（左侧）
+  var SNK_R = 3;      // 出水口所在行（右侧）
+  var CLEARED_KEY = 'pipe-connect-cleared';
+  // 方向位：1 上、2 右、4 下、8 左
+  var DIR_BITS = [1, 2, 4, 8];
+  var DR = [-1, 0, 1, 0];
+  var DC = [0, 1, 0, -1];
+  var OPP = [4, 8, 1, 2]; // 与各方向相对的方向位
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    grid: $('grid'),
+    restartBtn: $('restart-btn'),
+    levelLabel: $('level-label'),
+    movesLabel: $('moves-label'),
+    timeLabel: $('time-label'),
+    clearedLabel: $('cleared-label'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | won
+  var level = 1;
+  var moves = 0;
+  var elapsed = 0;
+  var timerRunning = false;
+  var lastShownSec = -1;
+  var cleared = 0;
+  var cells = [];       // { baseMask, rot, mask }
+  var cellEls = [];
+  var pipeEls = [];
+  var cursor = 0;
+  var lastTime = 0;
+  var winTimer = null;
+
+  try {
+    cleared = parseInt(window.localStorage.getItem(CLEARED_KEY), 10) || 0;
+  } catch (e) {
+    cleared = 0;
+  }
+
+  function fmtTime(sec) {
+    var s = Math.floor(sec);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  // ===== 管道逻辑 =====
+  function rotateMask(mask, times) {
+    for (var t = 0; t < times; t++) {
+      var m = 0;
+      if (mask & 1) m |= 2;
+      if (mask & 2) m |= 4;
+      if (mask & 4) m |= 8;
+      if (mask & 8) m |= 1;
+      mask = m;
+    }
+    return mask;
+  }
+
+  function dirBitBetween(a, b) {
+    var ra = Math.floor(a / COLS);
+    var ca = a % COLS;
+    var rb = Math.floor(b / COLS);
+    var cb = b % COLS;
+    if (rb === ra - 1 && cb === ca) return 1;
+    if (rb === ra + 1 && cb === ca) return 4;
+    if (rb === ra && cb === ca + 1) return 2;
+    if (rb === ra && cb === ca - 1) return 8;
+    return 0;
+  }
+
+  function srcIdx() {
+    return SRC_R * COLS;
+  }
+
+  function snkIdx() {
+    return SNK_R * COLS + (COLS - 1);
+  }
+
+  // 从进水口做 BFS，返回通水标记数组
+  function computeFlow() {
+    var n = ROWS * COLS;
+    var flow = [];
+    for (var i = 0; i < n; i++) flow.push(false);
+    var s = srcIdx();
+    if (!(cells[s].mask & 8)) return flow;
+    flow[s] = true;
+    var queue = [s];
+    while (queue.length) {
+      var cur = queue.shift();
+      var r = Math.floor(cur / COLS);
+      var c = cur % COLS;
+      var m = cells[cur].mask;
+      for (var d = 0; d < 4; d++) {
+        if (!(m & DIR_BITS[d])) continue;
+        var nr = r + DR[d];
+        var nc = c + DC[d];
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        var ni = nr * COLS + nc;
+        if (flow[ni]) continue;
+        if (!(cells[ni].mask & OPP[d])) continue;
+        flow[ni] = true;
+        queue.push(ni);
+      }
+    }
+    return flow;
+  }
+
+  function isConnected() {
+    var flow = computeFlow();
+    var s = snkIdx();
+    return !!(flow[s] && (cells[s].mask & 2));
+  }
+
+  // ===== 关卡生成（随机生成树 → 取唯一路径保证有解） =====
+  function generateLevel() {
+    var n = ROWS * COLS;
+    var src = srcIdx();
+    var snk = snkIdx();
+
+    var parent = [];
+    var visited = [];
+    for (var i = 0; i < n; i++) {
+      parent.push(-1);
+      visited.push(false);
+    }
+    var stack = [src];
+    visited[src] = true;
+    while (stack.length) {
+      var cur = stack[stack.length - 1];
+      var r = Math.floor(cur / COLS);
+      var c = cur % COLS;
+      var dirs = shuffle([0, 1, 2, 3]);
+      var moved = false;
+      for (var k = 0; k < 4; k++) {
+        var d = dirs[k];
+        var nr = r + DR[d];
+        var nc = c + DC[d];
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        var ni = nr * COLS + nc;
+        if (visited[ni]) continue;
+        visited[ni] = true;
+        parent[ni] = cur;
+        stack.push(ni);
+        moved = true;
+        break;
+      }
+      if (!moved) stack.pop();
+    }
+
+    // 回溯 source → sink 的路径
+    var path = [];
+    var p = snk;
+    while (p !== -1) {
+      path.push(p);
+      p = parent[p];
+    }
+    path.reverse();
+
+    var baseMasks = [];
+    for (var b = 0; b < n; b++) baseMasks.push(0);
+
+    for (var pi = 0; pi < path.length; pi++) {
+      var idx = path[pi];
+      var mask = 0;
+      if (pi === 0) mask |= 8; // 左侧进水
+      else mask |= dirBitBetween(idx, path[pi - 1]);
+      if (pi === path.length - 1) mask |= 2; // 右侧出水
+      else mask |= dirBitBetween(idx, path[pi + 1]);
+      baseMasks[idx] = mask;
+    }
+
+    // 非路径格：随机直管或弯管
+    for (var j = 0; j < n; j++) {
+      if (baseMasks[j] === 0) {
+        baseMasks[j] = Math.random() < 0.5 ? 5 : 3;
+      }
+    }
+
+    // 打乱旋转
+    cells = [];
+    for (var t = 0; t < n; t++) {
+      var rot = Math.floor(Math.random() * 4);
+      cells.push({
+        baseMask: baseMasks[t],
+        rot: rot,
+        mask: rotateMask(baseMasks[t], rot)
+      });
+    }
+
+    // 保证初始未连通
+    var guard = 0;
+    while (isConnected() && guard < 30) {
+      var pick = Math.floor(Math.random() * n);
+      cells[pick].rot = (cells[pick].rot + 1) % 4;
+      cells[pick].mask = rotateMask(cells[pick].baseMask, cells[pick].rot);
+      guard += 1;
+    }
+  }
+
+  // ===== 渲染 =====
+  function pipeSvg(mask) {
+    var lines = '';
+    if (mask & 1) lines += '<line class="po" x1="50" y1="50" x2="50" y2="0"/><line class="pi" x1="50" y1="50" x2="50" y2="0"/>';
+    if (mask & 2) lines += '<line class="po" x1="50" y1="50" x2="100" y2="50"/><line class="pi" x1="50" y1="50" x2="100" y2="50"/>';
+    if (mask & 4) lines += '<line class="po" x1="50" y1="50" x2="50" y2="100"/><line class="pi" x1="50" y1="50" x2="50" y2="100"/>';
+    if (mask & 8) lines += '<line class="po" x1="50" y1="50" x2="0" y2="50"/><line class="pi" x1="50" y1="50" x2="0" y2="50"/>';
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      lines +
+      '<circle class="po" cx="50" cy="50" r="15"/>' +
+      '<circle class="pi" cx="50" cy="50" r="7"/>' +
+      '</svg>';
+  }
+
+  function buildGrid() {
+    els.grid.innerHTML = '';
+    cellEls = [];
+    pipeEls = [];
+    for (var i = 0; i < ROWS * COLS; i++) {
+      var cellEl = document.createElement('div');
+      cellEl.className = 'cell';
+      if (i === srcIdx()) cellEl.className += ' src';
+      if (i === snkIdx()) cellEl.className += ' snk';
+      cellEl.setAttribute('data-i', String(i));
+
+      var pipeEl = document.createElement('div');
+      pipeEl.className = 'pipe';
+      pipeEl.style.transform = 'rotate(' + (cells[i].rot * 90) + 'deg)';
+      pipeEl.innerHTML = pipeSvg(cells[i].baseMask);
+
+      cellEl.appendChild(pipeEl);
+      els.grid.appendChild(cellEl);
+      cellEls.push(cellEl);
+      pipeEls.push(pipeEl);
+    }
+  }
+
+  function renderFlow() {
+    var flow = computeFlow();
+    for (var i = 0; i < cellEls.length; i++) {
+      if (flow[i]) cellEls[i].classList.add('flow');
+      else cellEls[i].classList.remove('flow');
+    }
+  }
+
+  function renderCursor() {
+    for (var i = 0; i < cellEls.length; i++) {
+      if (i === cursor) cellEls[i].classList.add('cursor');
+      else cellEls[i].classList.remove('cursor');
+    }
+  }
+
+  function updateHud() {
+    els.levelLabel.textContent = level;
+    els.movesLabel.textContent = moves;
+    els.timeLabel.textContent = fmtTime(elapsed);
+    els.clearedLabel.textContent = cleared + ' 关';
+  }
+
+  // ===== 操作 =====
+  function rotateAt(idx) {
+    if (phase !== 'playing') return;
+    if (idx < 0 || idx >= cells.length) return;
+    cells[idx].rot = (cells[idx].rot + 1) % 4;
+    cells[idx].mask = rotateMask(cells[idx].baseMask, cells[idx].rot);
+    pipeEls[idx].style.transform = 'rotate(' + (cells[idx].rot * 90) + 'deg)';
+    moves += 1;
+    if (!timerRunning) timerRunning = true;
+    renderFlow();
+    updateHud();
+
+    if (isConnected()) {
+      win();
+    }
+  }
+
+  // ===== 流程控制 =====
+  function startLevel(lv) {
+    clearTimeout(winTimer);
+    level = lv;
+    moves = 0;
+    elapsed = 0;
+    timerRunning = false;
+    lastShownSec = -1;
+    cursor = srcIdx();
+    generateLevel();
+    phase = 'playing';
+    els.overlay.hidden = true;
+    buildGrid();
+    renderFlow();
+    renderCursor();
+    updateHud();
+  }
+
+  function win() {
+    phase = 'won';
+    timerRunning = false;
+    cleared += 1;
+    try {
+      window.localStorage.setItem(CLEARED_KEY, String(cleared));
+    } catch (e) {}
+    updateHud();
+    renderFlow();
+
+    var finalTime = elapsed;
+    var finalMoves = moves;
+    var finalLevel = level;
+    var finalCleared = cleared;
+
+    clearTimeout(winTimer);
+    winTimer = setTimeout(function () {
+      els.overlayIcon.textContent = '💧';
+      els.overlayTitle.textContent = '水管接通！';
+      els.overlayDesc.textContent = '清水顺利流入出水口，继续挑战下一关吧！';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + fmtTime(finalTime) + ' <small>通关用时</small></div>' +
+        '<div>第 ' + finalLevel + ' 关 · 共 ' + finalMoves + ' 步 · 累计通关 ' + finalCleared + ' 关</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '下一关';
+      els.overlay.hidden = false;
+    }, 520);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase === 'won') {
+      startLevel(level + 1);
+    } else {
+      startLevel(level);
+    }
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startLevel(level);
+  });
+
+  els.grid.addEventListener('click', function (e) {
+    var cellEl = e.target.closest ? e.target.closest('.cell') : null;
+    if (!cellEl) return;
+    var i = parseInt(cellEl.getAttribute('data-i'), 10);
+    if (isNaN(i)) return;
+    cursor = i;
+    renderCursor();
+    rotateAt(i);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+      var r = Math.floor(cursor / COLS);
+      var c = cursor % COLS;
+      if (k === 'ArrowUp') r = Math.max(0, r - 1);
+      else if (k === 'ArrowDown') r = Math.min(ROWS - 1, r + 1);
+      else if (k === 'ArrowLeft') c = Math.max(0, c - 1);
+      else if (k === 'ArrowRight') c = Math.min(COLS - 1, c + 1);
+      cursor = r * COLS + c;
+      renderCursor();
+    } else if (k === ' ' || k === 'Spacebar' || k === 'Enter') {
+      e.preventDefault();
+      rotateAt(cursor);
+    }
+  });
+
+  // ===== 主循环（计时） =====
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (phase === 'playing' && timerRunning) {
+      elapsed += dt;
+      var sec = Math.floor(elapsed);
+      if (sec !== lastShownSec) {
+        lastShownSec = sec;
+        els.timeLabel.textContent = fmtTime(elapsed);
+      }
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 初始化 =====
+  generateLevel();
+  buildGrid();
+  renderFlow();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

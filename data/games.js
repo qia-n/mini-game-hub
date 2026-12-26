@@ -209,5 +209,14 @@ window.GAME_REGISTRY = [
     icon: '🎈',
     accent: '#c026d3',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'pipe-connect',
+    title: '接水管',
+    description: '旋转管道，把水从进水口接到出水口！',
+    tags: ['益智', '解谜', '管道'],
+    icon: '🔧',
+    accent: '#0369a1',
+    addedAt: '2026-12-26'
   }
 ];
