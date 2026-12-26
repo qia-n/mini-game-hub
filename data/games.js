@@ -281,5 +281,14 @@ window.GAME_REGISTRY = [
     icon: '🖼️',
     accent: '#15803d',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'pong-duel',
+    title: '乒乓对决',
+    description: '经典双拍对打，先得 7 分获胜！',
+    tags: ['街机', '对战', '反应'],
+    icon: '🏓',
+    accent: '#3730a3',
+    addedAt: '2026-12-26'
   }
 ];
