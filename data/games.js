@@ -290,5 +290,14 @@ window.GAME_REGISTRY = [
     icon: '🏓',
     accent: '#3730a3',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'reversi',
+    title: '翻转棋',
+    description: '夹住对方棋子翻过来，终局棋子多者胜！',
+    tags: ['棋类', '对战', '策略'],
+    icon: '🎱',
+    accent: '#475569',
+    addedAt: '2026-12-26'
   }
 ];
