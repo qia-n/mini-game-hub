@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>24 点 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #b45309;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(180, 83, 9, 0.26), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(251, 191, 36, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(180, 83, 9, 0.6);
+    background: rgba(180, 83, 9, 0.14);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fde68a 58%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(180, 83, 9, 0.16);
+    border: 1px solid rgba(180, 83, 9, 0.42);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fcd34d;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 主面板 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 18px 14px 14px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(180, 83, 9, 0.3);
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.82), rgba(18, 21, 42, 0.82));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .goal {
+    text-align: center;
+    font-size: 13px;
+    color: var(--dim);
+    margin-bottom: 14px;
+  }
+
+  .goal b {
+    color: #fcd34d;
+    font-size: 18px;
+    margin: 0 2px;
+  }
+
+  .tiles {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 112px;
+  }
+
+  .tile {
+    width: clamp(62px, 17.5vw, 78px);
+    height: clamp(84px, 23vw, 104px);
+    padding: 0;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(180deg, #3b4258, #1e2438);
+    color: #fde68a;
+    font-family: inherit;
+    font-size: clamp(26px, 7vw, 34px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.14s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tile small {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fbbf24;
+    margin-left: 1px;
+  }
+
+  .tile:hover { transform: translateY(-2px); }
+
+  .tile.selected {
+    border-color: #fbbf24;
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3), 0 0 20px rgba(251, 191, 36, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .tile.locked { cursor: default; opacity: 0.85; }
+
+  .ops {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .op-btn {
+    width: 58px;
+    height: 52px;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+  }
+
+  .op-btn:hover {
+    border-color: rgba(251, 191, 36, 0.55);
+    background: rgba(180, 83, 9, 0.16);
+  }
+
+  .op-btn:active { transform: scale(0.95); }
+
+  .op-btn.active {
+    border-color: #fbbf24;
+    background: #fbbf24;
+    color: #3b1d04;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.4);
+  }
+
+  .msg {
+    margin-top: 14px;
+    min-height: 24px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    transition: color 0.2s;
+  }
+
+  .msg.ok { color: #86efac; font-weight: 700; }
+  .msg.warn { color: #fca5a5; }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s, opacity 0.2s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(180, 83, 9, 0.6);
+    background: rgba(180, 83, 9, 0.14);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+  .ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fbbf24, #b45309);
+    color: #3b1d04;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(180, 83, 9, 0.34);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(180, 83, 9, 0.4);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fde68a; }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .op-btn { width: 52px; height: 48px; font-size: 22px; }
+    .ghost { font-size: 13px; padding: 11px 4px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">24 点</h1>
+      <p class="subtitle">四张数字牌 · 加减乘除算出 24</p>
+    </div>
+    <div class="best">最佳连续<strong id="best-streak">0 题</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">已解<strong id="solved-label">0</strong></div>
+    <div class="hud-item">连续<strong id="streak-label">0</strong></div>
+    <div class="hud-item">用时<strong id="time-label">0:00</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="goal">把下面 4 张牌全部用上，算出 <b>24</b></div>
+    <div class="tiles" id="tiles" aria-label="数字牌"></div>
+    <div class="ops" id="ops" aria-label="运算符">
+      <button type="button" class="op-btn" data-op="+">+</button>
+      <button type="button" class="op-btn" data-op="-">−</button>
+      <button type="button" class="op-btn" data-op="*">×</button>
+      <button type="button" class="op-btn" data-op="/">÷</button>
+    </div>
+    <div class="msg" id="msg">点击开始游戏，挑战 24 点</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="undo-btn" disabled>↶ 撤销</button>
+    <button type="button" class="ghost" id="reset-btn" disabled>↻ 重来本局</button>
+    <button type="button" class="ghost" id="skip-btn" disabled>⇄ 换一题</button>
+  </div>
+
+  <p class="hint">先点一张牌，再点运算符，再点另一张牌即可合并；允许出现分数，每道题都保证有解。键盘：1-4 选牌，+ - * / 选运算符，Z 撤销，R 重来，N 换题。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" aria-hidden="true">🎴</div>
+      <h2 class="panel-title">24 点</h2>
+      <p class="panel-desc">每道题给出 4 张数字牌（1-9），请用<b>加、减、乘、除</b>把它们<b>全部用上</b>，算出 <b>24</b>。操作：先点一张牌 → 再点运算符 → 再点另一张牌，两张牌会合并成计算结果（中间结果可以是分数）；最后只剩一张牌且等于 24 就过关！每道题都保证有解，卡住了可以随时撤销、重来或换题。</p>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var BEST_KEY = 'twenty-four-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    tiles: $('tiles'),
+    ops: $('ops'),
+    msg: $('msg'),
+    undoBtn: $('undo-btn'),
+    resetBtn: $('reset-btn'),
+    skipBtn: $('skip-btn'),
+    solvedLabel: $('solved-label'),
+    streakLabel: $('streak-label'),
+    timeLabel: $('time-label'),
+    bestStreak: $('best-streak'),
+    overlay: $('overlay'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing
+  var tiles = [];       // [{ id, n, d }]
+  var origTiles = [];
+  var nextId = 0;
+  var selectedId = null;
+  var activeOp = null;
+  var history = [];
+  var locked = false;
+  var solvedCount = 0;
+  var streak = 0;
+  var bestStreakVal = 0;
+  var elapsed = 0;
+  var lastShownSec = -1;
+  var lastTime = 0;
+  var nextTimer = null;
+
+  try {
+    bestStreakVal = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    bestStreakVal = 0;
+  }
+
+  function fmtTime(sec) {
+    var s = Math.floor(sec);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  // ===== 分数运算 =====
+  function gcd(a, b) {
+    while (b) {
+      var t = a % b;
+      a = b;
+      b = t;
+    }
+    return a || 1;
+  }
+
+  function makeFrac(n, d) {
+    if (d < 0) {
+      n = -n;
+      d = -d;
+    }
+    var g = gcd(Math.abs(n), d);
+    return { n: n / g, d: d / g };
+  }
+
+  function is24(f) {
+    return f.d !== 0 && f.n === 24 * f.d;
+  }
+
+  function applyOp(a, b, op) {
+    if (op === '+') return makeFrac(a.n * b.d + b.n * a.d, a.d * b.d);
+    if (op === '-') return makeFrac(a.n * b.d - b.n * a.d, a.d * b.d);
+    if (op === '*') return makeFrac(a.n * b.n, a.d * b.d);
+    if (op === '/') {
+      if (b.n === 0) return null;
+      return makeFrac(a.n * b.d, a.d * b.n);
+    }
+    return null;
+  }
+
+  function fracText(f) {
+    if (f.d === 1) return String(f.n);
+    return f.n + '/' + f.d;
+  }
+
+  // ===== 求解器（枚举所有合并顺序，保证出题有解） =====
+  function findSolution(items) {
+    if (items.length === 1) {
+      return is24(items[0].f) ? items[0].expr : null;
+    }
+    var ops = ['+', '-', '*', '/'];
+    for (var i = 0; i < items.length; i++) {
+      for (var j = 0; j < items.length; j++) {
+        if (i === j) continue;
+        for (var k = 0; k < 4; k++) {
+          var res = applyOp(items[i].f, items[j].f, ops[k]);
+          if (!res) continue;
+          var next = [];
+          for (var m = 0; m < items.length; m++) {
+            if (m !== i && m !== j) next.push(items[m]);
+          }
+          next.push({ f: res, expr: '(' + items[i].expr + ' ' + ops[k] + ' ' + items[j].expr + ')' });
+          var sol = findSolution(next);
+          if (sol) return sol;
+        }
+      }
+    }
+    return null;
+  }
+
+  function generatePuzzle() {
+    for (var attempt = 0; attempt < 200; attempt++) {
+      var nums = [];
+      for (var i = 0; i < 4; i++) {
+        nums.push(1 + Math.floor(Math.random() * 9));
+      }
+      var items = [];
+      for (var k = 0; k < 4; k++) {
+        items.push({ f: { n: nums[k], d: 1 }, expr: String(nums[k]) });
+      }
+      var sol = findSolution(items);
+      if (sol) return { nums: nums, sol: sol };
+    }
+    // 兜底（理论上不会走到这里）
+    return { nums: [6, 6, 6, 6], sol: '((6 + 6) + (6 + 6))' };
+  }
+
+  // ===== 界面更新 =====
+  function setMsg(text, type) {
+    els.msg.textContent = text;
+    els.msg.className = 'msg' + (type ? ' ' + type : '');
+  }
+
+  function updateHud() {
+    els.solvedLabel.textContent = solvedCount;
+    els.streakLabel.textContent = streak;
+    els.timeLabel.textContent = fmtTime(elapsed);
+    els.bestStreak.textContent = bestStreakVal + ' 题';
+    els.undoBtn.disabled = !(phase === 'playing' && !locked && history.length > 0);
+    els.resetBtn.disabled = !(phase === 'playing' && !locked);
+    els.skipBtn.disabled = !(phase === 'playing' && !locked);
+  }
+
+  function renderTiles() {
+    els.tiles.innerHTML = '';
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tile';
+      btn.setAttribute('data-id', String(t.id));
+      if (t.id === selectedId) btn.className += ' selected';
+      if (locked) btn.className += ' locked';
+      if (t.d === 1) {
+        btn.textContent = String(t.n);
+      } else {
+        btn.innerHTML = t.n + '<small>/' + t.d + '</small>';
+      }
+      els.tiles.appendChild(btn);
+    }
+  }
+
+  function renderOps() {
+    var btns = els.ops.querySelectorAll('.op-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var op = btns[i].getAttribute('data-op');
+      if (op === activeOp) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+  }
+
+  function render() {
+    renderTiles();
+    renderOps();
+    updateHud();
+  }
+
+  // ===== 操作 =====
+  function selectTile(id) {
+    if (phase !== 'playing' || locked) return;
+    var found = null;
+    for (var i = 0; i < tiles.length; i++) {
+      if (tiles[i].id === id) found = tiles[i];
+    }
+    if (!found) return;
+
+    if (selectedId === null) {
+      selectedId = id;
+      setMsg('已选中 ' + fracText(found) + '，请选择运算符');
+      render();
+      return;
+    }
+    if (selectedId === id) {
+      selectedId = null;
+      activeOp = null;
+      setMsg('已取消选中');
+      render();
+      return;
+    }
+    if (activeOp === null) {
+      selectedId = id;
+      setMsg('已切换到 ' + fracText(found) + '，请选择运算符');
+      render();
+      return;
+    }
+    // 执行合并
+    var a = null;
+    var b = null;
+    for (var k = 0; k < tiles.length; k++) {
+      if (tiles[k].id === selectedId) a = tiles[k];
+      if (tiles[k].id === id) b = tiles[k];
+    }
+    if (!a || !b) return;
+    var res = applyOp(a, b, activeOp);
+    if (!res) {
+      setMsg('不能除以 0 哦，换个数试试', 'warn');
+      return;
+    }
+
+    // 记录历史以便撤销
+    history.push(tiles.map(function (t) { return { id: t.id, n: t.n, d: t.d }; }));
+
+    var next = [];
+    for (var m = 0; m < tiles.length; m++) {
+      if (tiles[m].id !== a.id && tiles[m].id !== b.id) next.push(tiles[m]);
+    }
+    next.push({ id: nextId++, n: res.n, d: res.d });
+    tiles = next;
+    selectedId = null;
+    activeOp = null;
+
+    if (tiles.length === 1) {
+      if (is24(tiles[0])) {
+        locked = true;
+        solvedCount += 1;
+        streak += 1;
+        if (streak > bestStreakVal) {
+          bestStreakVal = streak;
+          try {
+            window.localStorage.setItem(BEST_KEY, String(bestStreakVal));
+          } catch (e) {}
+        }
+        setMsg('答对啦！= 24，正在准备下一题…', 'ok');
+        render();
+        clearTimeout(nextTimer);
+        nextTimer = setTimeout(function () {
+          locked = false;
+          nextPuzzle();
+        }, 850);
+        return;
+      }
+      setMsg('结果是 ' + fracText(tiles[0]) + '，不是 24。撤销一步或重来本局吧', 'warn');
+      render();
+      return;
+    }
+
+    setMsg('合并得到 ' + fracText(res) + '，继续加油');
+    render();
+  }
+
+  function chooseOp(op) {
+    if (phase !== 'playing' || locked) return;
+    if (selectedId === null) {
+      setMsg('请先点击一张数字牌', 'warn');
+      return;
+    }
+    activeOp = op;
+    setMsg('已选择 ' + op + '，请点击第二张牌');
+    render();
+  }
+
+  function undo() {
+    if (phase !== 'playing' || locked || !history.length) return;
+    tiles = history.pop();
+    selectedId = null;
+    activeOp = null;
+    setMsg('已撤销一步');
+    render();
+  }
+
+  function resetPuzzle() {
+    if (phase !== 'playing' || locked) return;
+    tiles = origTiles.map(function (t) { return { id: t.id, n: t.n, d: t.d }; });
+    history = [];
+    selectedId = null;
+    activeOp = null;
+    setMsg('已重置本局，重新想一想吧');
+    render();
+  }
+
+  function skipPuzzle() {
+    if (phase !== 'playing' || locked) return;
+    streak = 0;
+    setMsg('已换一题（连续记录已清零）');
+    nextPuzzle();
+  }
+
+  function nextPuzzle() {
+    clearTimeout(nextTimer);
+    var p = generatePuzzle();
+    origTiles = [];
+    for (var i = 0; i < 4; i++) {
+      origTiles.push({ id: nextId++, n: p.nums[i], d: 1 });
+    }
+    tiles = origTiles.map(function (t) { return { id: t.id, n: t.n, d: t.d }; });
+    history = [];
+    selectedId = null;
+    activeOp = null;
+    locked = false;
+    setMsg('选一张牌，再选运算符，再选另一张牌');
+    render();
+  }
+
+  function startGame() {
+    clearTimeout(nextTimer);
+    solvedCount = 0;
+    streak = 0;
+    elapsed = 0;
+    lastShownSec = -1;
+    phase = 'playing';
+    els.overlay.hidden = true;
+    nextPuzzle();
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.undoBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    undo();
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    resetPuzzle();
+  });
+
+  els.skipBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    skipPuzzle();
+  });
+
+  els.tiles.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.tile') : null;
+    if (!btn) return;
+    var id = parseInt(btn.getAttribute('data-id'), 10);
+    if (isNaN(id)) return;
+    selectTile(id);
+  });
+
+  els.ops.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.op-btn') : null;
+    if (!btn) return;
+    if (btn.blur) btn.blur();
+    var op = btn.getAttribute('data-op');
+    if (!op) return;
+    chooseOp(op);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k >= '1' && k <= '4') {
+      var idx = parseInt(k, 10) - 1;
+      if (idx < tiles.length) selectTile(tiles[idx].id);
+    } else if (k === '+') {
+      chooseOp('+');
+    } else if (k === '-') {
+      chooseOp('-');
+    } else if (k === '*' || k === 'x' || k === 'X') {
+      chooseOp('*');
+    } else if (k === '/') {
+      e.preventDefault();
+      chooseOp('/');
+    } else if (k === 'z' || k === 'Z') {
+      undo();
+    } else if (k === 'r' || k === 'R') {
+      resetPuzzle();
+    } else if (k === 'n' || k === 'N') {
+      skipPuzzle();
+    }
+  });
+
+  // ===== 主循环（计时） =====
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (phase === 'playing') {
+      elapsed += dt;
+      var sec = Math.floor(elapsed);
+      if (sec !== lastShownSec) {
+        lastShownSec = sec;
+        els.timeLabel.textContent = fmtTime(elapsed);
+      }
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 初始化 =====
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

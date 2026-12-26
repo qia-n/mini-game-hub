@@ -218,5 +218,14 @@ window.GAME_REGISTRY = [
     icon: '🔧',
     accent: '#0369a1',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'twenty-four',
+    title: '24 点',
+    description: '四张数字牌，用加减乘除算出 24！',
+    tags: ['数学', '益智', '逻辑'],
+    icon: '🎴',
+    accent: '#b45309',
+    addedAt: '2026-12-26'
   }
 ];
