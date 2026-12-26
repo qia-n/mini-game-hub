@@ -236,5 +236,14 @@ window.GAME_REGISTRY = [
     icon: '🎵',
     accent: '#db2777',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'schulte-grid',
+    title: '舒尔特方格',
+    description: '按顺序点出 1 到 N，越快越厉害！',
+    tags: ['反应', '注意力', '数字'],
+    icon: '🧠',
+    accent: '#4338ca',
+    addedAt: '2026-12-26'
   }
 ];
