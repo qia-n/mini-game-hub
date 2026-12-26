@@ -299,5 +299,14 @@ window.GAME_REGISTRY = [
     icon: '🎱',
     accent: '#475569',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'simon-says',
+    title: '记忆旋律',
+    description: '看灯光听音调，复现越来越长的旋律！',
+    tags: ['记忆', '音游', '反应'],
+    icon: '🎼',
+    accent: '#9333ea',
+    addedAt: '2026-12-26'
   }
 ];

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>记忆旋律 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #9333ea;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(147, 51, 234, 0.26), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(192, 132, 252, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(192, 132, 252, 0.55);
+    background: rgba(147, 51, 234, 0.16);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 58%, #c084fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(147, 51, 234, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.4);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #d8b4fe;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #lives-label { color: #fb7185; letter-spacing: 2px; }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    min-height: 38px;
+  }
+
+  .status b { color: #e9d5ff; }
+  .status.ok { color: #86efac; font-weight: 600; }
+  .status.warn { color: #fca5a5; font-weight: 600; }
+
+  /* 色块面板 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(147, 51, 234, 0.34);
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.82), rgba(18, 21, 42, 0.82));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .pads {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .pads.shake {
+    animation: shake 0.32s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .pad {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    border: 2px solid var(--pc-border);
+    background: var(--pc-base);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, filter 0.12s ease;
+    outline: none;
+  }
+
+  .pad:active { transform: scale(0.985); }
+
+  .pad .key {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.25);
+    color: rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .pad.p0 { --pc-base: radial-gradient(circle at 35% 30%, rgba(34, 197, 94, 0.4), rgba(34, 197, 94, 0.12)); --pc-border: rgba(34, 197, 94, 0.45); --pc-lit: radial-gradient(circle at 35% 30%, #86efac, #22c55e 72%); --pc-glow: rgba(34, 197, 94, 0.85); }
+  .pad.p1 { --pc-base: radial-gradient(circle at 35% 30%, rgba(239, 68, 68, 0.4), rgba(239, 68, 68, 0.12)); --pc-border: rgba(239, 68, 68, 0.45); --pc-lit: radial-gradient(circle at 35% 30%, #fca5a5, #ef4444 72%); --pc-glow: rgba(239, 68, 68, 0.85); }
+  .pad.p2 { --pc-base: radial-gradient(circle at 35% 30%, rgba(234, 179, 8, 0.4), rgba(234, 179, 8, 0.12)); --pc-border: rgba(234, 179, 8, 0.45); --pc-lit: radial-gradient(circle at 35% 30%, #fde68a, #eab308 72%); --pc-glow: rgba(234, 179, 8, 0.85); }
+  .pad.p3 { --pc-base: radial-gradient(circle at 35% 30%, rgba(59, 130, 246, 0.4), rgba(59, 130, 246, 0.12)); --pc-border: rgba(59, 130, 246, 0.45); --pc-lit: radial-gradient(circle at 35% 30%, #93c5fd, #3b82f6 72%); --pc-glow: rgba(59, 130, 246, 0.85); }
+
+  .pad.lit {
+    background: var(--pc-lit);
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 34px var(--pc-glow), 0 0 0 2px rgba(255, 255, 255, 0.35);
+    transform: scale(1.035);
+  }
+
+  .pad.err {
+    filter: grayscale(0.35) brightness(0.85);
+    box-shadow: 0 0 26px rgba(248, 113, 113, 0.9), inset 0 0 0 3px rgba(248, 113, 113, 0.8);
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(192, 132, 252, 0.55);
+    background: rgba(147, 51, 234, 0.14);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #c084fc, #9333ea);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(147, 51, 234, 0.4);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.07); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(147, 51, 234, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #e9d5ff; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #d8b4fe;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .stage { padding: 10px; }
+    .pads { gap: 10px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">记忆旋律</h1>
+      <p class="subtitle">看灯光、听音调 · 按顺序复现越来越长的旋律</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">轮次<strong id="round-label">0</strong></div>
+    <div class="hud-item">生命<strong id="lives-label">❤❤❤</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，挑战你的记忆旋律</div>
+
+  <div class="stage">
+    <div class="pads" id="pads" aria-label="四个色块">
+      <button type="button" class="pad p0" data-pad="0"><span class="key">1</span></button>
+      <button type="button" class="pad p1" data-pad="1"><span class="key">2</span></button>
+      <button type="button" class="pad p2" data-pad="2"><span class="key">3</span></button>
+      <button type="button" class="pad p3" data-pad="3"><span class="key">4</span></button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">四个色块分别发出不同的音调：绿（低音）、红、黄、蓝（高音）。先看 / 听它演示一段序列，然后按相同顺序依次点按色块。每通过一轮，序列就会增加一步并略微加快。按错一次扣 1 条命（共 3 条），扣光即结束。桌面端也可以按数字键 1-4 作答。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🎼</div>
+      <h2 class="panel-title" id="overlay-title">记忆旋律</h2>
+      <p class="panel-desc" id="overlay-desc">四个色块会按顺序<b>亮起并发出不同音调</b>，请记住这个顺序，然后<b>按同样的顺序依次点按</b>色块。第 1 轮只有 1 步，每通过一轮序列就增加 1 步，灯光与节奏也会略微加快。通过第 N 轮可得 <b>N × 10 分</b>；按错扣 1 条命并重新演示当前序列（共 3 条命），扣光即结束。准备好了吗？</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var PAD_COUNT = 4;
+  var MAX_LIVES = 3;
+  var BASE_LIT = 520;   // 演示时每步亮起时长（毫秒）
+  var MIN_LIT = 300;
+  var BASE_GAP = 220;   // 演示时步间间隔（毫秒）
+  var MIN_GAP = 130;
+  var FREQS = [261.63, 329.63, 392.00, 523.25]; // C4 E4 G4 C5
+  var BEST_KEY = 'simon-says-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    pads: $('pads'),
+    status: $('status'),
+    scoreLabel: $('score-label'),
+    roundLabel: $('round-label'),
+    livesLabel: $('lives-label'),
+    bestScore: $('best-score'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var state = 'idle'; // show（演示中） | input（等待输入） | pause（过渡） | over
+  var sequence = [];
+  var inputIndex = 0;
+  var round = 1;
+  var score = 0;
+  var lives = MAX_LIVES;
+  var best = 0;
+  var runId = 0;
+  var overTimer = null;
+  var padEls = [];
+  var audioCtx = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  for (var pi = 0; pi < PAD_COUNT; pi++) {
+    padEls.push(els.pads.querySelector('[data-pad="' + pi + '"]'));
+  }
+
+  // ===== 定时器（带运行令牌，防止旧局回调串台） =====
+  function later(fn, ms) {
+    var id = runId;
+    setTimeout(function () {
+      if (id === runId) fn();
+    }, ms);
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  function playChime() {
+    playTone(660, 0.1, 0.05, 'sine');
+    setTimeout(function () { playTone(880, 0.16, 0.05, 'sine'); }, 110);
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.roundLabel.textContent = round;
+    var h = '';
+    for (var i = 0; i < lives; i++) h += '❤';
+    els.livesLabel.textContent = h || '—';
+    els.bestScore.textContent = best;
+  }
+
+  function setStatus(text, type) {
+    els.status.innerHTML = text;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function clearPadFx() {
+    for (var i = 0; i < padEls.length; i++) {
+      padEls[i].classList.remove('lit', 'err');
+    }
+  }
+
+  // ===== 色块亮起 =====
+  function lightPad(idx, dur) {
+    var el = padEls[idx];
+    el.classList.add('lit');
+    playTone(FREQS[idx], 0.34, 0.09, 'sine');
+    later(function () {
+      el.classList.remove('lit');
+    }, dur);
+  }
+
+  // ===== 演示序列 =====
+  function playback() {
+    state = 'show';
+    clearPadFx();
+    setStatus('仔细看、仔细听…');
+    var lit = Math.max(MIN_LIT, BASE_LIT - (round - 1) * 18);
+    var gap = Math.max(MIN_GAP, BASE_GAP - (round - 1) * 8);
+    var i = 0;
+
+    function step() {
+      if (phase !== 'playing') return;
+      if (i >= sequence.length) {
+        state = 'input';
+        inputIndex = 0;
+        setStatus('轮到你了！按顺序点按色块');
+        return;
+      }
+      lightPad(sequence[i], lit);
+      i += 1;
+      later(step, lit + gap);
+    }
+
+    later(step, 520);
+  }
+
+  // ===== 下一轮 =====
+  function nextRound() {
+    if (phase !== 'playing') return;
+    sequence.push(Math.floor(Math.random() * PAD_COUNT));
+    playback();
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(overTimer);
+    runId += 1;
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    phase = 'playing';
+    state = 'pause';
+    sequence = [];
+    inputIndex = 0;
+    round = 1;
+    score = 0;
+    lives = MAX_LIVES;
+    clearPadFx();
+    els.overlay.hidden = true;
+    updateHud();
+    nextRound();
+  }
+
+  function pressPad(idx) {
+    if (phase !== 'playing' || state !== 'input') return;
+    lightPad(idx, 200);
+
+    if (idx === sequence[inputIndex]) {
+      inputIndex += 1;
+      if (inputIndex >= sequence.length) {
+        // 本轮完成
+        var gain = round * 10;
+        score += gain;
+        round += 1;
+        state = 'pause';
+        updateHud();
+        setStatus('答对 +' + gain + ' 分！准备下一轮…', 'ok');
+        playChime();
+        later(function () {
+          nextRound();
+        }, 820);
+      }
+    } else {
+      // 按错
+      lives -= 1;
+      state = 'pause';
+      var el = padEls[idx];
+      el.classList.add('err');
+      later(function () {
+        el.classList.remove('err');
+      }, 420);
+      els.pads.classList.remove('shake');
+      void els.pads.offsetWidth;
+      els.pads.classList.add('shake');
+      playTone(130, 0.3, 0.08, 'sawtooth');
+      updateHud();
+
+      if (lives <= 0) {
+        setStatus('按错了…生命耗尽', 'warn');
+        later(function () {
+          gameOver();
+        }, 760);
+      } else {
+        setStatus('按错了！扣 1 条命，再看一遍序列', 'warn');
+        later(function () {
+          playback();
+        }, 980);
+      }
+    }
+  }
+
+  function gameOver() {
+    phase = 'over';
+    state = 'over';
+    clearPadFx();
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('挑战结束，本局得分 ' + score + ' 分');
+
+    var completed = round - 1;
+    var finalScore = score;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🎼';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '挑战结束';
+      els.overlayDesc.textContent = isNewBest
+        ? '太棒了，你刷新了历史最佳分数！'
+        : '不错的记忆力！试试用「分组记忆」的小技巧，把长序列拆成两三段来记。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分</small></div>' +
+        '<div>完成 ' + completed + ' 轮 · 最长序列 ' + completed + ' 步 · 历史最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 420);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  els.pads.addEventListener('click', function (e) {
+    var pad = e.target.closest ? e.target.closest('.pad') : null;
+    if (!pad) return;
+    if (pad.blur) pad.blur();
+    var idx = parseInt(pad.getAttribute('data-pad'), 10);
+    if (isNaN(idx)) return;
+    pressPad(idx);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    if (e.repeat) return;
+    var k = e.key;
+    if (k >= '1' && k <= '4') {
+      e.preventDefault();
+      pressPad(parseInt(k, 10) - 1);
+    }
+  });
+
+  // ===== 初始化 =====
+  updateHud();
+})();
+</script>
+</body>
+</html>
