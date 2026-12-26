@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>节奏点击 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #db2777;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(219, 39, 119, 0.22), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(56, 189, 248, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(219, 39, 119, 0.55);
+    background: rgba(219, 39, 119, 0.12);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fbcfe8 58%, #f472b6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(219, 39, 119, 0.14);
+    border: 1px solid rgba(219, 39, 119, 0.38);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #f9a8d4;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(219, 39, 119, 0.28);
+    background: #0a0f1e;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(219, 39, 119, 0.06);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(219, 39, 119, 0.55);
+    background: rgba(219, 39, 119, 0.1);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f472b6, #db2777);
+    color: #3b0722;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(219, 39, 119, 0.34);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(219, 39, 119, 0.36);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fbcfe8; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #f9a8d4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">节奏点击</h1>
+      <p class="subtitle">跟着节拍敲击落下的音符 · 挑战高连击</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">连击<strong id="combo-label">0</strong></div>
+    <div class="hud-item">剩余时间<strong id="left-label">--</strong></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="节奏点击游戏区域"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">音符落到判定线时按下对应轨道：键盘 D / F / J / K，移动端直接点按下方对应轨道区域。跟着「滴答」节拍更容易打出完美！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🎵</div>
+      <h2 class="panel-title" id="overlay-title">节奏点击</h2>
+      <p class="panel-desc" id="overlay-desc">音符会从四条轨道上方不断落下，当它到达底部<b>判定线</b>时敲击对应轨道：键盘按 <b>D / F / J / K</b>，手机直接<b>点按画面下方</b>对应轨道。离判定线越近分数越高：<b>完美 +300</b>、<b>不错 +150</b>；音符漏过判定线会中断连击。全程约 60 秒，跟着节拍动起来吧！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var LANES = 4;
+  var LANE_W = W / LANES;
+  var JUDGE_Y = 440;
+  var TRAVEL = 2.0;          // 音符从顶部到判定线的飞行时间（秒）
+  var SPEED = (JUDGE_Y + 40) / TRAVEL;
+  var BPM = 120;
+  var BEAT = 60 / BPM;
+  var HALF = BEAT / 2;
+  var START_DELAY = 1.6;
+  var PERFECT_WINDOW = 0.06;
+  var HIT_WINDOW = 0.12;
+  var LANE_COLORS = ['#38bdf8', '#a78bfa', '#fb7185', '#fbbf24'];
+  var LANE_KEYS = ['D', 'F', 'J', 'K'];
+  var LANE_FREQ = [523.25, 587.33, 659.25, 783.99];
+  var BEST_KEY = 'rhythm-tap-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    comboLabel: $('combo-label'),
+    leftLabel: $('left-label'),
+    bestScore: $('best-score'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var notes = [];
+  var songTime = 0;
+  var endTime = 0;
+  var score = 0;
+  var combo = 0;
+  var maxCombo = 0;
+  var perfectCount = 0;
+  var goodCount = 0;
+  var missCount = 0;
+  var best = 0;
+  var laneFlash = [0, 0, 0, 0];
+  var bursts = [];       // { lane, life, maxLife }
+  var texts = [];        // { text, x, y, color, life, maxLife }
+  var lastBeatIndex = -1;
+  var lastShownSec = -1;
+  var lastTime = 0;
+  var overTimer = null;
+  var audioCtx = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 谱面生成 =====
+  function generateChart() {
+    notes = [];
+    var totalHalfBeats = Math.floor(56 / HALF);
+    var lastLane = -1;
+    var lastT = -10;
+    for (var i = 0; i < totalHalfBeats; i++) {
+      var t = START_DELAY + i * HALF;
+      var isFullBeat = i % 2 === 0;
+      if (isFullBeat) {
+        // 整拍：热身段稀疏，之后大概率出现
+        if (i < 8) {
+          if (Math.random() > 0.55) continue;
+        } else if (Math.random() > 0.86) {
+          continue;
+        }
+      } else {
+        // 半拍：随进度逐渐加密
+        var p;
+        if (i < 16) p = 0.2;
+        else if (i < 120) p = 0.42;
+        else p = 0.58;
+        if (Math.random() > p) continue;
+      }
+      var lane = Math.floor(Math.random() * LANES);
+      if (lane === lastLane && t - lastT < BEAT * 0.7) {
+        lane = (lane + 1 + Math.floor(Math.random() * (LANES - 1))) % LANES;
+      }
+      notes.push({ time: t, lane: lane, judged: false, hit: false });
+      lastLane = lane;
+      lastT = t;
+    }
+    endTime = notes.length ? notes[notes.length - 1].time + 1.3 : 3;
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.comboLabel.textContent = combo;
+    els.bestScore.textContent = best;
+  }
+
+  function updateLeftLabel() {
+    var left = Math.max(0, Math.ceil(endTime - songTime));
+    if (left !== lastShownSec) {
+      lastShownSec = left;
+      els.leftLabel.textContent = phase === 'playing' ? left + 's' : '--';
+    }
+  }
+
+  // ===== 判定 =====
+  function addText(text, lane, color) {
+    texts.push({
+      text: text,
+      x: lane * LANE_W + LANE_W / 2,
+      y: JUDGE_Y - 42,
+      color: color,
+      life: 0.6,
+      maxLife: 0.6
+    });
+  }
+
+  function hitLane(lane) {
+    if (phase !== 'playing') return;
+    if (lane < 0 || lane >= LANES) return;
+    laneFlash[lane] = 0.14;
+
+    var bestNote = null;
+    var bestDiff = Infinity;
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (n.judged || n.lane !== lane) continue;
+      var diff = Math.abs(n.time - songTime);
+      if (diff <= HIT_WINDOW && diff < bestDiff) {
+        bestDiff = diff;
+        bestNote = n;
+      }
+    }
+
+    if (!bestNote) {
+      playTone(180, 0.04, 0.03, 'triangle');
+      return;
+    }
+
+    bestNote.judged = true;
+    bestNote.hit = true;
+    bursts.push({ lane: lane, life: 0.26, maxLife: 0.26 });
+
+    if (bestDiff <= PERFECT_WINDOW) {
+      score += 300;
+      perfectCount += 1;
+      addText('完美', lane, '#fde68a');
+      playTone(LANE_FREQ[lane], 0.09, 0.08, 'sine');
+    } else {
+      score += 150;
+      goodCount += 1;
+      addText('不错', lane, '#86efac');
+      playTone(LANE_FREQ[lane] * 0.75, 0.07, 0.06, 'sine');
+    }
+    combo += 1;
+    if (combo > maxCombo) maxCombo = combo;
+    updateHud();
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    generateChart();
+    songTime = 0;
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    perfectCount = 0;
+    goodCount = 0;
+    missCount = 0;
+    laneFlash = [0, 0, 0, 0];
+    bursts = [];
+    texts = [];
+    lastBeatIndex = -1;
+    lastShownSec = -1;
+    phase = 'playing';
+    els.overlay.hidden = true;
+    updateHud();
+    els.leftLabel.textContent = Math.ceil(endTime) + 's';
+  }
+
+  function finish() {
+    phase = 'over';
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    els.leftLabel.textContent = '0s';
+
+    var total = notes.length;
+    var acc = total > 0 ? Math.round(((perfectCount + goodCount * 0.6) / total) * 100) : 0;
+    var finalScore = score;
+    var finalPerfect = perfectCount;
+    var finalGood = goodCount;
+    var finalMiss = missCount;
+    var finalMaxCombo = maxCombo;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🎵';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '演奏完成';
+      els.overlayDesc.textContent = isNewBest
+        ? '太棒了，你刷新了历史最佳分数！'
+        : '节奏感不错！再来一局挑战更高连击和准确率吧。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分</small></div>' +
+        '<div>完美 ' + finalPerfect + ' · 不错 ' + finalGood + ' · 错过 ' + finalMiss + '</div>' +
+        '<div>最大连击 x' + finalMaxCombo + ' · 准确率 ' + acc + '% · 历史最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 380);
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    songTime += dt;
+
+    // 节拍提示音
+    var beatIndex = Math.floor((songTime - START_DELAY) / BEAT);
+    if (beatIndex !== lastBeatIndex) {
+      lastBeatIndex = beatIndex;
+      if (beatIndex >= 0) {
+        playTone(1150, 0.025, 0.025, 'square');
+      }
+    }
+
+    // 漏掉的音符判定
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (!n.judged && songTime > n.time + HIT_WINDOW) {
+        n.judged = true;
+        n.result = 'miss';
+        missCount += 1;
+        if (combo > 0) combo = 0;
+        addText('错过', n.lane, '#fca5a5');
+        playTone(130, 0.09, 0.045, 'sawtooth');
+        updateHud();
+      }
+    }
+
+    // 视觉特效
+    for (var l = 0; l < LANES; l++) {
+      if (laneFlash[l] > 0) laneFlash[l] = Math.max(0, laneFlash[l] - dt);
+    }
+    for (var b = bursts.length - 1; b >= 0; b--) {
+      bursts[b].life -= dt;
+      if (bursts[b].life <= 0) bursts.splice(b, 1);
+    }
+    for (var t = texts.length - 1; t >= 0; t--) {
+      texts[t].life -= dt;
+      if (texts[t].life <= 0) texts.splice(t, 1);
+    }
+
+    updateLeftLabel();
+
+    if (songTime >= endTime) {
+      finish();
+    }
+  }
+
+  // ===== 绘制 =====
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // 背景
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0c1026');
+    bg.addColorStop(1, '#150c22');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 轨道
+    for (var l = 0; l < LANES; l++) {
+      ctx.fillStyle = l % 2 === 0 ? 'rgba(255, 255, 255, 0.025)' : 'rgba(255, 255, 255, 0.045)';
+      ctx.fillRect(l * LANE_W, 0, LANE_W, H);
+      if (l > 0) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(l * LANE_W, 0);
+        ctx.lineTo(l * LANE_W, H);
+        ctx.stroke();
+      }
+    }
+
+    // 按键轨道闪光
+    for (var f = 0; f < LANES; f++) {
+      if (laneFlash[f] > 0) {
+        var a = laneFlash[f] / 0.14;
+        ctx.fillStyle = LANE_COLORS[f];
+        ctx.globalAlpha = a * 0.22;
+        ctx.fillRect(f * LANE_W, JUDGE_Y, LANE_W, H - JUDGE_Y);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // 判定线
+    ctx.save();
+    ctx.shadowColor = 'rgba(244, 114, 182, 0.8)';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, JUDGE_Y);
+    ctx.lineTo(W, JUDGE_Y);
+    ctx.stroke();
+    ctx.restore();
+
+    // 判定点
+    for (var t = 0; t < LANES; t++) {
+      var cx = t * LANE_W + LANE_W / 2;
+      ctx.strokeStyle = LANE_COLORS[t];
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, JUDGE_Y, 17, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // 音符
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (n.judged) continue;
+      var y = JUDGE_Y - (n.time - songTime) * SPEED;
+      if (y < -50 || y > H + 50) continue;
+      var nx = n.lane * LANE_W + 10;
+      var nw = LANE_W - 20;
+      ctx.save();
+      ctx.shadowColor = LANE_COLORS[n.lane];
+      ctx.shadowBlur = 12;
+      var ng = ctx.createLinearGradient(0, y - 13, 0, y + 13);
+      ng.addColorStop(0, '#ffffff');
+      ng.addColorStop(0.35, LANE_COLORS[n.lane]);
+      ng.addColorStop(1, LANE_COLORS[n.lane]);
+      ctx.fillStyle = ng;
+      roundRect(ctx, nx, y - 13, nw, 26, 13);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, nx + 1, y - 12, nw - 2, 24, 12);
+      ctx.stroke();
+    }
+
+    // 命中光环
+    for (var b = 0; b < bursts.length; b++) {
+      var bu = bursts[b];
+      var bt = 1 - bu.life / bu.maxLife;
+      var bx = bu.lane * LANE_W + LANE_W / 2;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, bu.life / bu.maxLife);
+      ctx.strokeStyle = LANE_COLORS[bu.lane];
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bx, JUDGE_Y, 18 + bt * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 判定飘字
+    for (var k = 0; k < texts.length; k++) {
+      var tx = texts[k];
+      var tt = 1 - tx.life / tx.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, tx.life / tx.maxLife);
+      ctx.fillStyle = tx.color;
+      ctx.font = '800 17px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tx.text, tx.x, tx.y - tt * 22);
+      ctx.restore();
+    }
+
+    // 按键提示
+    for (var q = 0; q < LANES; q++) {
+      var qx = q * LANE_W + LANE_W / 2;
+      var qy = H - 42;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.beginPath();
+      ctx.arc(qx, qy, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = LANE_COLORS[q];
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(qx, qy, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = LANE_COLORS[q];
+      ctx.font = '800 18px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(LANE_KEYS[q], qx, qy + 1);
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    if (phase === 'playing') {
+      update(dt);
+    }
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    if (phase !== 'playing') return;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    var px = (e.clientX - rect.left) / rect.width * W;
+    var lane = Math.floor(px / LANE_W);
+    hitLane(lane);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing' || e.repeat) return;
+    var k = e.key;
+    var lane = -1;
+    if (k === 'd' || k === 'D') lane = 0;
+    else if (k === 'f' || k === 'F') lane = 1;
+    else if (k === 'j' || k === 'J') lane = 2;
+    else if (k === 'k' || k === 'K') lane = 3;
+    if (lane >= 0) {
+      e.preventDefault();
+      hitLane(lane);
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

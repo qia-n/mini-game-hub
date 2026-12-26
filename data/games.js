@@ -227,5 +227,14 @@ window.GAME_REGISTRY = [
     icon: '🎴',
     accent: '#b45309',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'rhythm-tap',
+    title: '节奏点击',
+    description: '跟着节拍敲击落下的音符，挑战高连击！',
+    tags: ['节奏', '音乐', '反应'],
+    icon: '🎵',
+    accent: '#db2777',
+    addedAt: '2026-12-26'
   }
 ];
