@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>颜色陷阱 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #c2410c;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(194, 65, 12, 0.24), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(253, 186, 116, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(194, 65, 12, 0.6);
+    background: rgba(194, 65, 12, 0.14);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #fed7aa 58%, #fb923c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(194, 65, 12, 0.16);
+    border: 1px solid rgba(194, 65, 12, 0.42);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #fdba74;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #time-label { color: #fdba74; }
+
+  /* 主面板 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 20px 16px 16px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(194, 65, 12, 0.3);
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.82), rgba(18, 21, 42, 0.82));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .rule-line {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--dim);
+    margin-bottom: 10px;
+  }
+
+  .rule-line b { color: #fed7aa; }
+
+  .word-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 148px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: rgba(6, 8, 20, 0.55);
+    border: 1px solid var(--border);
+  }
+
+  .word {
+    font-size: clamp(60px, 17vw, 84px);
+    font-weight: 900;
+    letter-spacing: 6px;
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: color 0.12s;
+  }
+
+  .msg {
+    min-height: 24px;
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .msg.ok { color: #86efac; font-weight: 700; }
+  .msg.warn { color: #fca5a5; font-weight: 600; }
+
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 15px 10px;
+    border-radius: 15px;
+    border: 2px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, transform 0.08s, opacity 0.12s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .opt-btn:hover {
+    border-color: rgba(253, 186, 116, 0.55);
+    background: rgba(194, 65, 12, 0.14);
+  }
+
+  .opt-btn:active { transform: scale(0.97); }
+
+  .opt-btn .dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .opt-btn kbd {
+    margin-left: 2px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+  }
+
+  .opt-btn.correct {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, 0.18);
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.3);
+  }
+
+  .opt-btn.wrong {
+    border-color: #f87171;
+    background: rgba(248, 113, 113, 0.2);
+  }
+
+  .opt-btn.faded { opacity: 0.45; }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(194, 65, 12, 0.6);
+    background: rgba(194, 65, 12, 0.12);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fdba74, #c2410c);
+    color: #3b1503;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(194, 65, 12, 0.34);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(194, 65, 12, 0.4);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #fed7aa; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #fdba74;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .stage { padding: 16px 12px 12px; }
+    .word-box { height: 128px; }
+    .opt-btn { font-size: 17px; padding: 13px 8px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">颜色陷阱</h1>
+      <p class="subtitle">选出字体颜色 · 别被字义骗了 · 45 秒挑战</p>
+    </div>
+    <div class="best">最佳<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">连击<strong id="combo-label">0</strong></div>
+    <div class="hud-item">剩余时间<strong id="time-label">--</strong></div>
+  </div>
+
+  <div class="stage">
+    <div class="rule-line">请选择文字的<b>字体颜色</b>（不要选字本身的意思）</div>
+    <div class="word-box">
+      <div class="word" id="word">?</div>
+    </div>
+    <div class="msg" id="msg">点击开始游戏，挑战 45 秒</div>
+    <div class="opts" id="opts" aria-label="颜色选项"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">四个选项分别代表 红 / 黄 / 蓝 / 绿 四种颜色。移动端直接点按按钮；桌面端也可以按数字键 1-4 快速作答。答对 +10 分，连续答对有额外连击加分。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🌈</div>
+      <h2 class="panel-title" id="overlay-title">颜色陷阱</h2>
+      <p class="panel-desc" id="overlay-desc">屏幕中央会出现一个颜色词（如「红」），但它可能被涂成别的颜色（如蓝色）。你要选出的是文字的<b>字体颜色</b>，而不是字的意思！大多数题目都是「字义 ≠ 颜色」的陷阱题。答对 +10 分，连续答对还有连击加成（最高 +20），答错会中断连击。限时 <b>45 秒</b>，看看你能拿多少分！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var GAME_TIME = 45;          // 限时（秒）
+  var FEEDBACK_TIME = 0.3;     // 反馈停留时间（秒）
+  var INCONGRUENT_RATE = 0.72; // 字义与颜色不一致的概率
+  var BASE_SCORE = 10;
+  var COMBO_STEP = 2;
+  var COMBO_CAP = 5;
+  var BEST_KEY = 'color-trap-best';
+  var COLORS = [
+    { name: '红', color: '#ef4444' },
+    { name: '黄', color: '#facc15' },
+    { name: '蓝', color: '#60a5fa' },
+    { name: '绿', color: '#4ade80' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    word: $('word'),
+    msg: $('msg'),
+    opts: $('opts'),
+    scoreLabel: $('score-label'),
+    comboLabel: $('combo-label'),
+    timeLabel: $('time-label'),
+    bestScore: $('best-score'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var remaining = GAME_TIME;
+  var elapsed = 0;
+  var score = 0;
+  var combo = 0;
+  var maxCombo = 0;
+  var correct = 0;
+  var wrong = 0;
+  var answerCount = 0;
+  var answerTotalTime = 0;
+  var trial = null;        // { word, ink }
+  var trialStart = 0;
+  var feedbackTimer = 0;
+  var pendingNext = false;
+  var lastShownSec = -1;
+  var lastTime = 0;
+  var overTimer = null;
+  var best = 0;
+  var audioCtx = null;
+  var optEls = [];
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 构建选项按钮 =====
+  function buildOpts() {
+    els.opts.innerHTML = '';
+    optEls = [];
+    for (var i = 0; i < COLORS.length; i++) {
+      (function (idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.setAttribute('data-c', String(idx));
+        btn.innerHTML = '<span class="dot" style="background:' + COLORS[idx].color + ';color:' + COLORS[idx].color + '"></span>' +
+          COLORS[idx].name + '<kbd>' + (idx + 1) + '</kbd>';
+        btn.addEventListener('click', function () {
+          answer(idx);
+        });
+        els.opts.appendChild(btn);
+        optEls.push(btn);
+      })(i);
+    }
+  }
+
+  // ===== 界面更新 =====
+  function setMsg(text, type) {
+    els.msg.textContent = text;
+    els.msg.className = 'msg' + (type ? ' ' + type : '');
+  }
+
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.comboLabel.textContent = combo;
+    els.bestScore.textContent = best;
+  }
+
+  function updateTimeLabel() {
+    var sec = Math.max(0, Math.ceil(remaining));
+    if (sec !== lastShownSec) {
+      lastShownSec = sec;
+      els.timeLabel.textContent = phase === 'playing' ? sec + 's' : '--';
+    }
+  }
+
+  function clearOptState() {
+    for (var i = 0; i < optEls.length; i++) {
+      optEls[i].classList.remove('correct', 'wrong', 'faded');
+    }
+  }
+
+  // ===== 题目流程 =====
+  function genTrial() {
+    var ink = Math.floor(Math.random() * COLORS.length);
+    var word = ink;
+    if (Math.random() < INCONGRUENT_RATE) {
+      word = (ink + 1 + Math.floor(Math.random() * (COLORS.length - 1))) % COLORS.length;
+    }
+    return { word: word, ink: ink };
+  }
+
+  function showTrial() {
+    trial = genTrial();
+    trialStart = elapsed;
+    clearOptState();
+    els.word.textContent = COLORS[trial.word].name;
+    els.word.style.color = COLORS[trial.ink].color;
+    els.word.style.textShadow = '0 0 26px ' + COLORS[trial.ink].color;
+    setMsg('它是什么颜色？');
+  }
+
+  function nextTrial() {
+    if (phase !== 'playing') return;
+    showTrial();
+  }
+
+  // ===== 作答 =====
+  function answer(idx) {
+    if (phase !== 'playing') return;
+    if (feedbackTimer > 0 || pendingNext) return;
+    if (!trial) return;
+
+    var rt = Math.max(0, elapsed - trialStart);
+    answerCount += 1;
+    answerTotalTime += rt;
+
+    clearOptState();
+    if (idx === trial.ink) {
+      correct += 1;
+      combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
+      var gain = BASE_SCORE + Math.min(combo - 1, COMBO_CAP) * COMBO_STEP;
+      score += gain;
+      setMsg('答对 +' + gain + (combo > 1 ? '（连击 x' + combo + '）' : ''), 'ok');
+      optEls[idx].classList.add('correct');
+      for (var i = 0; i < optEls.length; i++) {
+        if (i !== idx) optEls[i].classList.add('faded');
+      }
+      playTone(760 + Math.min(combo, 6) * 60, 0.07, 0.05, 'sine');
+    } else {
+      wrong += 1;
+      combo = 0;
+      setMsg('答错了，字体是「' + COLORS[trial.ink].name + '」', 'warn');
+      optEls[idx].classList.add('wrong');
+      optEls[trial.ink].classList.add('correct');
+      playTone(150, 0.12, 0.06, 'sawtooth');
+    }
+    updateHud();
+    feedbackTimer = FEEDBACK_TIME;
+    pendingNext = true;
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    remaining = GAME_TIME;
+    elapsed = 0;
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    correct = 0;
+    wrong = 0;
+    answerCount = 0;
+    answerTotalTime = 0;
+    feedbackTimer = 0;
+    pendingNext = false;
+    lastShownSec = -1;
+    phase = 'playing';
+    els.overlay.hidden = true;
+    updateHud();
+    updateTimeLabel();
+    showTrial();
+  }
+
+  function finish() {
+    phase = 'over';
+    pendingNext = false;
+    feedbackTimer = 0;
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    els.timeLabel.textContent = '0s';
+    els.word.textContent = '?';
+    els.word.style.color = '#fdba74';
+    els.word.style.textShadow = 'none';
+    clearOptState();
+    setMsg('时间到！');
+
+    var avgRt = answerCount > 0 ? answerTotalTime / answerCount : 0;
+    var finalScore = score;
+    var finalCorrect = correct;
+    var finalWrong = wrong;
+    var finalMaxCombo = maxCombo;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🌈';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '时间到';
+      els.overlayDesc.textContent = isNewBest
+        ? '太棒了，你刷新了历史最佳分数！'
+        : '注意力保持得不错！集中看字体颜色、忽略字义，速度还能更快哦。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分</small></div>' +
+        '<div>答对 ' + finalCorrect + ' · 答错 ' + finalWrong + ' · 最大连击 x' + finalMaxCombo + '</div>' +
+        '<div>平均反应 ' + avgRt.toFixed(2) + ' 秒 · 历史最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 320);
+  }
+
+  // ===== 更新（计时） =====
+  function update(dt) {
+    elapsed += dt;
+    remaining -= dt;
+
+    if (feedbackTimer > 0) {
+      feedbackTimer -= dt;
+      if (feedbackTimer <= 0 && pendingNext) {
+        pendingNext = false;
+        if (phase === 'playing' && remaining > 0) {
+          nextTrial();
+        }
+      }
+    }
+
+    updateTimeLabel();
+
+    if (remaining <= 0) {
+      remaining = 0;
+      finish();
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (phase === 'playing') {
+      update(dt);
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    if (e.repeat) return;
+    var k = e.key;
+    if (k >= '1' && k <= '4') {
+      e.preventDefault();
+      answer(parseInt(k, 10) - 1);
+    }
+  });
+
+  // ===== 初始化 =====
+  buildOpts();
+  els.word.style.color = '#fdba74';
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

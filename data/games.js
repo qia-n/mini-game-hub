@@ -263,5 +263,14 @@ window.GAME_REGISTRY = [
     icon: '🐸',
     accent: '#0d9488',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'color-trap',
+    title: '颜色陷阱',
+    description: '选出字体颜色，别被字义骗了！',
+    tags: ['反应', '注意力', '颜色'],
+    icon: '🌈',
+    accent: '#c2410c',
+    addedAt: '2026-12-26'
   }
 ];
