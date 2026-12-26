@@ -254,5 +254,14 @@ window.GAME_REGISTRY = [
     icon: '🚀',
     accent: '#be185d',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'jump-jump',
+    title: '跳一跳',
+    description: '按住蓄力松开起跳，落在平台正中央！',
+    tags: ['休闲', '反应', '跳跃'],
+    icon: '🐸',
+    accent: '#0d9488',
+    addedAt: '2026-12-26'
   }
 ];
