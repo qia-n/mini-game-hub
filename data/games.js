@@ -191,5 +191,14 @@ window.GAME_REGISTRY = [
     icon: '🏗️',
     accent: '#d97706',
     addedAt: '2026-12-25'
+  },
+  {
+    slug: 'mini-sudoku',
+    title: '迷你数独',
+    description: '经典 9×9 数独，三档难度唯一解题目！',
+    tags: ['益智', '数字', '解谜'],
+    icon: '🔲',
+    accent: '#0f766e',
+    addedAt: '2026-12-26'
   }
 ];
