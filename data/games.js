@@ -272,5 +272,14 @@ window.GAME_REGISTRY = [
     icon: '🌈',
     accent: '#c2410c',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'nonogram',
+    title: '数织拼图',
+    description: '看行列数字提示，填出隐藏像素图案！',
+    tags: ['益智', '逻辑', '解谜'],
+    icon: '🖼️',
+    accent: '#15803d',
+    addedAt: '2026-12-26'
   }
 ];
