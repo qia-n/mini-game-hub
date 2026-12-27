@@ -317,5 +317,14 @@ window.GAME_REGISTRY = [
     icon: '⛳',
     accent: '#047857',
     addedAt: '2026-12-26'
+  },
+  {
+    slug: 'word-search',
+    title: '单词寻宝',
+    description: '在字母网格中找出隐藏的英文单词！',
+    tags: ['文字', '益智', '观察'],
+    icon: '🔤',
+    accent: '#4d7c0f',
+    addedAt: '2026-12-27'
   }
 ];

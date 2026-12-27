@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>单词寻宝 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #4d7c0f;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(77, 124, 15, 0.3), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(163, 230, 53, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(163, 230, 53, 0.55);
+    background: rgba(77, 124, 15, 0.2);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #d9f99d 58%, #a3e635 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(77, 124, 15, 0.24);
+    border: 1px solid rgba(163, 230, 53, 0.4);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #bef264;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    min-height: 38px;
+  }
+
+  .status b { color: #d9f99d; }
+  .status.ok { color: #bef264; font-weight: 600; }
+  .status.warn { color: #fca5a5; font-weight: 600; }
+
+  /* 难度切换 */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-width: 420px;
+    margin: 0 auto 12px;
+  }
+
+  .mode-btn {
+    padding: 9px 6px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+
+  .mode-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .mode-btn:hover {
+    border-color: rgba(163, 230, 53, 0.55);
+    color: var(--text);
+  }
+
+  .mode-btn.active {
+    border-color: rgba(163, 230, 53, 0.65);
+    background: rgba(77, 124, 15, 0.3);
+    color: #d9f99d;
+  }
+
+  /* 棋盘 */
+  .stage {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 10px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(77, 124, 15, 0.42);
+    background: var(--card);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .board {
+    display: grid;
+    gap: 3px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .board.n8 { grid-template-columns: repeat(8, 1fr); }
+  .board.n10 { grid-template-columns: repeat(10, 1fr); gap: 2px; }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: clamp(13px, 3.4vw, 19px);
+    cursor: pointer;
+    transition: background 0.1s, border-color 0.1s, color 0.1s;
+  }
+
+  .board.n8 .cell {
+    font-size: clamp(16px, 4.4vw, 23px);
+    border-radius: 8px;
+  }
+
+  .cell.sel {
+    background: rgba(163, 230, 53, 0.28);
+    border-color: rgba(163, 230, 53, 0.85);
+    color: #f7fee7;
+  }
+
+  .cell.found {
+    background: linear-gradient(180deg, #bef264, #65a30d);
+    border-color: rgba(190, 242, 100, 0.85);
+    color: #1a2e05;
+  }
+
+  .cell.bad {
+    background: rgba(248, 113, 113, 0.32);
+    border-color: rgba(248, 113, 113, 0.85);
+    color: #fee2e2;
+  }
+
+  /* 单词列表 */
+  .wordlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .word-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    transition: opacity 0.2s, background 0.2s, border-color 0.2s;
+  }
+
+  .word-chip .en {
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #e2e8f0;
+  }
+
+  .word-chip .cn {
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+
+  .word-chip.found {
+    background: rgba(101, 163, 13, 0.2);
+    border-color: rgba(163, 230, 53, 0.4);
+    opacity: 0.55;
+  }
+
+  .word-chip.found .en {
+    text-decoration: line-through;
+    color: #bef264;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(163, 230, 53, 0.55);
+    background: rgba(77, 124, 15, 0.16);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #a3e635, #4d7c0f);
+    color: #1a2e05;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(77, 124, 15, 0.4);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(77, 124, 15, 0.5);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #d9f99d; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #bef264;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .stage { padding: 8px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">单词寻宝</h1>
+      <p class="subtitle">在字母网格中找出隐藏的英文单词 · 附中文释义</p>
+    </div>
+    <div class="best">最佳用时<strong id="best-time">--</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">用时<strong id="time-label">0.0s</strong></div>
+    <div class="hud-item">已找到<strong id="found-label">0/6</strong></div>
+    <div class="hud-item">错误<strong id="miss-label">0</strong></div>
+  </div>
+
+  <div class="modes" id="modes" aria-label="难度选择">
+    <button type="button" class="mode-btn active" data-size="8">8×8 · 6 词<small>横竖方向</small></button>
+    <button type="button" class="mode-btn" data-size="10">10×10 · 8 词<small>含斜向</small></button>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，在字母网格里找出下方列出的单词</div>
+
+  <div class="stage">
+    <div class="board n8" id="board" aria-label="字母网格"></div>
+  </div>
+
+  <div class="wordlist" id="wordlist" aria-label="待寻找的单词"></div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="new-btn">⇄ 换一局</button>
+  </div>
+
+  <p class="hint">找到单词的方法：从首字母格子按住拖拽到末字母格子（直线：横、竖或斜向），或者先点首字母再点末字母。字母顺序正确（正序或倒序均可）即算找到。单词不会重叠，找到全部单词即过关，用时越短越好！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🔤</div>
+      <h2 class="panel-title" id="overlay-title">单词寻宝</h2>
+      <p class="panel-desc" id="overlay-desc">字母网格里藏着下方列出的英文单词（附中文释义）。<b>从单词的首字母格子按住拖拽到末字母格子</b>（必须是直线：横向、纵向或斜向），或者<b>先点首字母再点末字母</b>，就能把它圈出来。8×8 模式的单词只藏在横向和纵向；10×10 模式还藏有斜向的单词。找到全部单词即过关，<b>用时越短越好</b>！每局单词与位置随机生成。</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var BEST_PREFIX = 'word-search-best-';
+  var MODES = {
+    8: { n: 8, words: 6, diagonal: false },
+    10: { n: 10, words: 8, diagonal: true }
+  };
+
+  // 词库：[单词, 中文释义]（全部小写，长度 4~6）
+  var WORDS = [
+    ['star', '星星'], ['moon', '月亮'], ['lion', '狮子'], ['wolf', '狼'], ['bear', '熊'],
+    ['duck', '鸭子'], ['frog', '青蛙'], ['fish', '鱼'], ['bird', '鸟'], ['tree', '树'],
+    ['leaf', '叶子'], ['rose', '玫瑰'], ['rain', '雨'], ['snow', '雪'], ['wind', '风'],
+    ['fire', '火'], ['gold', '黄金'], ['king', '国王'], ['book', '书'], ['cake', '蛋糕'],
+    ['milk', '牛奶'], ['rice', '米饭'], ['song', '歌曲'], ['bell', '铃铛'], ['boat', '小船'],
+    ['road', '道路'], ['city', '城市'], ['gift', '礼物'], ['ring', '戒指'], ['swan', '天鹅'],
+    ['crab', '螃蟹'], ['deer', '鹿'], ['goat', '山羊'], ['pear', '梨'], ['plum', '李子'],
+    ['corn', '玉米'], ['mint', '薄荷'], ['lily', '百合'], ['palm', '棕榈'], ['moss', '苔藓'],
+    ['wave', '波浪'], ['sand', '沙子'], ['rock', '岩石'], ['lake', '湖泊'], ['cave', '洞穴'],
+    ['drum', '鼓'], ['harp', '竖琴'], ['kite', '风筝'], ['lamp', '台灯'], ['bowl', '碗'],
+    ['tent', '帐篷'], ['ship', '轮船'], ['gate', '大门'], ['roof', '屋顶'], ['coin', '硬币'],
+    ['poem', '诗歌'], ['hero', '英雄'], ['hope', '希望'], ['calm', '平静'], ['warm', '温暖'],
+    ['blue', '蓝色'], ['pink', '粉色'], ['kind', '善良'], ['wise', '明智'], ['free', '自由'],
+    ['apple', '苹果'], ['water', '水'], ['music', '音乐'], ['tiger', '老虎'], ['cloud', '云'],
+    ['dream', '梦想'], ['stone', '石头'], ['light', '光'], ['river', '河流'], ['bread', '面包'],
+    ['green', '绿色'], ['smile', '微笑'], ['ocean', '海洋'], ['plant', '植物'], ['honey', '蜂蜜'],
+    ['train', '火车'], ['heart', '心'], ['lemon', '柠檬'], ['grape', '葡萄'], ['table', '桌子'],
+    ['chair', '椅子'], ['mouse', '老鼠'], ['panda', '熊猫'], ['zebra', '斑马'], ['camel', '骆驼'],
+    ['eagle', '老鹰'], ['whale', '鲸鱼'], ['shark', '鲨鱼'], ['piano', '钢琴'], ['magic', '魔法'],
+    ['storm', '风暴'], ['flame', '火焰'], ['spark', '火花'], ['globe', '地球'], ['crown', '王冠'],
+    ['clock', '时钟'], ['phone', '电话'], ['sheep', '绵羊'], ['horse', '马'], ['koala', '考拉'],
+    ['sugar', '糖'], ['olive', '橄榄'], ['peach', '桃子'], ['mango', '芒果'], ['maple', '枫树'],
+    ['lotus', '莲花'], ['tulip', '郁金香'], ['amber', '琥珀'], ['coral', '珊瑚'], ['pearl', '珍珠'],
+    ['comet', '彗星'], ['orbit', '轨道'], ['laser', '激光'], ['robot', '机器人'], ['pixel', '像素'],
+    ['brave', '勇敢'], ['swift', '迅捷'], ['lucky', '幸运'], ['happy', '快乐'], ['quiet', '安静'],
+    ['dance', '舞蹈'], ['laugh', '欢笑'], ['shine', '闪耀'], ['trust', '信任'], ['grace', '优雅'],
+    ['focus', '专注'], ['relax', '放松'], ['think', '思考'], ['learn', '学习'], ['write', '书写'],
+    ['paint', '绘画'], ['climb', '攀爬'], ['float', '漂浮'], ['glide', '滑翔'], ['trail', '小径'],
+    ['field', '田野'], ['bloom', '花朵'], ['petal', '花瓣'], ['trunk', '树干'], ['seed', '种子'],
+    ['planet', '行星'], ['galaxy', '银河'], ['silver', '银色'], ['forest', '森林'], ['garden', '花园'],
+    ['summer', '夏天'], ['winter', '冬天'], ['spring', '春天'], ['autumn', '秋天'], ['cherry', '樱桃'],
+    ['banana', '香蕉'], ['orange', '橙子'], ['flower', '花朵'], ['rabbit', '兔子'], ['monkey', '猴子'],
+    ['turtle', '乌龟'], ['falcon', '猎鹰'], ['parrot', '鹦鹉'], ['spider', '蜘蛛'], ['beetle', '甲虫'],
+    ['dragon', '龙'], ['castle', '城堡'], ['bridge', '桥梁'], ['island', '岛屿'], ['desert', '沙漠'],
+    ['canyon', '峡谷'], ['valley', '山谷'], ['meadow', '草地'], ['pillow', '枕头'], ['window', '窗户'],
+    ['mirror', '镜子'], ['candle', '蜡烛'], ['pencil', '铅笔'], ['basket', '篮子'], ['bucket', '水桶'],
+    ['hammer', '锤子'], ['ladder', '梯子'], ['rocket', '火箭'], ['engine', '引擎'], ['anchor', '船锚'],
+    ['harbor', '港口'], ['market', '市场'], ['coffee', '咖啡'], ['cookie', '饼干'], ['cheese', '奶酪'],
+    ['butter', '黄油'], ['pepper', '胡椒'], ['tomato', '番茄'], ['potato', '土豆'], ['carrot', '胡萝卜'],
+    ['walnut', '核桃'], ['almond', '杏仁'], ['friend', '朋友'], ['family', '家庭'], ['mother', '母亲'],
+    ['father', '父亲'], ['sister', '姐妹'], ['cousin', '表亲'], ['memory', '记忆'], ['wisdom', '智慧'],
+    ['wonder', '奇迹'], ['beauty', '美丽'], ['spirit', '精神'], ['breeze', '微风'], ['ripple', '涟漪'],
+    ['pebble', '鹅卵石'], ['quartz', '石英'], ['marble', '大理石'], ['velvet', '天鹅绒'], ['ribbon', '丝带'],
+    ['button', '纽扣'], ['pocket', '口袋'], ['ticket', '车票'], ['letter', '信件'], ['number', '数字'],
+    ['secret', '秘密'], ['puzzle', '谜题'], ['legend', '传说'], ['signal', '信号'], ['beacon', '灯塔'],
+    ['voyage', '航行'], ['escape', '逃脱'], ['rescue', '救援'], ['wander', '漫游'], ['ponder', '沉思'],
+    ['listen', '倾听'], ['create', '创造']
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    board: $('board'),
+    wordlist: $('wordlist'),
+    modes: $('modes'),
+    newBtn: $('new-btn'),
+    status: $('status'),
+    timeLabel: $('time-label'),
+    foundLabel: $('found-label'),
+    missLabel: $('miss-label'),
+    bestTime: $('best-time'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | won
+  var size = 8;
+  var puzzle = null;       // { n, grid, placed }
+  var cellEls = [];        // n×n DOM
+  var chipEls = [];        // 单词标签 DOM（与 placed 对应）
+  var elapsed = 0;
+  var timerRunning = false;
+  var lastShownTenth = -1;
+  var mistakes = 0;
+  var bestTimes = { 8: null, 10: null };
+  var anchor = null;       // 起点格 {r, c}
+  var dragging = false;
+  var selCells = [];       // 当前高亮选中的格子
+  var badTimer = null;
+  var lastTime = 0;
+  var winTimer = null;
+
+  function fmtSec(sec) {
+    return sec.toFixed(1) + 's';
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  // ===== 出题 =====
+  function generatePuzzle(n, wordCount, allowDiagonal) {
+    var pool = WORDS.slice();
+    shuffle(pool);
+    var dirs = allowDiagonal
+      ? [[0, 1], [1, 0], [1, 1], [1, -1]]
+      : [[0, 1], [1, 0]];
+    var grid = [];
+    for (var r = 0; r < n; r++) {
+      var row = [];
+      for (var c = 0; c < n; c++) row.push('');
+      grid.push(row);
+    }
+    var placed = [];
+
+    for (var wi = 0; wi < pool.length && placed.length < wordCount; wi++) {
+      var w = pool[wi][0];
+      var meaning = pool[wi][1];
+      if (w.length > n) continue;
+      for (var attempt = 0; attempt < 100; attempt++) {
+        var d = dirs[Math.floor(Math.random() * dirs.length)];
+        var dr = d[0];
+        var dc = d[1];
+        var len = w.length;
+        var r0 = Math.floor(Math.random() * n);
+        var c0 = Math.floor(Math.random() * n);
+        var rEnd = r0 + dr * (len - 1);
+        var cEnd = c0 + dc * (len - 1);
+        if (rEnd < 0 || rEnd >= n || cEnd < 0 || cEnd >= n) continue;
+        var ok = true;
+        var cells = [];
+        for (var i = 0; i < len; i++) {
+          var rr = r0 + dr * i;
+          var cc = c0 + dc * i;
+          if (grid[rr][cc] !== '') { ok = false; break; }
+          cells.push({ r: rr, c: cc });
+        }
+        if (!ok) continue;
+        for (var j = 0; j < len; j++) {
+          grid[cells[j].r][cells[j].c] = w[j];
+        }
+        placed.push({ word: w, meaning: meaning, cells: cells, found: false });
+        break;
+      }
+    }
+
+    // 填充随机字母
+    var alphabet = 'abcdefghijklmnopqrstuvwxyz';
+    for (var fr = 0; fr < n; fr++) {
+      for (var fc = 0; fc < n; fc++) {
+        if (grid[fr][fc] === '') {
+          grid[fr][fc] = alphabet[Math.floor(Math.random() * 26)];
+        }
+      }
+    }
+    return { n: n, grid: grid, placed: placed };
+  }
+
+  // ===== 最佳成绩 =====
+  function loadBest(n) {
+    bestTimes[n] = null;
+    try {
+      var raw = window.localStorage.getItem(BEST_PREFIX + n);
+      if (raw) {
+        var v = parseFloat(raw);
+        if (!isNaN(v)) bestTimes[n] = v;
+      }
+    } catch (e) {
+      bestTimes[n] = null;
+    }
+  }
+
+  function saveBest(n) {
+    try {
+      window.localStorage.setItem(BEST_PREFIX + n, String(bestTimes[n]));
+    } catch (e) {}
+  }
+
+  // ===== 界面构建 =====
+  function renderAll() {
+    var n = puzzle.n;
+    // 棋盘
+    els.board.className = 'board n' + n;
+    els.board.innerHTML = '';
+    cellEls = [];
+    for (var r = 0; r < n; r++) {
+      var rowEls = [];
+      for (var c = 0; c < n; c++) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cell';
+        btn.setAttribute('data-r', String(r));
+        btn.setAttribute('data-c', String(c));
+        btn.textContent = puzzle.grid[r][c].toUpperCase();
+        els.board.appendChild(btn);
+        rowEls.push(btn);
+      }
+      cellEls.push(rowEls);
+    }
+    // 单词列表
+    els.wordlist.innerHTML = '';
+    chipEls = [];
+    for (var i = 0; i < puzzle.placed.length; i++) {
+      var item = puzzle.placed[i];
+      var chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.innerHTML = '<span class="en">' + item.word.toUpperCase() + '</span><span class="cn">' + item.meaning + '</span>';
+      els.wordlist.appendChild(chip);
+      chipEls.push(chip);
+    }
+  }
+
+  function updateHud() {
+    els.timeLabel.textContent = fmtSec(elapsed);
+    var foundCount = 0;
+    for (var i = 0; i < puzzle.placed.length; i++) {
+      if (puzzle.placed[i].found) foundCount += 1;
+    }
+    els.foundLabel.textContent = foundCount + '/' + puzzle.placed.length;
+    els.missLabel.textContent = mistakes;
+    els.bestTime.textContent = bestTimes[size] === null ? '--' : fmtSec(bestTimes[size]);
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  // ===== 选中渲染 =====
+  function clearSel() {
+    for (var i = 0; i < selCells.length; i++) {
+      cellEls[selCells[i].r][selCells[i].c].classList.remove('sel');
+    }
+    selCells = [];
+  }
+
+  function setSel(cells) {
+    clearSel();
+    selCells = cells;
+    for (var i = 0; i < cells.length; i++) {
+      cellEls[cells[i].r][cells[i].c].classList.add('sel');
+    }
+  }
+
+  // 计算 a → b 之间的直线格子（横 / 竖 / 45° 斜线），不合法返回 null
+  function cellsBetween(a, b) {
+    var dr = b.r - a.r;
+    var dc = b.c - a.c;
+    if (dr === 0 && dc === 0) return [{ r: a.r, c: a.c }];
+    var adr = Math.abs(dr);
+    var adc = Math.abs(dc);
+    if (!(dr === 0 || dc === 0 || adr === adc)) return null;
+    var steps = Math.max(adr, adc);
+    var sr = dr === 0 ? 0 : dr / adr;
+    var sc = dc === 0 ? 0 : dc / adc;
+    var cells = [];
+    for (var i = 0; i <= steps; i++) {
+      cells.push({ r: a.r + sr * i, c: a.c + sc * i });
+    }
+    return cells;
+  }
+
+  // ===== 判定 =====
+  function reverseStr(s) {
+    return s.split('').reverse().join('');
+  }
+
+  function evaluateSelection(cells) {
+    if (!cells || cells.length < 2) return;
+    var str = '';
+    for (var i = 0; i < cells.length; i++) {
+      str += puzzle.grid[cells[i].r][cells[i].c];
+    }
+    var rev = reverseStr(str);
+    var target = null;
+    for (var k = 0; k < puzzle.placed.length; k++) {
+      var item = puzzle.placed[k];
+      if (!item.found && (item.word === str || item.word === rev)) {
+        target = k;
+        break;
+      }
+    }
+    if (target === null) {
+      // 选错
+      mistakes += 1;
+      updateHud();
+      setStatus('这里好像没有单词，再仔细看看', 'warn');
+      var bad = cells.slice();
+      for (var b = 0; b < bad.length; b++) {
+        cellEls[bad[b].r][bad[b].c].classList.add('bad');
+      }
+      clearSel();
+      clearTimeout(badTimer);
+      badTimer = setTimeout(function () {
+        for (var b2 = 0; b2 < bad.length; b2++) {
+          cellEls[bad[b2].r][bad[b2].c].classList.remove('bad');
+        }
+      }, 420);
+      return;
+    }
+
+    // 找到单词
+    var item2 = puzzle.placed[target];
+    item2.found = true;
+    for (var c = 0; c < item2.cells.length; c++) {
+      cellEls[item2.cells[c].r][item2.cells[c].c].classList.remove('sel');
+      cellEls[item2.cells[c].r][item2.cells[c].c].classList.add('found');
+    }
+    if (chipEls[target]) chipEls[target].classList.add('found');
+    clearSel();
+    updateHud();
+    setStatus('找到 <b>' + item2.word.toUpperCase() + '</b>（' + item2.meaning + '）！', 'ok');
+
+    var allFound = true;
+    for (var f = 0; f < puzzle.placed.length; f++) {
+      if (!puzzle.placed[f].found) { allFound = false; break; }
+    }
+    if (allFound) win();
+  }
+
+  // ===== 流程控制 =====
+  function startRound() {
+    clearTimeout(winTimer);
+    clearTimeout(badTimer);
+    var cfg = MODES[size];
+    loadBest(size);
+    puzzle = generatePuzzle(cfg.n, cfg.words, cfg.diagonal);
+    elapsed = 0;
+    timerRunning = false;
+    lastShownTenth = -1;
+    mistakes = 0;
+    anchor = null;
+    dragging = false;
+    selCells = [];
+    phase = 'playing';
+    els.overlay.hidden = true;
+    renderAll();
+    updateHud();
+    setStatus('找出下方 <b>' + puzzle.placed.length + '</b> 个单词：拖拽首尾字母，或先点首字母再点末字母');
+  }
+
+  function setMode(s) {
+    size = s;
+    var btns = els.modes.querySelectorAll('.mode-btn');
+    for (var i = 0; i < btns.length; i++) {
+      if (parseInt(btns[i].getAttribute('data-size'), 10) === size) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+    loadBest(size);
+    clearTimeout(winTimer);
+    if (phase === 'idle') {
+      var cfg = MODES[size];
+      puzzle = generatePuzzle(cfg.n, cfg.words, cfg.diagonal);
+      renderAll();
+      updateHud();
+    } else {
+      startRound();
+    }
+  }
+
+  function win() {
+    phase = 'won';
+    timerRunning = false;
+    clearSel();
+    anchor = null;
+    dragging = false;
+    var n = puzzle.n;
+    var isNewBest = bestTimes[n] === null || elapsed < bestTimes[n];
+    if (isNewBest) {
+      bestTimes[n] = elapsed;
+      saveBest(n);
+    }
+    updateHud();
+    setStatus('全部单词都找到了！用时 ' + fmtSec(elapsed), 'ok');
+
+    var finalTime = elapsed;
+    var finalMiss = mistakes;
+    var finalSize = size;
+    var bestNow = bestTimes[n];
+
+    clearTimeout(winTimer);
+    winTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🔤';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '全部找到！';
+      els.overlayDesc.textContent = isNewBest
+        ? '太厉害了，你刷新了本难度的最佳用时！'
+        : '眼力不错！换一局新网格，或者挑战带斜向单词的 10×10 吧。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + fmtSec(finalTime) + ' <small>完成用时</small></div>' +
+        '<div>' + finalSize + '×' + finalSize + ' · 错误 ' + finalMiss + ' 次 · 历史最佳 ' + fmtSec(bestNow) + '</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '下一局';
+      els.overlay.hidden = false;
+    }, 520);
+  }
+
+  // ===== 输入控制 =====
+  function closestCell(el) {
+    while (el && el !== els.board) {
+      if (el.classList && el.classList.contains('cell')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function cellPos(cell) {
+    return {
+      r: parseInt(cell.getAttribute('data-r'), 10),
+      c: parseInt(cell.getAttribute('data-c'), 10)
+    };
+  }
+
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startRound();
+  });
+
+  els.newBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startRound();
+  });
+
+  els.modes.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.mode-btn') : null;
+    if (!btn) return;
+    if (btn.blur) btn.blur();
+    var s = parseInt(btn.getAttribute('data-size'), 10);
+    if (!s) return;
+    if (s === size && phase === 'playing') {
+      startRound();
+      return;
+    }
+    if (s === size && phase === 'idle') return;
+    setMode(s);
+  });
+
+  els.board.addEventListener('pointerdown', function (e) {
+    if (phase !== 'playing') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var cell = closestCell(e.target);
+    if (!cell) return;
+    e.preventDefault();
+    var p = cellPos(cell);
+    if (!timerRunning) timerRunning = true;
+
+    if (anchor && !(anchor.r === p.r && anchor.c === p.c)) {
+      // 已有锚点起点：本次点击作为终点直接判定
+      var cells = cellsBetween(anchor, p);
+      if (cells) {
+        evaluateSelection(cells);
+        anchor = null;
+        dragging = false;
+        return;
+      }
+      // 不在同一直线上：改为新的起点
+      anchor = p;
+      dragging = true;
+      setSel([p]);
+      return;
+    }
+    anchor = p;
+    dragging = true;
+    setSel([p]);
+  });
+
+  els.board.addEventListener('pointermove', function (e) {
+    if (!dragging || !anchor || phase !== 'playing') return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var cell = closestCell(el);
+    if (!cell) return;
+    var p = cellPos(cell);
+    var cells = cellsBetween(anchor, p);
+    if (cells && cells.length > 1) {
+      setSel(cells);
+    }
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    if (phase !== 'playing') return;
+    if (selCells.length > 1) {
+      var cells = selCells.slice();
+      anchor = null;
+      evaluateSelection(cells);
+    }
+    // 只选中了单个格子：保留 anchor，等待下一次点选（点选模式）
+  }
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', function () {
+    dragging = false;
+  });
+
+  // ===== 主循环（计时） =====
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (phase === 'playing' && timerRunning) {
+      elapsed += dt;
+      var tenth = Math.floor(elapsed * 10);
+      if (tenth !== lastShownTenth) {
+        lastShownTenth = tenth;
+        els.timeLabel.textContent = fmtSec(elapsed);
+      }
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 初始化 =====
+  loadBest(size);
+  var initCfg = MODES[size];
+  puzzle = generatePuzzle(initCfg.n, initCfg.words, initCfg.diagonal);
+  renderAll();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
