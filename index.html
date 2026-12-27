@@ -3,57 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小游戏聚合页 · Mini Game Hub</title>
-  <meta name="description" content="每天上线一个全新小游戏，打开即玩，无需安装。" />
+  <title>小游戏集 · 每天加一个</title>
+  <meta name="description" content="一个手工整理的小游戏合集，点开就能玩，不用安装。" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
-  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">🎮</div>
-        <div>
-          <h1 class="brand-title">小游戏聚合页</h1>
-          <p class="brand-sub">每天一个新游戏 · 打开即玩 · 无需安装</p>
-        </div>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-title">
+        <h1>小游戏集</h1>
+        <p>每天加一个，点开就能玩，不用装。</p>
       </div>
-      <div class="header-meta">
-        <span class="pill" id="game-count">0 款游戏</span>
+      <div class="masthead-meta">
+        <span id="game-count">0 款</span>
+        <span id="last-updated"></span>
       </div>
     </div>
   </header>
 
   <main class="container main">
     <section class="toolbar" id="toolbar" hidden>
-      <div class="search-box">
-        <span class="search-icon" aria-hidden="true">🔍</span>
-        <input id="search-input" type="search" placeholder="搜索游戏名称、简介或标签…" autocomplete="off" aria-label="搜索游戏" />
-      </div>
-      <div class="tags" id="tag-filters" role="group" aria-label="按标签筛选"></div>
+      <label class="search-field">
+        <span class="search-label">搜</span>
+        <input id="search-input" type="search" placeholder="游戏名、玩法或标签" autocomplete="off" aria-label="搜索游戏" />
+      </label>
+      <div class="tag-row" id="tag-filters" role="group" aria-label="按标签筛选"></div>
     </section>
 
     <section id="game-grid" class="game-grid" aria-live="polite"></section>
 
-    <section id="empty-state" class="empty-state">
-      <div class="empty-icon" aria-hidden="true">🕹️</div>
-      <h2>游戏正在路上</h2>
-      <p>聚合页骨架已就绪。每天 06:00 会自动上线一款全新小游戏，敬请期待。</p>
+    <section id="empty-state" class="notice">
+      <h2>这里还空着</h2>
+      <p>第一版还在做，过两天再来看看。</p>
     </section>
 
-    <section id="no-result" class="empty-state" hidden>
-      <div class="empty-icon" aria-hidden="true">🔎</div>
-      <h2>没有找到匹配的游戏</h2>
-      <p>换个关键词或标签试试。</p>
+    <section id="no-result" class="notice" hidden>
+      <h2>没找到相关的游戏</h2>
+      <p>换个词试试，或者点「全部」看完整列表。</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© <span id="year"></span> Mini Game Hub</span>
-      <span id="last-updated"></span>
+      <span>© <span id="year"></span> 小游戏集</span>
+      <a href="https://github.com/qia-n/mini-game-hub" target="_blank" rel="noopener">源码在 GitHub</a>
     </div>
   </footer>
 

@@ -39,7 +39,6 @@
       title: game.title || game.slug,
       description: game.description || '',
       tags: Array.isArray(game.tags) ? game.tags : [],
-      icon: game.icon || '🎮',
       accent: isSafeAccent(game.accent) ? game.accent : DEFAULT_ACCENT,
       addedAt: game.addedAt || ''
     };
@@ -77,24 +76,22 @@
   }
 
   function renderCard(game) {
-    var tagsHtml = game.tags.map(function (t) {
-      return '<span class="tag">' + escapeHtml(t) + '</span>';
-    }).join('');
+    var tagsText = game.tags.map(function (t) { return escapeHtml(t); }).join(' · ');
+    var no = ('0' + (game.order + 1)).slice(-2);
+    var dateShort = game.addedAt ? game.addedAt.slice(5) : '';
 
     return '' +
       '<article class="game-card" style="--accent:' + game.accent + '">' +
         '<a class="card-link" href="' + gameUrl(game) + '">' +
-          '<div class="card-cover">' +
-            '<span class="card-icon" aria-hidden="true">' + escapeHtml(game.icon) + '</span>' +
+          '<div class="card-top">' +
+            '<span class="card-no">No.' + no + '</span>' +
+            '<time class="card-date" datetime="' + escapeHtml(game.addedAt) + '">' + escapeHtml(dateShort) + '</time>' +
           '</div>' +
-          '<div class="card-body">' +
-            '<h3 class="card-title">' + escapeHtml(game.title) + '</h3>' +
-            '<p class="card-desc">' + escapeHtml(game.description) + '</p>' +
-            '<div class="card-tags">' + tagsHtml + '</div>' +
-          '</div>' +
+          '<h3 class="card-title"><span class="card-dot" aria-hidden="true"></span>' + escapeHtml(game.title) + '</h3>' +
+          '<p class="card-desc">' + escapeHtml(game.description) + '</p>' +
           '<div class="card-foot">' +
-            '<span class="card-date">' + escapeHtml(game.addedAt) + '</span>' +
-            '<span class="card-cta">开始游戏 <span aria-hidden="true">→</span></span>' +
+            '<span class="card-tags">' + tagsText + '</span>' +
+            '<span class="card-go">玩 →</span>' +
           '</div>' +
         '</a>' +
       '</article>';
@@ -103,8 +100,8 @@
   function renderTags() {
     var tags = ['全部'].concat(allTags());
     tagFiltersEl.innerHTML = tags.map(function (t) {
-      var active = t === state.tag ? ' is-active' : '';
-      return '<button type="button" class="tag-btn' + active + '" data-tag="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+      var active = t === state.tag;
+      return '<button type="button" class="tag-btn' + (active ? ' is-active' : '') + '" data-tag="' + escapeHtml(t) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(t) + '</button>';
     }).join('');
   }
 
@@ -119,9 +116,9 @@
   }
 
   function renderMeta() {
-    countEl.textContent = games.length + ' 款游戏';
+    countEl.textContent = '共 ' + games.length + ' 款';
     var dates = games.map(function (g) { return g.addedAt; }).filter(Boolean).sort();
-    lastUpdatedEl.textContent = dates.length ? '最近更新：' + dates[dates.length - 1] : '';
+    lastUpdatedEl.textContent = dates.length ? '更新于 ' + dates[dates.length - 1] : '';
   }
 
   if (searchEl) {
