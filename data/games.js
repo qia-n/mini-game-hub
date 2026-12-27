@@ -373,5 +373,15 @@ window.GAME_REGISTRY = [
     icon: '🏎️',
     accent: '#1e40af',
     addedAt: '2026-12-27'
+  },
+  {
+    slug: 'ice-slide',
+    title: '冰面滑行',
+    description: '小企鹅一滑到底，用最少步数滑进冰洞！',
+    tags: ['益智', '解谜', '规划'],
+    category: 'mind',
+    icon: '⛸️',
+    accent: '#38bdf8',
+    addedAt: '2026-12-27'
   }
 ];

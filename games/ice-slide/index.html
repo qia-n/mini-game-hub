@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>冰面滑行 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 画布外框 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #dff1fb;
+    box-shadow: 4px 4px 0 var(--ink);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">冰面滑行</h1>
+      <p class="subtitle">小企鹅一滑到底，撞到石头或边界才停下 · 用最少步数滑进冰洞</p>
+    </div>
+    <div class="best">最佳总分<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1/5</strong></div>
+    <div class="hud-item">本关步数<strong id="moves-label">0</strong></div>
+    <div class="hud-item">总分<strong id="score-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，帮小企鹅滑进冰洞</div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="420" aria-label="冰面滑行棋盘"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="retry-btn">↻ 重开本关</button>
+  </div>
+
+  <p class="hint">操作方式：键盘方向键或 W A S D；手机在棋盘上向四个方向滑动。小企鹅一旦出发就会沿直线一直滑，直到撞上石头或棋盘边界才停下——在停下之前遇到冰洞就直接落洞过关。每关都会给出「最优步数」，用的步数越接近最优，得分越高（最优 = 100 分，每多 1 步少 15 分，最低 30 分），共 5 关，总分最高 500 分。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">⛸️</div>
+      <h2 class="panel-title" id="overlay-title">冰面滑行</h2>
+      <p class="panel-desc" id="overlay-desc">小企鹅站在冰面上，你每按一次方向（<b>方向键 / WASD</b>，或在棋盘上<b>向四个方向滑动</b>），它就会沿这个方向一直滑，直到<b>撞到石头或边界</b>才停下来；滑行途中如果经过<b>冰洞</b>，就会直接掉进洞里过关。每一关都由程序随机生成，并用广度优先搜索验证<b>必定有解</b>，还会给出<b>最优步数</b>。用最优步数过关得 100 分，每多 1 步少 15 分（最低 30 分）。一共 5 关，越往后棋盘越大、石头越多，动脑规划好路线再滑！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var CANVAS_SIZE = 420;
+  var TOTAL_LEVELS = 5;
+  var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]]; // 上 下 左 右
+  var SCORE_BASE = 100;
+  var SCORE_STEP_PENALTY = 15;
+  var SCORE_MIN = 30;
+  var BEST_KEY = 'ice-slide-best';
+  // 关卡配置：前两关 6×6，后三关 8×8
+  var LEVELS = [
+    { n: 6, rocksMin: 6, rocksMax: 8 },
+    { n: 6, rocksMin: 7, rocksMax: 9 },
+    { n: 8, rocksMin: 11, rocksMax: 13 },
+    { n: 8, rocksMin: 12, rocksMax: 14 },
+    { n: 8, rocksMin: 13, rocksMax: 16 }
+  ];
+  var OPT_MIN = 3;
+  var OPT_MAX = 10;
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    levelLabel: $('level-label'),
+    movesLabel: $('moves-label'),
+    scoreLabel: $('score-label'),
+    bestScore: $('best-score'),
+    status: $('status'),
+    retryBtn: $('retry-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var levelIndex = 0;
+  var totalScore = 0;
+  var totalMovesAll = 0;
+  var perfectCount = 0;
+  var levelMoves = 0;
+  var levelOpt = 0;
+  var n = 6;
+  var grid = [];
+  var startCell = { r: 0, c: 0 };
+  var holeCell = { r: 0, c: 0 };
+  var token = { r: 0, c: 0 };
+  var anim = { active: false, fromR: 0, fromC: 0, toR: 0, toC: 0, t: 0, dur: 0.2 };
+  var levelDone = false;
+  var floats = [];
+  var shakeCell = { r: -1, c: -1, t: 0 };
+  var best = 0;
+  var lastTime = 0;
+  var nextTimer = null;
+  var overTimer = null;
+  var audioCtx = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = CANVAS_SIZE * dpr;
+    canvas.height = CANVAS_SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 规则逻辑：滑行与 BFS 求解 =====
+  // 从 (r,c) 沿 (dr,dc) 一直滑，撞到石头或边界停下；途中经过冰洞则停在冰洞
+  function slideDest(g, size, r, c, dr, dc, hole) {
+    var cr = r;
+    var cc = c;
+    while (true) {
+      var nr = cr + dr;
+      var nc = cc + dc;
+      if (nr < 0 || nr >= size || nc < 0 || nc >= size) break;
+      if (g[nr][nc] === 1) break;
+      cr = nr;
+      cc = nc;
+      if (hole && cr === hole.r && cc === hole.c) break;
+    }
+    return { r: cr, c: cc };
+  }
+
+  // BFS 求从 start 到各格的最少滑行步数
+  function bfsSolve(g, size, start, hole) {
+    var INF = 999999;
+    var dist = [];
+    for (var r = 0; r < size; r++) {
+      var row = [];
+      for (var c = 0; c < size; c++) row.push(INF);
+      dist.push(row);
+    }
+    dist[start.r][start.c] = 0;
+    var queue = [{ r: start.r, c: start.c }];
+    var head = 0;
+    while (head < queue.length) {
+      var cur = queue[head];
+      head += 1;
+      var d0 = dist[cur.r][cur.c];
+      for (var k = 0; k < 4; k++) {
+        var d = slideDest(g, size, cur.r, cur.c, DIRS[k][0], DIRS[k][1], hole);
+        if (d.r === cur.r && d.c === cur.c) continue;
+        if (dist[d.r][d.c] > d0 + 1) {
+          dist[d.r][d.c] = d0 + 1;
+          queue.push(d);
+        }
+      }
+    }
+    return dist;
+  }
+
+  // 随机生成一关：石头不重叠，起点 / 冰洞不在石头上，BFS 校验有解且最优步数在 [OPT_MIN, OPT_MAX]
+  function genLevel(cfg) {
+    var size = cfg.n;
+    var all = [];
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) all.push({ r: r, c: c });
+    }
+    for (var attempt = 0; attempt < 500; attempt++) {
+      // 洗牌
+      for (var i = all.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = all[i];
+        all[i] = all[j];
+        all[j] = tmp;
+      }
+      var g = [];
+      for (var gr = 0; gr < size; gr++) {
+        var row = [];
+        for (var gc = 0; gc < size; gc++) row.push(0);
+        g.push(row);
+      }
+      var st = { r: all[0].r, c: all[0].c };
+      var hl = { r: all[1].r, c: all[1].c };
+      var count = cfg.rocksMin + Math.floor(Math.random() * (cfg.rocksMax - cfg.rocksMin + 1));
+      for (var ri = 2; ri < 2 + count && ri < all.length; ri++) {
+        g[all[ri].r][all[ri].c] = 1;
+      }
+      var dist = bfsSolve(g, size, st, hl);
+      var opt = dist[hl.r][hl.c];
+      if (opt >= OPT_MIN && opt <= OPT_MAX) {
+        return { n: size, grid: g, start: st, hole: hl, opt: opt };
+      }
+    }
+    // 兜底：固定 6×6 布局（人工构造，BFS 验证最优 5 步）
+    var fb = [
+      [0, 0, 0, 1, 0, 0],
+      [1, 0, 0, 0, 0, 0],
+      [1, 0, 1, 1, 1, 1],
+      [0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0]
+    ];
+    var fst = { r: 0, c: 0 };
+    var fhl = { r: 5, c: 5 };
+    var fdist = bfsSolve(fb, 6, fst, fhl);
+    return { n: 6, grid: fb, start: fst, hole: fhl, opt: fdist[fhl.r][fhl.c] };
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.levelLabel.textContent = Math.min(levelIndex + 1, TOTAL_LEVELS) + '/' + TOTAL_LEVELS;
+    els.movesLabel.textContent = levelMoves;
+    els.scoreLabel.textContent = totalScore;
+    els.bestScore.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function addFloat(text, r, c, color) {
+    floats.push({
+      text: text,
+      x: cellCenter(c),
+      y: cellCenter(r) - 6,
+      color: color,
+      life: 1.0,
+      maxLife: 1.0
+    });
+  }
+
+  // ===== 流程控制 =====
+  function loadLevel() {
+    clearTimeout(nextTimer);
+    var cfg = LEVELS[levelIndex];
+    var lv = genLevel(cfg);
+    n = lv.n;
+    grid = lv.grid;
+    startCell = lv.start;
+    holeCell = lv.hole;
+    levelOpt = lv.opt;
+    token = { r: lv.start.r, c: lv.start.c };
+    anim.active = false;
+    levelMoves = 0;
+    levelDone = false;
+    floats = [];
+    shakeCell = { r: -1, c: -1, t: 0 };
+    phase = 'playing';
+    updateHud();
+    setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 最优 <b>' + levelOpt + '</b> 步 · 规划路线，滑进冰洞');
+  }
+
+  function startRun() {
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    levelIndex = 0;
+    totalScore = 0;
+    totalMovesAll = 0;
+    perfectCount = 0;
+    els.overlay.hidden = true;
+    loadLevel();
+  }
+
+  function levelClear() {
+    levelDone = true;
+    var moves = levelMoves;
+    var opt = levelOpt;
+    var gain = Math.max(SCORE_MIN, SCORE_BASE - Math.max(0, moves - opt) * SCORE_STEP_PENALTY);
+    totalScore += gain;
+    totalMovesAll += moves;
+    if (moves === opt) perfectCount += 1;
+    updateHud();
+    addFloat('过关 +' + gain, token.r, token.c, '#1f7a3d');
+    playTone(660, 0.1, 0.07, 'sine');
+    setTimeout(function () { playTone(990, 0.18, 0.07, 'sine'); }, 110);
+    setStatus('过关！本关用了 <b>' + moves + '</b> 步（最优 ' + opt + ' 步），得分 +' + gain, 'ok');
+
+    nextTimer = setTimeout(function () {
+      if (phase !== 'playing') return;
+      levelIndex += 1;
+      if (levelIndex >= TOTAL_LEVELS) {
+        finish();
+      } else {
+        loadLevel();
+      }
+    }, 980);
+  }
+
+  function finish() {
+    phase = 'over';
+    var isNewBest = totalScore > best;
+    if (isNewBest) {
+      best = totalScore;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('5 关全部完成！总分 ' + totalScore + ' 分', 'ok');
+
+    var finalScore = totalScore;
+    var finalMoves = totalMovesAll;
+    var finalPerfect = perfectCount;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '⛸️';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '五关完成';
+      els.overlayDesc.textContent = isNewBest
+        ? '太厉害了，你刷新了最佳总分！还能做到五关全满吗？'
+        : '不错的规划力！先观察每块石头能让你停在哪里，再倒推路线，步数还能更少。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分（满分 500）</small></div>' +
+        '<div>5 关共 ' + finalMoves + ' 步 · 最优通关 ' + finalPerfect + ' 关 · 历史最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一轮';
+      els.overlay.hidden = false;
+    }, 480);
+  }
+
+  // ===== 输入处理 =====
+  function tryMove(dr, dc) {
+    if (phase !== 'playing' || levelDone || anim.active) return;
+    var dest = slideDest(grid, n, token.r, token.c, dr, dc, holeCell);
+    if (dest.r === token.r && dest.c === token.c) {
+      // 这个方向紧挨着障碍，滑不动
+      shakeCell = { r: token.r, c: token.c, t: 0.22 };
+      playTone(180, 0.06, 0.04, 'square');
+      return;
+    }
+    levelMoves += 1;
+    updateHud();
+    var steps = Math.abs(dest.r - token.r) + Math.abs(dest.c - token.c);
+    anim.active = true;
+    anim.fromR = token.r;
+    anim.fromC = token.c;
+    anim.toR = dest.r;
+    anim.toC = dest.c;
+    anim.t = 0;
+    anim.dur = Math.min(0.46, 0.1 + steps * 0.05);
+    token.r = dest.r;
+    token.c = dest.c;
+    playTone(520 + steps * 30, 0.07, 0.04, 'triangle');
+    setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 最优 <b>' + levelOpt + '</b> 步 · 已用 ' + levelMoves + ' 步');
+  }
+
+  function onAnimDone() {
+    anim.active = false;
+    if (phase !== 'playing' || levelDone) return;
+    if (token.r === holeCell.r && token.c === holeCell.c) {
+      levelClear();
+    }
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    for (var i = floats.length - 1; i >= 0; i--) {
+      floats[i].life -= dt;
+      if (floats[i].life <= 0) floats.splice(i, 1);
+    }
+    if (shakeCell.t > 0) {
+      shakeCell.t -= dt;
+      if (shakeCell.t <= 0) { shakeCell.r = -1; shakeCell.c = -1; shakeCell.t = 0; }
+    }
+    if (anim.active) {
+      anim.t += dt;
+      if (anim.t >= anim.dur) {
+        anim.t = anim.dur;
+        onAnimDone();
+      }
+    }
+  }
+
+  // ===== 绘制 =====
+  function cellSize() {
+    return CANVAS_SIZE / n;
+  }
+
+  function cellCenter(i) {
+    var cs = cellSize();
+    return (i + 0.5) * cs;
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function drawRock(x, y, cs, isShaking) {
+    var pad = cs * 0.09;
+    var w = cs - pad * 2;
+    var h = cs - pad * 2;
+    var ox = isShaking ? Math.sin(performance.now() / 22) * 2.5 : 0;
+    ctx.save();
+    ctx.translate(ox, 0);
+    // 投影
+    ctx.fillStyle = 'rgba(40, 80, 110, 0.25)';
+    roundRect(ctx, x + pad + 2, y + pad + 4, w, h, cs * 0.16);
+    ctx.fill();
+    // 石块
+    var g = ctx.createLinearGradient(0, y + pad, 0, y + pad + h);
+    g.addColorStop(0, '#9aa8b6');
+    g.addColorStop(1, '#5f6d7c');
+    ctx.fillStyle = g;
+    roundRect(ctx, x + pad, y + pad, w, h, cs * 0.16);
+    ctx.fill();
+    ctx.strokeStyle = '#3d4a58';
+    ctx.lineWidth = 2;
+    roundRect(ctx, x + pad, y + pad, w, h, cs * 0.16);
+    ctx.stroke();
+    // 顶部积雪
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    roundRect(ctx, x + pad + w * 0.12, y + pad + h * 0.08, w * 0.76, h * 0.24, cs * 0.09);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHole(x, y, cs) {
+    var cx = x + cs / 2;
+    var cy = y + cs / 2;
+    var r = cs * 0.34;
+    ctx.save();
+    // 雪圈
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90, 140, 175, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    ctx.stroke();
+    // 冰洞
+    var g = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.15, cx, cy, r);
+    g.addColorStop(0, '#1d5c8a');
+    g.addColorStop(0.7, '#0d3455');
+    g.addColorStop(1, '#071f36');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    // 洞里的小水光
+    ctx.strokeStyle = 'rgba(160, 220, 255, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.62, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPenguin(cx, cy, cs, scale, alpha) {
+    var R = cs * 0.3 * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // 投影
+    ctx.fillStyle = 'rgba(30, 70, 100, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, cy + R * 0.92, R * 0.9, R * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 身体（黑色圆身）
+    ctx.fillStyle = '#262b33';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    // 白肚皮
+    ctx.fillStyle = '#fbfdff';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + R * 0.18, R * 0.62, R * 0.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 眼睛
+    ctx.fillStyle = '#262b33';
+    ctx.beginPath();
+    ctx.arc(cx - R * 0.3, cy - R * 0.32, R * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + R * 0.3, cy - R * 0.32, R * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+    // 嘴
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(cx - R * 0.16, cy - R * 0.12);
+    ctx.lineTo(cx + R * 0.16, cy - R * 0.12);
+    ctx.lineTo(cx, cy + R * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    // 小脚
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.ellipse(cx - R * 0.38, cy + R * 0.95, R * 0.28, R * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + R * 0.38, cy + R * 0.95, R * 0.28, R * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function easeOut(t) {
+    var u = 1 - t;
+    return 1 - u * u * u;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    var cs = cellSize();
+
+    // 冰面底色
+    var bg = ctx.createLinearGradient(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    bg.addColorStop(0, '#eaf7ff');
+    bg.addColorStop(0.5, '#d3ecfb');
+    bg.addColorStop(1, '#bfe0f5');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+    // 斜向冰纹
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    for (var s = -CANVAS_SIZE; s < CANVAS_SIZE * 2; s += 96) {
+      ctx.beginPath();
+      ctx.moveTo(s, 0);
+      ctx.lineTo(s + CANVAS_SIZE * 0.6, CANVAS_SIZE);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 网格线
+    ctx.strokeStyle = 'rgba(70, 120, 155, 0.16)';
+    ctx.lineWidth = 1.5;
+    for (var i = 0; i <= n; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * cs, 0);
+      ctx.lineTo(i * cs, CANVAS_SIZE);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i * cs);
+      ctx.lineTo(CANVAS_SIZE, i * cs);
+      ctx.stroke();
+    }
+
+    // 起点标记（虚线圆）
+    if (phase === 'playing' && !levelDone) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(60, 110, 150, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(cellCenter(startCell.c), cellCenter(startCell.r), cs * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 冰洞
+    drawHole((holeCell.c) * cs, (holeCell.r) * cs, cs);
+
+    // 石头
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (grid[r][c] === 1) {
+          drawRock(c * cs, r * cs, cs, shakeCell.r === r && shakeCell.c === c && shakeCell.t > 0);
+        }
+      }
+    }
+
+    // 小企鹅（带动画与残影）
+    var pr, pc;
+    var scale = 1;
+    if (anim.active) {
+      var k = easeOut(Math.min(1, anim.t / anim.dur));
+      pr = anim.fromR + (anim.toR - anim.fromR) * k;
+      pc = anim.fromC + (anim.toC - anim.fromC) * k;
+      // 残影
+      for (var g2 = 1; g2 <= 3; g2++) {
+        var kk = Math.max(0, k - g2 * 0.09);
+        var gr2 = anim.fromR + (anim.toR - anim.fromR) * kk;
+        var gc2 = anim.fromC + (anim.toC - anim.fromC) * kk;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(cellCenter(gc2), cellCenter(gr2), cs * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      pr = token.r;
+      pc = token.c;
+      if (shakeCell.r === token.r && shakeCell.c === token.c && shakeCell.t > 0) {
+        pc = token.c + Math.sin(performance.now() / 22) * 0.05;
+      }
+    }
+    var tokenScale = 1;
+    var tokenAlpha = 1;
+    if (levelDone && phase === 'playing') {
+      // 落洞：缩小并淡出
+      var fall = 0.55;
+      tokenScale = 0.4 + 0.6 * fall;
+      tokenAlpha = 0.85;
+    }
+    drawPenguin(cellCenter(pc), cellCenter(pr), cs, tokenScale, tokenAlpha);
+
+    // 飘字
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var tt = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = '700 22px "Comic Sans MS", "KaiTi", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ft.text, ft.x, ft.y - tt * 30);
+      ctx.restore();
+    }
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.06) dt = 0.06;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startRun();
+  });
+
+  els.retryBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    loadLevel();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') {
+      e.preventDefault();
+      tryMove(-1, 0);
+    } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+      e.preventDefault();
+      tryMove(1, 0);
+    } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      e.preventDefault();
+      tryMove(0, -1);
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      e.preventDefault();
+      tryMove(0, 1);
+    }
+  });
+
+  var drag = { active: false, x: 0, y: 0, pointerId: null };
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    if (phase !== 'playing') return;
+    drag.active = true;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    drag.pointerId = e.pointerId;
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    var TH = 22;
+    if (Math.abs(dx) < TH && Math.abs(dy) < TH) return;
+    drag.active = false;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      tryMove(0, dx > 0 ? 1 : -1);
+    } else {
+      tryMove(dy > 0 ? 1 : -1, 0);
+    }
+  });
+
+  function endDrag(e) {
+    if (drag.active && e.pointerId === drag.pointerId) drag.active = false;
+  }
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // ===== 初始化 =====
+  setupCanvas();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
