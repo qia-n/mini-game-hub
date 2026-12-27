@@ -7,6 +7,8 @@
  *   title       string    游戏名称
  *   description string    一句话简介（建议 30 字以内）
  *   tags        string[]  玩法标签（用于聚合页筛选）
+ *   category    string    所属专栏 id，必须是 data/categories.js 中定义的 id：
+ *                         versus=竞技对战 / arcade=街机手感 / mind=成人心智 / quick=速玩
  *   icon        string    封面 emoji
  *   accent      string    主题色（十六进制，如 #7c5cff）
  *   addedAt     string    上线日期 YYYY-MM-DD
@@ -17,6 +19,7 @@ window.GAME_REGISTRY = [
     title: '调色实验室',
     description: '凭色感调出目标颜色，5 轮配色挑战你的眼力。',
     tags: ['益智', '色感', '休闲'],
+    category: 'quick',
     icon: '🎨',
     accent: '#f59e0b',
     addedAt: '2026-12-25'
@@ -26,6 +29,7 @@ window.GAME_REGISTRY = [
     title: '霓虹打砖块',
     description: '拖动挡板弹球击碎霓虹砖块，清空进入下一关。',
     tags: ['街机', '反应', '弹球'],
+    category: 'arcade',
     icon: '🧱',
     accent: '#22d3ee',
     addedAt: '2026-12-25'
@@ -35,6 +39,7 @@ window.GAME_REGISTRY = [
     title: '熄灯挑战',
     description: '翻转灯格与相邻灯光，用最少步数熄灭全部灯。',
     tags: ['益智', '烧脑', '解谜'],
+    category: 'mind',
     icon: '💡',
     accent: '#eab308',
     addedAt: '2026-12-25'
@@ -44,6 +49,7 @@ window.GAME_REGISTRY = [
     title: '地鼠快打',
     description: '30 秒内敲中更多地鼠，连击加分，小心炸弹！',
     tags: ['反应', '街机', '休闲'],
+    category: 'arcade',
     icon: '🔨',
     accent: '#22c55e',
     addedAt: '2026-12-25'
@@ -53,6 +59,7 @@ window.GAME_REGISTRY = [
     title: '记忆翻牌',
     description: '60 秒翻牌配对，连击加分，清空整副奖励时间。',
     tags: ['记忆', '休闲', '益智'],
+    category: 'versus',
     icon: '🃏',
     accent: '#a855f7',
     addedAt: '2026-12-25'
@@ -62,6 +69,7 @@ window.GAME_REGISTRY = [
     title: '合成 2048',
     description: '滑动合并相同数字，向 2048 进发！',
     tags: ['益智', '数字', '休闲'],
+    category: 'mind',
     icon: '🔢',
     accent: '#3b82f6',
     addedAt: '2026-12-25'
@@ -71,6 +79,7 @@ window.GAME_REGISTRY = [
     title: '经典贪吃蛇',
     description: '控制小蛇吃果实变长，抢限时金豆，别撞墙！',
     tags: ['街机', '经典', '反应'],
+    category: 'arcade',
     icon: '🐍',
     accent: '#84cc16',
     addedAt: '2026-12-25'
@@ -80,6 +89,7 @@ window.GAME_REGISTRY = [
     title: '极速心算',
     description: '60 秒算术抢答，连击加分，答错扣时！',
     tags: ['数学', '益智', '反应'],
+    category: 'versus',
     icon: '🧮',
     accent: '#f43f5e',
     addedAt: '2026-12-25'
@@ -89,6 +99,7 @@ window.GAME_REGISTRY = [
     title: '像素小鸟',
     description: '点击扇动翅膀，穿过管道间隙，越飞越快！',
     tags: ['休闲', '反应', '街机'],
+    category: 'arcade',
     icon: '🐤',
     accent: '#14b8a6',
     addedAt: '2026-12-25'
@@ -98,6 +109,7 @@ window.GAME_REGISTRY = [
     title: '方块叠塔',
     description: '精准落块叠高塔，完美对齐额外加分！',
     tags: ['休闲', '反应', '精准'],
+    category: 'arcade',
     icon: '🗼',
     accent: '#6366f1',
     addedAt: '2026-12-25'
@@ -107,6 +119,7 @@ window.GAME_REGISTRY = [
     title: '迷宫寻宝',
     description: '探索随机迷宫，集齐宝石开启传送门过关！',
     tags: ['益智', '迷宫', '冒险'],
+    category: 'mind',
     icon: '🧭',
     accent: '#0ea5e9',
     addedAt: '2026-12-25'
@@ -116,6 +129,7 @@ window.GAME_REGISTRY = [
     title: '推箱子',
     description: '把箱子推上目标点，挑战 6 关经典仓库番！',
     tags: ['益智', '解谜', '经典'],
+    category: 'mind',
     icon: '📦',
     accent: '#f97316',
     addedAt: '2026-12-25'
@@ -125,6 +139,7 @@ window.GAME_REGISTRY = [
     title: '俄罗斯方块',
     description: '旋转落下七种方块，填满整行消除得分！',
     tags: ['街机', '经典', '益智'],
+    category: 'arcade',
     icon: '🧊',
     accent: '#e879f9',
     addedAt: '2026-12-25'
@@ -134,6 +149,7 @@ window.GAME_REGISTRY = [
     title: '数字华容道',
     description: '滑动数字块，按顺序复原 3×3 / 4×4 棋盘！',
     tags: ['益智', '数字', '经典'],
+    category: 'mind',
     icon: '🧩',
     accent: '#ec4899',
     addedAt: '2026-12-25'
@@ -143,6 +159,7 @@ window.GAME_REGISTRY = [
     title: '扫雷',
     description: '翻开安全格，推理并标记所有地雷！',
     tags: ['益智', '解谜', '经典'],
+    category: 'mind',
     icon: '💣',
     accent: '#ef4444',
     addedAt: '2026-12-25'
@@ -152,6 +169,7 @@ window.GAME_REGISTRY = [
     title: '水果接接乐',
     description: '移动果篮接水果躲炸弹，连击加分！',
     tags: ['街机', '反应', '休闲'],
+    category: 'arcade',
     icon: '🍉',
     accent: '#10b981',
     addedAt: '2026-12-25'
@@ -161,6 +179,7 @@ window.GAME_REGISTRY = [
     title: '打水漂',
     description: '锁定力度与角度，让石子在水面连续弹跳！',
     tags: ['休闲', '技巧', '街机'],
+    category: 'arcade',
     icon: '🌊',
     accent: '#0891b2',
     addedAt: '2026-12-25'
@@ -170,6 +189,7 @@ window.GAME_REGISTRY = [
     title: '密码破译',
     description: '10 次机会推理破译 4 色密码！',
     tags: ['益智', '逻辑', '解谜'],
+    category: 'versus',
     icon: '🔐',
     accent: '#7c3aed',
     addedAt: '2026-12-25'
@@ -179,6 +199,7 @@ window.GAME_REGISTRY = [
     title: '四子棋',
     description: '人机对战四子棋，横竖斜先连成四子者胜！',
     tags: ['策略', '对战', '益智'],
+    category: 'versus',
     icon: '🎯',
     accent: '#2563eb',
     addedAt: '2026-12-25'
@@ -188,6 +209,7 @@ window.GAME_REGISTRY = [
     title: '汉诺塔',
     description: '小盘压大盘，用最少步数搬完整座塔！',
     tags: ['益智', '逻辑', '经典'],
+    category: 'mind',
     icon: '🏗️',
     accent: '#d97706',
     addedAt: '2026-12-25'
@@ -197,6 +219,7 @@ window.GAME_REGISTRY = [
     title: '迷你数独',
     description: '经典 9×9 数独，三档难度唯一解题目！',
     tags: ['益智', '数字', '解谜'],
+    category: 'mind',
     icon: '🔲',
     accent: '#0f766e',
     addedAt: '2026-12-26'
@@ -206,6 +229,7 @@ window.GAME_REGISTRY = [
     title: '泡泡龙',
     description: '瞄准射击同色气泡，三个相连即消除！',
     tags: ['街机', '消除', '益智'],
+    category: 'arcade',
     icon: '🎈',
     accent: '#c026d3',
     addedAt: '2026-12-26'
@@ -215,6 +239,7 @@ window.GAME_REGISTRY = [
     title: '接水管',
     description: '旋转管道，把水从进水口接到出水口！',
     tags: ['益智', '解谜', '管道'],
+    category: 'mind',
     icon: '🔧',
     accent: '#0369a1',
     addedAt: '2026-12-26'
@@ -224,6 +249,7 @@ window.GAME_REGISTRY = [
     title: '24 点',
     description: '四张数字牌，用加减乘除算出 24！',
     tags: ['数学', '益智', '逻辑'],
+    category: 'versus',
     icon: '🎴',
     accent: '#b45309',
     addedAt: '2026-12-26'
@@ -233,6 +259,7 @@ window.GAME_REGISTRY = [
     title: '节奏点击',
     description: '跟着节拍敲击落下的音符，挑战高连击！',
     tags: ['节奏', '音乐', '反应'],
+    category: 'arcade',
     icon: '🎵',
     accent: '#db2777',
     addedAt: '2026-12-26'
@@ -242,6 +269,7 @@ window.GAME_REGISTRY = [
     title: '舒尔特方格',
     description: '按顺序点出 1 到 N，越快越厉害！',
     tags: ['反应', '注意力', '数字'],
+    category: 'versus',
     icon: '🧠',
     accent: '#4338ca',
     addedAt: '2026-12-26'
@@ -251,6 +279,7 @@ window.GAME_REGISTRY = [
     title: '星际防线',
     description: '自动开火击落敌机，守住底部防线！',
     tags: ['射击', '街机', '反应'],
+    category: 'arcade',
     icon: '🚀',
     accent: '#be185d',
     addedAt: '2026-12-26'
@@ -260,6 +289,7 @@ window.GAME_REGISTRY = [
     title: '跳一跳',
     description: '按住蓄力松开起跳，落在平台正中央！',
     tags: ['休闲', '反应', '跳跃'],
+    category: 'arcade',
     icon: '🐸',
     accent: '#0d9488',
     addedAt: '2026-12-26'
@@ -269,6 +299,7 @@ window.GAME_REGISTRY = [
     title: '颜色陷阱',
     description: '选出字体颜色，别被字义骗了！',
     tags: ['反应', '注意力', '颜色'],
+    category: 'versus',
     icon: '🌈',
     accent: '#c2410c',
     addedAt: '2026-12-26'
@@ -278,6 +309,7 @@ window.GAME_REGISTRY = [
     title: '数织拼图',
     description: '看行列数字提示，填出隐藏像素图案！',
     tags: ['益智', '逻辑', '解谜'],
+    category: 'mind',
     icon: '🖼️',
     accent: '#15803d',
     addedAt: '2026-12-26'
@@ -287,6 +319,7 @@ window.GAME_REGISTRY = [
     title: '乒乓对决',
     description: '经典双拍对打，先得 7 分获胜！',
     tags: ['街机', '对战', '反应'],
+    category: 'versus',
     icon: '🏓',
     accent: '#3730a3',
     addedAt: '2026-12-26'
@@ -296,6 +329,7 @@ window.GAME_REGISTRY = [
     title: '翻转棋',
     description: '夹住对方棋子翻过来，终局棋子多者胜！',
     tags: ['棋类', '对战', '策略'],
+    category: 'versus',
     icon: '🎱',
     accent: '#475569',
     addedAt: '2026-12-26'
@@ -305,6 +339,7 @@ window.GAME_REGISTRY = [
     title: '记忆旋律',
     description: '看灯光听音调，复现越来越长的旋律！',
     tags: ['记忆', '音游', '反应'],
+    category: 'quick',
     icon: '🎼',
     accent: '#9333ea',
     addedAt: '2026-12-26'
@@ -314,6 +349,7 @@ window.GAME_REGISTRY = [
     title: '迷你高尔夫',
     description: '拖拽蓄力推杆，绕过障碍打进洞！',
     tags: ['体育', '物理', '休闲'],
+    category: 'arcade',
     icon: '⛳',
     accent: '#047857',
     addedAt: '2026-12-26'
@@ -323,6 +359,7 @@ window.GAME_REGISTRY = [
     title: '单词寻宝',
     description: '在字母网格中找出隐藏的英文单词！',
     tags: ['文字', '益智', '观察'],
+    category: 'versus',
     icon: '🔤',
     accent: '#4d7c0f',
     addedAt: '2026-12-27'
@@ -332,6 +369,7 @@ window.GAME_REGISTRY = [
     title: '极速公路',
     description: '四车道无尽躲避，车速越来越快！',
     tags: ['竞速', '街机', '反应'],
+    category: 'arcade',
     icon: '🏎️',
     accent: '#1e40af',
     addedAt: '2026-12-27'

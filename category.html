@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>专栏 · 小游戏集</title>
+  <meta name="description" content="小游戏集分类专栏页：按竞技对战、街机手感、成人心智、速玩四个专栏浏览全部游戏。" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- 顶部导航 -->
+    <header class="topbar">
+      <a class="brand" href="index.html">小游戏集</a>
+      <nav class="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="category.html?c=versus" data-cat="versus">竞技对战</a>
+        <a href="category.html?c=arcade" data-cat="arcade">街机手感</a>
+        <a href="category.html?c=mind" data-cat="mind">成人心智</a>
+        <a href="category.html?c=quick" data-cat="quick">速玩</a>
+        <a href="multiplayer/" id="nav-lan" hidden>联机</a>
+      </nav>
+      <a class="lan-status" id="lan-status" href="multiplayer/" hidden>局域网联机已开启</a>
+    </header>
+
+    <!-- 专栏头 -->
+    <header class="cat-hero" id="cat-hero">
+      <a class="back-home" href="index.html">← 回首页</a>
+      <p class="cat-kicker" id="cat-kicker">专栏</p>
+      <h1><span id="cat-name">专栏</span></h1>
+      <p class="cat-criteria" id="cat-criteria"></p>
+      <p class="cat-meta" id="cat-meta"></p>
+    </header>
+
+    <section class="lan-bar" id="lan-bar" hidden>
+      <span class="lan-title">局域网联机已开启</span>
+      <span class="lan-sub">同一 WiFi 下一起玩：</span>
+      <span class="lan-links" id="lan-links"></span>
+    </section>
+
+    <!-- 该专栏全部游戏（按上线时间倒序） -->
+    <main id="category-grid" class="grid" aria-live="polite"></main>
+
+    <section id="no-result" class="notice" hidden>
+      <h2>这个专栏还没有游戏</h2>
+      <p><a href="index.html">回首页</a> 看看别的专栏。</p>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> 小游戏集 · 用纸和笔做的</span>
+      <span class="footer-links">
+        <a href="https://github.com/qia-n/mini-game-hub" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/qia-n/mini-game-hub/issues" target="_blank" rel="noopener">提建议 / 报问题</a>
+        <a href="https://github.com/qia-n/mini-game-hub/blob/main/Agent.md" target="_blank" rel="noopener">项目说明</a>
+        <a href="multiplayer/">局域网联机</a>
+      </span>
+    </footer>
+  </div>
+
+  <script src="data/categories.js"></script>
+  <script src="data/games.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

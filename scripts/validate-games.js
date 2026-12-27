@@ -10,8 +10,11 @@ const root = path.resolve(__dirname, '..');
 const errors = [];
 
 global.window = {};
+require(path.join(root, 'data', 'categories.js'));
 require(path.join(root, 'data', 'games.js'));
 const games = window.GAME_REGISTRY;
+const categories = Array.isArray(window.GAME_CATEGORIES) ? window.GAME_CATEGORIES : [];
+const categoryIds = new Set(categories.map((c) => c && c.id).filter(Boolean));
 
 if (!Array.isArray(games)) {
   console.error('data/games.js 中的 window.GAME_REGISTRY 必须是数组');
@@ -65,6 +68,10 @@ games.forEach((g, i) => {
     errors.push(`${label}: accent 必须是十六进制颜色，如 #7c5cff`);
   }
 
+  if (typeof g.category !== 'string' || !categoryIds.has(g.category)) {
+    errors.push(`${label}: category 必须是 data/categories.js 中定义的专栏 id（${Array.from(categoryIds).join(' / ')}）`);
+  }
+
   if (typeof g.addedAt === 'string' && !datePattern.test(g.addedAt)) {
     errors.push(`${label}: addedAt 必须是 YYYY-MM-DD 格式`);
   }
@@ -99,4 +106,13 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`校验通过：共 ${games.length} 款游戏。`);
+if (!categories.length) {
+  console.error('data/categories.js 中的 window.GAME_CATEGORIES 必须是非空数组');
+  process.exit(1);
+}
+const emptyCats = categories.filter((c) => !games.some((g) => g && g.category === c.id)).map((c) => c.name || c.id);
+if (emptyCats.length) {
+  console.warn(`提示：以下专栏暂无游戏 -> ${emptyCats.join('、')}`);
+}
+
+console.log(`校验通过：共 ${games.length} 款游戏，${categories.length} 个专栏。`);

@@ -4,28 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小游戏集 · 每天加一个</title>
-  <meta name="description" content="一个手工整理的小游戏合集，点开就能玩，不用安装。" />
+  <meta name="description" content="一个手工整理的小游戏合集，分竞技对战、街机手感、成人心智、速玩四个专栏，点开就能玩。" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
   <div class="wrap">
-    <header class="head">
+    <!-- 顶部导航 -->
+    <header class="topbar">
+      <a class="brand" href="index.html">小游戏集</a>
+      <nav class="nav" aria-label="主导航">
+        <a href="index.html" class="on">首页</a>
+        <a href="category.html?c=versus">竞技对战</a>
+        <a href="category.html?c=arcade">街机手感</a>
+        <a href="category.html?c=mind">成人心智</a>
+        <a href="category.html?c=quick">速玩</a>
+        <a href="multiplayer/" id="nav-lan" hidden>联机</a>
+      </nav>
+      <a class="lan-status" id="lan-status" href="multiplayer/" hidden>局域网联机已开启</a>
+    </header>
+
+    <!-- 站点简介 -->
+    <section class="hero">
       <div>
         <h1>小游戏集</h1>
-        <p class="sub">每天加一个，点开就能玩，不用装～</p>
+        <p class="sub">每天随机挑一个专栏，加一个新游戏；点开就能玩，不用装～</p>
       </div>
       <div class="meta">
         <span id="game-count">0 款</span>
         <span id="last-updated"></span>
       </div>
-    </header>
+    </section>
 
+    <!-- 局域网联机入口条（仅通过本地联机服务访问时出现） -->
     <section class="lan-bar" id="lan-bar" hidden>
       <span class="lan-title">局域网联机已开启</span>
       <span class="lan-sub">同一 WiFi 下一起玩：</span>
       <span class="lan-links" id="lan-links"></span>
     </section>
 
+    <!-- 类型专栏入口 -->
+    <section class="columns" aria-label="类型专栏">
+      <div class="columns-head">
+        <h2>四个专栏</h2>
+        <p>按玩法气质分成四本小册子，挑一本翻翻。</p>
+      </div>
+      <div class="col-grid" id="category-cards"></div>
+    </section>
+
+    <!-- 搜索与标签 -->
     <section class="toolbar" id="toolbar" hidden>
       <label class="search">
         <span>找：</span>
@@ -34,24 +60,44 @@
       <div class="tags" id="tag-filters" role="group" aria-label="按标签筛选"></div>
     </section>
 
-    <main id="game-grid" class="grid" aria-live="polite"></main>
+    <!-- 中部：默认按专栏分区；搜索或筛选时改为平铺结果 -->
+    <main>
+      <div id="browse-view">
+        <div id="category-sections"></div>
+      </div>
 
-    <section id="empty-state" class="notice">
-      <h2>这里还空着</h2>
-      <p>第一版还在做，过两天再来看看。</p>
-    </section>
+      <div id="result-view" hidden>
+        <div class="result-head">
+          <h2 id="result-title">搜索结果</h2>
+          <span id="result-count"></span>
+        </div>
+        <div id="game-grid" class="grid" aria-live="polite"></div>
+      </div>
 
-    <section id="no-result" class="notice" hidden>
-      <h2>没找到相关的游戏</h2>
-      <p>换个词试试，或者点「全部」看完整列表。</p>
-    </section>
+      <section id="empty-state" class="notice">
+        <h2>这里还空着</h2>
+        <p>第一版还在做，过两天再来看看。</p>
+      </section>
 
+      <section id="no-result" class="notice" hidden>
+        <h2>没找到相关的游戏</h2>
+        <p>换个词试试，或者点「全部」看完整列表。</p>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
     <footer class="footer">
       <span>© <span id="year"></span> 小游戏集 · 用纸和笔做的</span>
-      <a href="https://github.com/qia-n/mini-game-hub" target="_blank" rel="noopener">源码在 GitHub</a>
+      <span class="footer-links">
+        <a href="https://github.com/qia-n/mini-game-hub" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/qia-n/mini-game-hub/issues" target="_blank" rel="noopener">提建议 / 报问题</a>
+        <a href="https://github.com/qia-n/mini-game-hub/blob/main/Agent.md" target="_blank" rel="noopener">项目说明</a>
+        <a href="multiplayer/">局域网联机</a>
+      </span>
     </footer>
   </div>
 
+  <script src="data/categories.js"></script>
   <script src="data/games.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
