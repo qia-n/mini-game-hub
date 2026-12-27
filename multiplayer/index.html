@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>联机对战 · 小游戏集</title>
+  <link rel="stylesheet" href="mp.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>联机对战</h1>
+        <p class="sub">同一个 WiFi 下，几个人凑一局；房主建个房，把房间码念给伙伴就行～</p>
+      </div>
+      <div class="meta">
+        <a class="back" href="../index.html">← 回小游戏集</a>
+      </div>
+    </header>
+
+    <div id="conn-banner" class="banner" hidden role="status"></div>
+
+    <!-- 入口：建房 / 加入 -->
+    <section id="view-entry" class="box">
+      <div class="field">
+        <label for="name-input">你的名字</label>
+        <input id="name-input" maxlength="12" placeholder="随便起一个" autocomplete="off" />
+      </div>
+      <div class="row2">
+        <div class="field grow">
+          <label for="game-select">选一个适合多人的游戏</label>
+          <select id="game-select"></select>
+        </div>
+        <div class="field">
+          <label for="cap-select">房间人数</label>
+          <select id="cap-select"></select>
+        </div>
+      </div>
+      <p class="game-desc" id="game-desc"></p>
+      <button type="button" class="primary" id="create-btn">创建房间</button>
+
+      <div class="divider"><span>或者加入朋友的房间</span></div>
+
+      <div class="row2">
+        <div class="field grow">
+          <label for="code-input">房间码（4 位）</label>
+          <input id="code-input" maxlength="4" placeholder="比如 K7QM" autocomplete="off" spellcheck="false" />
+        </div>
+        <label class="check"><input type="checkbox" id="spectate-check" /> 只观战，不参与</label>
+      </div>
+      <button type="button" class="ghost" id="join-btn">加入房间</button>
+      <p class="tip-line">最多 8 人一局（四子棋 4 人）；房间满员或已经开局时，可以勾选「只观战」进来围观。</p>
+    </section>
+
+    <!-- 房间 -->
+    <section id="view-room" hidden>
+      <div class="room-top">
+        <div class="room-code-box">
+          <span class="lbl">房间码</span>
+          <strong id="room-code">----</strong>
+          <button type="button" class="ghost small" id="copy-btn">复制</button>
+        </div>
+        <div class="room-info">
+          <strong id="room-game"></strong>
+          <span id="room-status"></span>
+        </div>
+        <div class="room-actions">
+          <button type="button" class="primary" id="start-btn" hidden>开始游戏</button>
+          <button type="button" class="ghost" id="leave-btn">离开房间</button>
+        </div>
+      </div>
+      <p class="room-desc" id="room-desc"></p>
+
+      <div class="room-layout">
+        <aside class="side">
+          <h2>玩家 <span id="player-count"></span></h2>
+          <ul id="player-list" class="player-list"></ul>
+          <div id="spec-box" hidden>
+            <h2>观众</h2>
+            <ul id="spec-list" class="player-list"></ul>
+          </div>
+        </aside>
+        <main class="stage">
+          <div id="waiting" class="waiting"></div>
+          <div id="board" class="board" hidden></div>
+          <div id="result" class="result" hidden></div>
+        </main>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <footer class="footer">
+      <span>© 2026 小游戏集 · 联机服务只在本机运行，数据不出局域网</span>
+      <a href="../index.html">回小游戏集</a>
+    </footer>
+  </div>
+
+  <script src="mp.js"></script>
+</body>
+</html>

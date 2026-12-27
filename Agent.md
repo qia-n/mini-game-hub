@@ -39,6 +39,11 @@ mini-game-hub/
 │  └─ games.js                # 游戏注册表 window.GAME_REGISTRY（唯一数据源）
 ├─ games/
 │  └─ <slug>/index.html       # 每款小游戏一个目录（自包含单文件，<style> 末尾含 DOODLE-THEME 注入块）
+├─ multiplayer/               # 局域网联机前端（index.html / mp.css / mp.js，按游戏渲染联机画面）
+├─ server/
+│  ├─ lan-server.js           # 零依赖联机服务：静态托管 + /api/info + 自实现 WebSocket(/ws) + 房间管理
+│  └─ mp-games.js             # 6 款联机游戏的服务端权威规则（容量、轮次、计分、结算排序）
+├─ start-lan.bat              # Windows 一键启动联机服务（双击即可）
 ├─ preview/                   # 风格备选预览页（历史存档，不属于主站，可忽略）
 └─ scripts/
    ├─ validate-games.js       # 校验注册表字段、slug/名称唯一性、目录与入口文件一致性
@@ -164,7 +169,8 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 4. **注册游戏**：在 `data/games.js` 的 `window.GAME_REGISTRY` 数组**末尾追加**一条记录（字段见第 4 节）。不要手动调整数组顺序——聚合页按 `addedAt` 倒序、同日按注册表倒序展示（见第 4 节排序规则），追加即自动排在最前。
 5. **更新本文件**：
    - 第 5 节表格追加一行；
-   - 第 8 节「当前状态」更新游戏总数、最近更新日期、最近新增游戏。
+   - 第 8 节「当前状态」更新游戏总数、最近更新日期、最近新增游戏；
+   - 若新游戏适合联机（见第 10.2 节入选标准），按第 10.5 节补齐 `server/mp-games.js` 规则、`multiplayer/mp.js` 画面，并在 10.2 表格登记；不适合则默认只做单人，无需改联机代码。
 6. **校验**：运行 `node scripts/validate-games.js`，必须输出「校验通过」，否则修复后再继续（校验会检查注册表字段、唯一性、目录一致性与游戏页的手绘主题注入块）。
 7. **本地冒烟验证**：确认新游戏文件存在、无外部链接（可 grep `http`）、聚合页能引用到它。
 8. **提交并推送**：
@@ -213,6 +219,7 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
+| 局域网联机 | 2026-12-27 上线：`node server/lan-server.js`（或 `start-lan.bat`）启动，6 款游戏支持 2–8 人联机（四子棋 2–4 人），详见第 10 节 |
 
 ## 9. 给接手 Agent 的注意事项
 
@@ -228,3 +235,105 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
    - 不要把任何 token / 密码写入仓库文件或提交历史。
    - 本机没有 `gh` CLI、没有 SSH key，统一走 HTTPS remote。
    - 网络说明：本机访问 `github.com` 偶发较慢，push 可能需要等待 30–120 秒；`api.github.com` 可直接访问。
+8. **联机改动不要破坏单人**：GitHub Pages 上没有联机服务，聚合页靠 `fetch('api/info')` 探测，404 时联机入口条保持隐藏；所有联机代码只在 `multiplayer/` 与 `server/`，游戏页单人逻辑不受影响（详见第 10 节）。
+
+## 10. 局域网联机（LAN 联机模式）
+
+2026-12-27 新增。目标：同一个 WiFi 下，2–8 人用手机 / 电脑一起玩；**GitHub Pages 静态站仍为纯单人模式，完全不受影响**。
+
+### 10.1 启动与局域网访问
+
+- **一键启动**：Windows 双击仓库根目录的 `start-lan.bat`；或命令行 `node server/lan-server.js`（可用 `--port 9000` 或环境变量 `PORT` 改端口，默认 `8080`）。零依赖，只需 Node.js（≥14 即可）。
+- **本机访问**：`http://localhost:8080/`。
+- **同 WiFi 其他人访问**：终端启动时会打印 `局域网访问：http://<本机IP>:8080/`（如 `http://192.168.1.23:8080/`），把这个地址发给伙伴即可；Windows 首次启动若弹出防火墙提示，需允许「专用网络」。
+- **入口**：通过联机服务打开聚合页时，页面顶部会出现「局域网联机已开启」条，列出 6 个联机入口，点进去即 `multiplayer/?game=<slug>`；也可以直接访问 `http://<本机IP>:8080/multiplayer/` 建房 / 加入。单人游戏页在同一站点下照常玩。
+- **不进仓库 / 不外网**：联机服务只监听本机局域网，房间数据保存在内存，进程退出即清空；`server/` 目录被静态服务屏蔽，不能被外部下载。
+
+### 10.2 哪些游戏支持联机（及为什么）
+
+入选标准：**玩法天然支持多人同场、且不写死双人** —— 同题竞速（所有人做同一道题 / 同一张盘）、轮流回合（按顺序轮转）、同盘并行操作；人数、开局条件、计分、轮次、等待 / 观战全部按房间人数泛化。
+
+| slug | 游戏 | 人数 | 类型 | 多人规则与计分 |
+| --- | --- | --- | --- | --- |
+| `memory-flip` | 记忆翻牌 | 2–8 | 轮流回合 | 16 张牌 8 对；按座位轮流转，配对成功 +1 分并继续翻，没配上换下一人；配完结算，分高者胜 |
+| `speed-math` | 极速心算 | 2–8 | 同题竞速 | 共 8 题，所有人同时作答；每题第 1 个答对 +3、第 2 个 +2、之后答对 +1，答错不得分；8 题后按总分排名 |
+| `schulte-grid` | 数字方格 | 2–8 | 同盘竞速 | 同一张 5×5 打乱数字盘，各自按 1→25 顺序点，先点完者直接获胜并结束 |
+| `word-search` | 单词寻宝 | 2–8 | 同盘竞速 | 同一张 8×8 字母盘找 6 个单词，各自记录已找到的词（每词 +10 分），先找齐 6 个的人获胜结束 |
+| `lights-out` | 熄灯挑战 | 2–8 | 同盘竞速 | 同一张 5×5 可解灯盘，各自在本地点灯，最先全部熄灭的人获胜，得分 = max(10, 100 − 步数×2) |
+| `connect-four` | 四子棋（多人版） | 2–4 | 轮流回合 | 7×6 棋盘，2–4 人各执一色（红/黄/蓝/绿）按座位轮流落子，先连成自己 4 子者胜（+10 分）；棋盘落满按棋子数排名平局 |
+
+**不适合 / 暂不做联机的游戏及原因**（保持纯单人，不要硬改）：
+
+- **单人闯关 / 关卡解谜类**：`sokoban`、`tower-of-hanoi`、`maze-quest`、`mini-golf`、`stone-skipping`、`nonogram`、`mini-sudoku`、`pipe-connect`、`slide-puzzle` —— 核心是「一个人慢慢想」，多人同时操作没有对抗点或同步点，强行联机只会互相干扰。
+- **单人手感 / 跑分挑战类**：`snake-classic`、`tetris`、`merge-2048`、`pixel-bird`、`jump-jump`、`fruit-catcher`、`star-shooter`、`neon-breaker`、`bubble-shooter`、`tower-stack`、`whack-a-mole`、`rhythm-tap`、`color-trap`、`chroma-lab`、`minesweeper`、`code-breaker`、`twenty-four`、`simon-says` —— 各自独立计时跑分，改成多人需要重写核心循环（实时同步 / 帧同步），投入与收益不匹配，暂保留单人。
+- **纯双人棋类 / 双人物理对战**：`reversi`（黑白棋，规则只有两方）、`pong-duel`（双人球拍物理）—— 棋类扩到 3+ 会改变博弈规则，物理对战扩到 3+ 需重做操控与碰撞，本期不做，保持单人。
+
+### 10.3 架构
+
+```text
+浏览器（手机 / 电脑）
+  ├─ 聚合页 index.html ── fetch('api/info') ── 有联机服务 → 显示「局域网联机已开启」入口条
+  ├─ 单人游戏页 games/<slug>/index.html（静态，完全不变）
+  └─ multiplayer/index.html + mp.js ── WebSocket(/ws, JSON 文本帧) ──┐
+                                                                    ▼
+server/lan-server.js（Node，零依赖）
+  ├─ HTTP 静态托管仓库根目录（聚合页 / 游戏页 / multiplayer）
+  ├─ GET /api/info → { name:'mini-game-hub-lan', port, addresses, games:[...] }
+  ├─ 自实现 WebSocket（握手 / 帧编解码 / ping-pong，单连接单房间）
+  ├─ 房间管理：4 位房间码、容量、房主、观战、掉线 / 重连、超时清理
+  └─ server/mp-games.js：每款联机游戏的服务端权威状态机（服务端说了算，客户端只发动作）
+```
+
+- 服务端是权威：客户端只发送「动作」（翻牌 / 提交答案 / 点数字 / 报单词 / 报解开 / 落子），合法性、计分、轮次、结算排序全部在服务端计算后再广播 `room` 快照。
+- 客户端 `mp.js` 按 `renderers[slug]` 分发画面，复用聚合页的手绘笔记本视觉（`mp.css`）；联机页与单人页互不依赖。
+
+### 10.4 房间协议（JSON over WebSocket `/ws`）
+
+客户端 → 服务端：
+
+| type | 字段 | 说明 |
+| --- | --- | --- |
+| `create` | `game`, `name`, `capacity` | 创建房间（容量夹在 `minPlayers..maxPlayers`），创建者成为房主，回 `room` |
+| `join` | `code`, `name`, `spectate?`, `token?` | 加入房间；带 `token` 为断线重连原席位；`spectate:true` 为观战；非 lobby 状态或满员只能观战 |
+| `leave` | — | 离开房间（大厅直接移除席位；对局中标记掉线并保留席位） |
+| `start` | — | 房主开局：要求在线玩家 ≥ `minPlayers`，状态 lobby |
+| `rematch` | — | 房主「再来一局」：状态 finished → 立即重开，分数清零、`gameId+1` |
+| `action` | `action`, 其余字段 | 游戏动作：`flip{index}` / `answer{index}` / `progress{n}` / `found{word}` / `solved{moves}` / `drop{col}`；观战者与非当前回合者会被忽略 |
+| `ping` | `t` | 心跳（客户端 25s 服务端也会发 WS ping 帧） |
+
+服务端 → 客户端：
+
+| type | 说明 |
+| --- | --- |
+| `hello` | 连接建立，带 `games` 列表（slug / title / minPlayers / maxPlayers） |
+| `room` | 房间完整快照（code / game / state / capacity / hostId / gameId / round / totalRounds / players[{id,name,score,connected,isHost,...}] / spectators / data / ranking）；加入与重连时额外带 `you:{id, role, token}` |
+| `event` | 瞬时事件：`joined`、`started`、`flip`、`match`、`miss`、`turn`、`question`、`answered`、`round-end`、`finished-one`、`found`、`solved`、`drop`、`win`、`draw`、`finished`，用于飘字提示与音效类反馈 |
+| `error` | `{message}` 中文错误提示（房间不存在 / 已满 / 已开局 / 非房主 / 人数不足 等） |
+| `left` | 已离开房间 |
+| `pong` | 心跳回应 |
+
+房间状态机：`lobby`（等待，人数 1..capacity）→ `playing`（`start`/`rematch` 触发，`gameId+1`、分数清零、`create()` 初始化）→ `finished`（结算 `ranking[{rank,id,name,score}]`）→ 可 `rematch` 回到 `playing` 或留在房间。
+
+通用规则（全部按人数泛化，不写死双人）：
+
+- **容量**：建房时选 2..`maxPlayers`（记忆翻牌 / 极速心算 / 数字方格 / 单词寻宝 / 熄灯挑战 最多 8 人，四子棋 2–4 人）；满员后加入返回错误，可转观战。
+- **开局条件**：仅房主可开局，要求在线玩家 ≥ `minPlayers`（均为 2）且不超容量；不足时按钮禁用并提示还差几人。
+- **观战**：`spectators` 与玩家分开管理，不进轮次、不计分、不能动作，但同步收到所有 `room` 与 `event`。
+- **掉线**：对局中掉线 → `connected=false`，席位与分数保留；轮到掉线玩家的回合自动跳过（`nextConnected`）；在线人数 < 2 时立即按当前分数结算；大厅中离开则直接释放席位。房主掉线 / 离开 → 房主自动转给下一位在线玩家。
+- **重连**：客户端把 `{code, token}` 存 sessionStorage，断线后每 1.5s 自动带 token `join` 回到原席位（观战者同理）。
+- **清理**：房间内没有任何在线玩家（含观众）时立即解散并清除所有定时器。
+- **超时兜底**：极速心算每题 10s、数字方格 120s、单词寻宝 120s、熄灯挑战 150s，超时按当前进度结算，避免挂机卡死。
+
+### 10.5 以后新增游戏的联机适配要求
+
+新游戏默认只做单人；如果玩法满足 10.2 的入选标准（同题竞速 / 轮流回合 / 同盘并行且天然公平），要接入联机必须补齐四处，缺一不可：
+
+1. **服务端规则** `server/mp-games.js`：新增 `GAMES[slug]` 模块，写清 `title`、`minPlayers`、`maxPlayers`（按玩法合理定，至少支持 2–6 人，不要写死 2 人）、`desc`、`create(room, api)`（初始化 `room.data` 与玩家字段、设置 `room.round/totalRounds`、超时用 `api.after`）、`action(room, player, msg, api)`（校验回合 / 状态 / 动作合法性，改分后 `api.sync`，结束调用 `api.finish(room, orderedIds?)`）、`onLeave(room, player, api)`（掉线时跳过回合或人数不足时结算）。
+2. **客户端画面** `multiplayer/mp.js`：在 `renderers[slug]` 增加 `init(room)`、`render(ctx)`（用 `ctx.board.innerHTML` 渲染，事件里用 `ctx.send({action:...})`，观战 / 非本人回合禁用操作）、`onEvent(ctx, name, data)`（飘字提示）；视觉必须沿用手绘风（`mp.css` 现有类或同风格新增）。
+3. **文档**：把新游戏加进 10.2 表格（人数、类型、规则计分），并在第 8 节当前状态注明联机变更；不适合联机的游戏也要在 10.2「不适合」里归类说明原因。
+4. **验证**：至少 3 个客户端（3 个浏览器标签或协议脚本）实测建房 → 加入 → 开局 → 同步动作 → 计分 → 结算 → 掉线 / 重连；单人页面回归不受影响（联机代码不得侵入 `games/`）。
+
+### 10.6 验证记录（2026-12-27）
+
+- 协议脚本（临时 Node WS 客户端，3–4 客户端并发）：19/19 通过 —— 容量限制与转观战、观战动作被忽略、非房主开局被拒、3 人记忆翻牌 + 1 观战 + 掉线跳过 + 8 对结算、4 人极速心算 8 轮 3/2/1 计分（24/16/8/0）、3 人数字方格乱序拒绝与竞速、3 人单词寻宝假词拒绝与找齐结算、3 人熄灯同盘结算、3 人四子棋轮流落子 + 四连获胜 + 断线重连 + 再来一局。
+- 浏览器实测：3 个标签页同时进入记忆翻牌房间（3/3 人），同步开局、翻牌与轮次提示；关闭一个标签后其余页面显示「掉线」；控制台无报错。

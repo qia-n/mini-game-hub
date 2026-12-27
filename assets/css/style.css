@@ -65,6 +65,47 @@ h1 {
   transform: rotate(0.6deg);
 }
 
+/* 局域网联机入口条（仅通过本地联机服务访问时出现） */
+.lan-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 2px solid #2b2b2b;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+  box-shadow: 3px 3px 0 #2b2b2b;
+  font-size: 14px;
+}
+
+.lan-bar[hidden] { display: none; }
+
+.lan-title {
+  padding: 0 4px;
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, #ffe066 62%);
+}
+
+.lan-sub { color: #6b6558; font-size: 13.5px; }
+
+.lan-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.lan-link {
+  padding: 1px 10px;
+  font-size: 13.5px;
+  background: #fff;
+  border: 2px solid #2b2b2b;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+}
+
+.lan-link:hover { background: #ffe066; }
+
 /* 搜索与标签 */
 .toolbar {
   display: flex;

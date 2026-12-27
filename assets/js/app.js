@@ -128,7 +128,25 @@
     render();
   });
 
+  // 只有通过本地联机服务（server/lan-server.js）访问时才会返回 api/info；GitHub Pages 上 404，入口条保持隐藏
+  function setupLan() {
+    var bar = document.getElementById('lan-bar');
+    var links = document.getElementById('lan-links');
+    if (!bar || !links || !window.fetch) return;
+    fetch('api/info').then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (info) {
+      if (!info || info.name !== 'mini-game-hub-lan' || !Array.isArray(info.games) || !info.games.length) return;
+      links.innerHTML = info.games.map(function (g) {
+        return '<a class="lan-link" href="multiplayer/?game=' + encodeURIComponent(g.slug) + '">' +
+          escapeHtml(g.title) + '（' + g.minPlayers + '–' + g.maxPlayers + ' 人）</a>';
+      }).join('');
+      bar.hidden = false;
+    }).catch(function () { /* 静态托管环境，忽略 */ });
+  }
+
   renderMeta();
   renderTags();
   render();
+  setupLan();
 })();
