@@ -73,6 +73,11 @@ games.forEach((g, i) => {
     const entry = path.join(root, 'games', g.slug, 'index.html');
     if (!fs.existsSync(entry)) {
       errors.push(`${label}: 缺少入口文件 games/${g.slug}/index.html`);
+    } else {
+      const html = fs.readFileSync(entry, 'utf8');
+      if (html.indexOf('/* DOODLE-THEME-START */') === -1 || html.indexOf('/* DOODLE-THEME-END */') === -1) {
+        errors.push(`${label}: 游戏页缺少手绘主题注入块，请运行 node scripts/apply-game-theme.js ${g.slug}`);
+      }
     }
   }
 });

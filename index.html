@@ -8,29 +8,27 @@
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <header class="masthead">
-    <div class="container masthead-inner">
-      <div class="masthead-title">
+  <div class="wrap">
+    <header class="head">
+      <div>
         <h1>小游戏集</h1>
-        <p>每天加一个，点开就能玩，不用装。</p>
+        <p class="sub">每天加一个，点开就能玩，不用装～</p>
       </div>
-      <div class="masthead-meta">
+      <div class="meta">
         <span id="game-count">0 款</span>
         <span id="last-updated"></span>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container main">
     <section class="toolbar" id="toolbar" hidden>
-      <label class="search-field">
-        <span class="search-label">搜</span>
-        <input id="search-input" type="search" placeholder="游戏名、玩法或标签" autocomplete="off" aria-label="搜索游戏" />
+      <label class="search">
+        <span>找：</span>
+        <input id="search-input" type="search" placeholder="搜游戏名、玩法或标签…" autocomplete="off" aria-label="搜索游戏" />
       </label>
-      <div class="tag-row" id="tag-filters" role="group" aria-label="按标签筛选"></div>
+      <div class="tags" id="tag-filters" role="group" aria-label="按标签筛选"></div>
     </section>
 
-    <section id="game-grid" class="game-grid" aria-live="polite"></section>
+    <main id="game-grid" class="grid" aria-live="polite"></main>
 
     <section id="empty-state" class="notice">
       <h2>这里还空着</h2>
@@ -41,14 +39,12 @@
       <h2>没找到相关的游戏</h2>
       <p>换个词试试，或者点「全部」看完整列表。</p>
     </section>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© <span id="year"></span> 小游戏集</span>
+    <footer class="footer">
+      <span>© <span id="year"></span> 小游戏集 · 用纸和笔做的</span>
       <a href="https://github.com/qia-n/mini-game-hub" target="_blank" rel="noopener">源码在 GitHub</a>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <script src="data/games.js"></script>
   <script src="assets/js/app.js"></script>

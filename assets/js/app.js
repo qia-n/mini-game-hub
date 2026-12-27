@@ -1,23 +1,38 @@
 (function () {
   'use strict';
 
-  var DEFAULT_ACCENT = '#7c5cff';
   var registry = Array.isArray(window.GAME_REGISTRY) ? window.GAME_REGISTRY : [];
-
-  var gridEl = document.getElementById('game-grid');
-  var emptyEl = document.getElementById('empty-state');
-  var noResultEl = document.getElementById('no-result');
-  var toolbarEl = document.getElementById('toolbar');
-  var countEl = document.getElementById('game-count');
-  var searchEl = document.getElementById('search-input');
-  var tagFiltersEl = document.getElementById('tag-filters');
-  var lastUpdatedEl = document.getElementById('last-updated');
-  var yearEl = document.getElementById('year');
+  var DEFAULT_ACCENT = '#8a8a8a';
 
   var state = { keyword: '', tag: '全部' };
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str)
+  var countEl = document.getElementById('game-count');
+  var lastUpdatedEl = document.getElementById('last-updated');
+  var toolbarEl = document.getElementById('toolbar');
+  var searchEl = document.getElementById('search-input');
+  var tagFiltersEl = document.getElementById('tag-filters');
+  var gridEl = document.getElementById('game-grid');
+  var emptyEl = document.getElementById('empty-state');
+  var noResultEl = document.getElementById('no-result');
+  var yearEl = document.getElementById('year');
+
+  function isSafeAccent(value) {
+    return typeof value === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(value);
+  }
+
+  function normalize(game) {
+    return {
+      slug: String(game.slug),
+      title: game.title ? String(game.title) : String(game.slug),
+      description: game.description ? String(game.description) : '',
+      tags: Array.isArray(game.tags) ? game.tags.filter(function (t) { return typeof t === 'string' && t; }) : [],
+      accent: isSafeAccent(game.accent) ? game.accent : DEFAULT_ACCENT,
+      addedAt: typeof game.addedAt === 'string' ? game.addedAt : ''
+    };
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -25,23 +40,8 @@
       .replace(/'/g, '&#39;');
   }
 
-  function isSafeAccent(value) {
-    return typeof value === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(value);
-  }
-
   function gameUrl(game) {
     return 'games/' + encodeURIComponent(game.slug) + '/index.html';
-  }
-
-  function normalize(game) {
-    return {
-      slug: game.slug,
-      title: game.title || game.slug,
-      description: game.description || '',
-      tags: Array.isArray(game.tags) ? game.tags : [],
-      accent: isSafeAccent(game.accent) ? game.accent : DEFAULT_ACCENT,
-      addedAt: game.addedAt || ''
-    };
   }
 
   // 展示顺序：按 addedAt 倒序（新在前）；同一天按注册表顺序倒序（后添加的在前）
@@ -56,16 +56,16 @@
 
   function allTags() {
     var seen = {};
-    var list = [];
+    var out = [];
     games.forEach(function (g) {
       g.tags.forEach(function (t) {
-        if (t && !seen[t]) { seen[t] = true; list.push(t); }
+        if (!seen[t]) { seen[t] = true; out.push(t); }
       });
     });
-    return list;
+    return out;
   }
 
-  function filtered() {
+  function filteredGames() {
     var kw = state.keyword.trim().toLowerCase();
     return games.filter(function (g) {
       if (state.tag !== '全部' && g.tags.indexOf(state.tag) === -1) return false;
@@ -76,71 +76,59 @@
   }
 
   function renderCard(game) {
-    var tagsText = game.tags.map(function (t) { return escapeHtml(t); }).join(' · ');
     var no = ('0' + (game.order + 1)).slice(-2);
     var dateShort = game.addedAt ? game.addedAt.slice(5) : '';
+    var tagsHtml = game.tags.map(function (t) { return '#' + escapeHtml(t); }).join(' ');
 
     return '' +
-      '<article class="game-card" style="--accent:' + game.accent + '">' +
-        '<a class="card-link" href="' + gameUrl(game) + '">' +
-          '<div class="card-top">' +
-            '<span class="card-no">No.' + no + '</span>' +
-            '<time class="card-date" datetime="' + escapeHtml(game.addedAt) + '">' + escapeHtml(dateShort) + '</time>' +
-          '</div>' +
-          '<h3 class="card-title"><span class="card-dot" aria-hidden="true"></span>' + escapeHtml(game.title) + '</h3>' +
-          '<p class="card-desc">' + escapeHtml(game.description) + '</p>' +
-          '<div class="card-foot">' +
-            '<span class="card-tags">' + tagsText + '</span>' +
-            '<span class="card-go">玩 →</span>' +
-          '</div>' +
-        '</a>' +
-      '</article>';
+      '<a class="card" href="' + gameUrl(game) + '">' +
+        '<div class="top"><span>No.' + no + '</span><span>' + escapeHtml(dateShort) + '</span></div>' +
+        '<h2 class="title"><span>' + escapeHtml(game.title) + '</span></h2>' +
+        '<p class="desc">' + escapeHtml(game.description) + '</p>' +
+        '<div class="foot"><span>' + tagsHtml + '</span><span class="go">去玩 →</span></div>' +
+      '</a>';
   }
 
   function renderTags() {
     var tags = ['全部'].concat(allTags());
     tagFiltersEl.innerHTML = tags.map(function (t) {
       var active = t === state.tag;
-      return '<button type="button" class="tag-btn' + (active ? ' is-active' : '') + '" data-tag="' + escapeHtml(t) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(t) + '</button>';
+      return '<button type="button" class="' + (active ? 'on' : '') + '" data-tag="' + escapeHtml(t) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(t) + '</button>';
     }).join('');
   }
 
   function render() {
-    var list = filtered();
-    gridEl.innerHTML = list.map(renderCard).join('');
+    var list = filteredGames();
     var hasGames = games.length > 0;
+
+    gridEl.innerHTML = list.map(renderCard).join('');
     toolbarEl.hidden = !hasGames;
+    gridEl.hidden = !hasGames || list.length === 0;
     emptyEl.hidden = hasGames;
-    noResultEl.hidden = !(hasGames && list.length === 0);
-    gridEl.hidden = list.length === 0;
+    noResultEl.hidden = !hasGames || list.length > 0;
   }
 
   function renderMeta() {
-    countEl.textContent = '共 ' + games.length + ' 款';
+    countEl.textContent = '一共 ' + games.length + ' 个';
     var dates = games.map(function (g) { return g.addedAt; }).filter(Boolean).sort();
-    lastUpdatedEl.textContent = dates.length ? '更新于 ' + dates[dates.length - 1] : '';
+    lastUpdatedEl.textContent = dates.length ? '更新到 ' + dates[dates.length - 1] : '';
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
 
-  if (searchEl) {
-    searchEl.addEventListener('input', function () {
-      state.keyword = searchEl.value;
-      render();
-    });
-  }
+  searchEl.addEventListener('input', function () {
+    state.keyword = searchEl.value;
+    render();
+  });
 
-  if (tagFiltersEl) {
-    tagFiltersEl.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.tag-btn') : null;
-      if (!btn) return;
-      state.tag = btn.getAttribute('data-tag');
-      renderTags();
-      render();
-    });
-  }
+  tagFiltersEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    state.tag = btn.getAttribute('data-tag');
+    renderTags();
+    render();
+  });
 
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-  renderTags();
   renderMeta();
+  renderTags();
   render();
 })();
