@@ -326,5 +326,14 @@ window.GAME_REGISTRY = [
     icon: '🔤',
     accent: '#4d7c0f',
     addedAt: '2026-12-27'
+  },
+  {
+    slug: 'highway-rush',
+    title: '极速公路',
+    description: '四车道无尽躲避，车速越来越快！',
+    tags: ['竞速', '街机', '反应'],
+    icon: '🏎️',
+    accent: '#1e40af',
+    addedAt: '2026-12-27'
   }
 ];

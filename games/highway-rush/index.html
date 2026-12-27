@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>极速公路 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #0a0c16;
+    --card: rgba(24, 28, 52, 0.72);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #eef1ff;
+    --dim: #9aa3c7;
+    --accent: #1e40af;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(620px 440px at 10% -10%, rgba(30, 64, 175, 0.34), transparent 70%),
+      radial-gradient(560px 420px at 100% 8%, rgba(96, 165, 250, 0.1), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dim);
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+
+  .back:hover {
+    color: var(--text);
+    border-color: rgba(96, 165, 250, 0.55);
+    background: rgba(30, 64, 175, 0.22);
+  }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #bfdbfe 58%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dim);
+    background: rgba(30, 64, 175, 0.28);
+    border: 1px solid rgba(96, 165, 250, 0.42);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: #93c5fd;
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+  }
+
+  .hud-item strong {
+    font-size: 18px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    min-height: 38px;
+  }
+
+  .status b { color: #bfdbfe; }
+  .status.warn { color: #fca5a5; font-weight: 600; }
+  .status.ok { color: #fde68a; font-weight: 600; }
+
+  /* 画布 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(30, 64, 175, 0.42);
+    background: #0b1220;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(96, 165, 250, 0.08);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  .ghost:hover {
+    border-color: rgba(96, 165, 250, 0.55);
+    background: rgba(30, 64, 175, 0.18);
+  }
+
+  .ghost:active { transform: translateY(1px); }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #60a5fa, #1e40af);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(30, 64, 175, 0.4);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .primary:hover { filter: brightness(1.08); }
+  .primary:active { transform: translateY(1px) scale(0.995); }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 8, 18, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border-radius: 22px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30, 35, 64, 0.98), rgba(18, 21, 42, 0.98));
+    border: 1px solid rgba(30, 64, 175, 0.5);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  .panel-desc b { color: #bfdbfe; }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #93c5fd;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">极速公路</h1>
+      <p class="subtitle">四车道无尽躲避 · 车速越来越快 · 擦肩超车有奖励</p>
+    </div>
+    <div class="best">最佳得分<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item">速度 km/h<strong id="speed-label">0</strong></div>
+    <div class="hud-item">惊险超车<strong id="near-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，驾驶蓝色赛车在四车道公路上飞驰</div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="极速公路游戏区域"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">你的蓝色赛车固定在画面下方，需要不断切换车道避开前方的车辆。操作方式：键盘按 ← → 或 A D；手机在画面上左右滑动，或点击赛车左侧 / 右侧切换车道。每与迎面车辆擦肩而过（相邻车道错车）可得 +20 分；撞车即结束，行驶距离与速度会持续增长，坚持越久得分越高！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🏎️</div>
+      <h2 class="panel-title" id="overlay-title">极速公路</h2>
+      <p class="panel-desc" id="overlay-desc">你驾驶画面下方的<b>蓝色赛车</b>，在四车道公路上不断前进。前方会随机出现 1~2 辆其他车辆，你要在它们撞上来之前<b>切换车道</b>避开。操作：键盘 <b>← →</b> 或 <b>A D</b>；手机在画面上<b>左右滑动</b>，或<b>点击赛车左 / 右侧</b>。与车辆在相邻车道擦肩而过（惊险超车）可额外 <b>+20 分</b>。车速会随时间越来越快，撞车即结束，看看你能开多远！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var ROAD_X = 30;
+  var ROAD_W = 360;
+  var LANES = 4;
+  var LANE_W = ROAD_W / LANES;   // 90
+  var CAR_W = 44;
+  var CAR_H = 78;
+  var PLAYER_Y = H - 112;
+  var BASE_SPEED = 240;          // 初始路面速度 px/s
+  var MAX_SPEED = 620;
+  var ACCEL = 13;                // 每秒加速
+  var NEAR_BONUS = 20;           // 惊险超车加分
+  var ROW_GAP_MIN = 230;         // 车流行间距
+  var ROW_GAP_MAX = 320;
+  var TRAFFIC_COLORS = ['#ef4444', '#f59e0b', '#22c55e', '#a78bfa', '#fb7185', '#38bdf8'];
+  var BEST_KEY = 'highway-rush-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    speedLabel: $('speed-label'),
+    nearLabel: $('near-label'),
+    bestScore: $('best-score'),
+    status: $('status'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var player = { lane: 1, x: 0, targetX: 0, tilt: 0 };
+  var cars = [];        // 车流：{ x, y, color, passed }
+  var roadSpeed = BASE_SPEED;
+  var totalPx = 0;
+  var distanceM = 0;
+  var nearCount = 0;
+  var score = 0;
+  var elapsed = 0;
+  var rowDist = 0;
+  var nextGap = 160;
+  var dashOffset = 0;
+  var particles = [];
+  var floats = [];
+  var shake = 0;
+  var best = 0;
+  var lastTime = 0;
+  var overTimer = null;
+  var audioCtx = null;
+  var lastMilestone = 0;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function laneX(i) {
+    return ROAD_X + LANE_W * (i + 0.5);
+  }
+
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function clamp(v, a, b) {
+    return v < a ? a : (v > b ? b : v);
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 特效 =====
+  function spawnSparks(x, y, color, count, spread) {
+    for (var i = 0; i < count; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var sp = rand(40, spread || 180);
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        r: rand(1.6, 4),
+        color: Math.random() < 0.35 ? '#ffffff' : color,
+        life: rand(0.25, 0.6),
+        maxLife: 0.6
+      });
+    }
+  }
+
+  function addFloat(text, x, y, color) {
+    floats.push({ text: text, x: x, y: y, color: color, life: 0.9, maxLife: 0.9 });
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.speedLabel.textContent = Math.round(roadSpeed * 0.35);
+    els.nearLabel.textContent = nearCount;
+    els.bestScore.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    phase = 'playing';
+    player.lane = 1;
+    player.x = laneX(1);
+    player.targetX = laneX(1);
+    player.tilt = 0;
+    cars = [];
+    roadSpeed = BASE_SPEED;
+    totalPx = 0;
+    distanceM = 0;
+    nearCount = 0;
+    score = 0;
+    elapsed = 0;
+    rowDist = 0;
+    nextGap = 170;
+    dashOffset = 0;
+    particles = [];
+    floats = [];
+    shake = 0;
+    lastMilestone = 0;
+    els.overlay.hidden = true;
+    updateHud();
+    setStatus('躲避前方车流！← → / 滑动画面切换车道');
+  }
+
+  function moveLane(dir) {
+    if (phase !== 'playing') return;
+    var nl = clamp(player.lane + dir, 0, LANES - 1);
+    if (nl === player.lane) return;
+    player.lane = nl;
+    player.targetX = laneX(nl);
+    playTone(520, 0.05, 0.04, 'triangle');
+  }
+
+  function spawnRow() {
+    var lanes = [0, 1, 2, 3];
+    // 洗牌
+    for (var i = lanes.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = lanes[i];
+      lanes[i] = lanes[j];
+      lanes[j] = t;
+    }
+    var count = Math.random() < 0.42 ? 2 : 1;
+    for (var k = 0; k < count; k++) {
+      var lane = lanes[k];
+      cars.push({
+        x: laneX(lane),
+        y: -CAR_H / 2 - 10,
+        color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
+        passed: false
+      });
+    }
+  }
+
+  function crash(car) {
+    if (phase !== 'playing') return;
+    phase = 'over';
+    shake = 1;
+    spawnSparks(player.x, PLAYER_Y, '#fbbf24', 30, 300);
+    spawnSparks(car.x, car.y, car.color, 20, 240);
+    addFloat('撞车！', player.x, PLAYER_Y - 70, '#fca5a5');
+    playTone(110, 0.4, 0.09, 'sawtooth');
+    playTone(70, 0.5, 0.08, 'square');
+
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('撞车了！本局得分 ' + score + ' 分', 'warn');
+
+    var finalScore = score;
+    var finalDist = Math.floor(distanceM);
+    var finalNear = nearCount;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '💥';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '撞车了';
+      els.overlayDesc.textContent = isNewBest
+        ? '太强了，你刷新了最佳得分！还能再快一点吗？'
+        : '别灰心！提前观察前方两排车流，尽量走空车道，贴着旁边车错车还能拿惊险奖励。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分</small></div>' +
+        '<div>行驶 ' + finalDist + ' 米 · 惊险超车 ' + finalNear + ' 次 · 最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 680);
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    // 粒子 / 飘字
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.94;
+      pt.vy *= 0.94;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (var f = floats.length - 1; f >= 0; f--) {
+      floats[f].life -= dt;
+      if (floats[f].life <= 0) floats.splice(f, 1);
+    }
+    if (shake > 0) {
+      shake -= dt * 2.2;
+      if (shake < 0) shake = 0;
+    }
+
+    if (phase !== 'playing') return;
+
+    elapsed += dt;
+    roadSpeed = Math.min(MAX_SPEED, BASE_SPEED + elapsed * ACCEL);
+
+    // 速度里程碑提示
+    var kmh = Math.round(roadSpeed * 0.35);
+    if (kmh >= lastMilestone + 40) {
+      lastMilestone = Math.floor(kmh / 40) * 40;
+      setStatus('车速提升至 <b>' + kmh + ' km/h</b>！小心应对', 'ok');
+    }
+
+    totalPx += roadSpeed * dt;
+    distanceM = totalPx / 10;
+    score = Math.floor(distanceM) + nearCount * NEAR_BONUS;
+    dashOffset = (dashOffset + roadSpeed * dt) % 76;
+
+    // 玩家平滑变道
+    var dx = player.targetX - player.x;
+    if (Math.abs(dx) < 0.5) player.x = player.targetX;
+    else player.x += dx * Math.min(1, dt * 14);
+    player.tilt = clamp((player.targetX - player.x) * 0.004, -0.13, 0.13);
+
+    // 生成车流
+    rowDist += roadSpeed * dt;
+    if (rowDist >= nextGap) {
+      rowDist = 0;
+      nextGap = rand(ROW_GAP_MIN, ROW_GAP_MAX);
+      spawnRow();
+    }
+
+    // 车流移动 + 擦肩 + 碰撞
+    for (var c = cars.length - 1; c >= 0; c--) {
+      var car = cars[c];
+      car.y += roadSpeed * dt;
+
+      // 碰撞判定（略微收紧边界，手感更宽容）
+      if (Math.abs(car.x - player.x) < CAR_W - 9 && Math.abs(car.y - PLAYER_Y) < CAR_H - 11) {
+        crash(car);
+        return;
+      }
+
+      // 惊险超车：车尾越过玩家车头
+      if (!car.passed && car.y - CAR_H / 2 > PLAYER_Y + CAR_H / 2 - 4) {
+        car.passed = true;
+        if (Math.abs(car.x - player.x) < LANE_W * 0.95) {
+          nearCount += 1;
+          score = Math.floor(distanceM) + nearCount * NEAR_BONUS;
+          addFloat('惊险 +' + NEAR_BONUS, player.x, PLAYER_Y - 62, '#fde68a');
+          spawnSparks(player.x + (car.x > player.x ? 24 : -24), PLAYER_Y, '#fde68a', 6, 90);
+          playTone(880, 0.06, 0.04, 'sine');
+        }
+      }
+
+      if (car.y - CAR_H / 2 > H + 20) cars.splice(c, 1);
+    }
+
+    updateHud();
+  }
+
+  // ===== 绘制 =====
+  function roundRect(c, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function drawCar(cx, cy, color, isPlayer) {
+    var w = CAR_W;
+    var h = CAR_H;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 车底阴影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    roundRect(ctx, -w / 2 + 2, -h / 2 + 6, w, h, 10);
+    ctx.fill();
+
+    // 车轮
+    ctx.fillStyle = '#0b1220';
+    roundRect(ctx, -w / 2 - 4, -h / 2 + 12, 7, 18, 3);
+    ctx.fill();
+    roundRect(ctx, w / 2 - 3, -h / 2 + 12, 7, 18, 3);
+    ctx.fill();
+    roundRect(ctx, -w / 2 - 4, h / 2 - 30, 7, 18, 3);
+    ctx.fill();
+    roundRect(ctx, w / 2 - 3, h / 2 - 30, 7, 18, 3);
+    ctx.fill();
+
+    // 车身
+    var g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.18, color);
+    g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g;
+    roundRect(ctx, -w / 2, -h / 2, w, h, 11);
+    ctx.fill();
+    // 车身高光边
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, -w / 2, -h / 2, w, h, 11);
+    ctx.stroke();
+
+    // 前挡风玻璃
+    ctx.fillStyle = 'rgba(10, 16, 32, 0.88)';
+    roundRect(ctx, -w / 2 + 6, -h / 2 + 11, w - 12, 19, 5);
+    ctx.fill();
+    // 后窗
+    roundRect(ctx, -w / 2 + 6, h / 2 - 31, w - 12, 15, 5);
+    ctx.fill();
+    // 车顶条纹
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    roundRect(ctx, -3, -h / 2 + 34, 6, h - 68, 3);
+    ctx.fill();
+
+    // 车灯：上端（前灯）暖白，下端（尾灯）红色
+    ctx.fillStyle = isPlayer ? '#fef9c3' : '#fff7cc';
+    roundRect(ctx, -w / 2 + 5, -h / 2 + 2, 10, 4, 2);
+    ctx.fill();
+    roundRect(ctx, w / 2 - 15, -h / 2 + 2, 10, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = '#f87171';
+    roundRect(ctx, -w / 2 + 5, h / 2 - 6, 10, 4, 2);
+    ctx.fill();
+    roundRect(ctx, w / 2 - 15, h / 2 - 6, 10, 4, 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate(rand(-1, 1) * shake * 7, rand(-1, 1) * shake * 7);
+    }
+
+    // 两侧夜色背景
+    var sideG = ctx.createLinearGradient(0, 0, 0, H);
+    sideG.addColorStop(0, '#0a1326');
+    sideG.addColorStop(1, '#060a16');
+    ctx.fillStyle = sideG;
+    ctx.fillRect(-10, -10, W + 20, H + 20);
+
+    // 路肩速度线
+    ctx.strokeStyle = 'rgba(96, 165, 250, 0.28)';
+    ctx.lineWidth = 2;
+    for (var s = 0; s < 6; s++) {
+      var sy = (dashOffset * 2.4 + s * 110) % (H + 80) - 40;
+      var len = 26 + roadSpeed * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(12, sy);
+      ctx.lineTo(12, sy + len);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(W - 12, sy);
+      ctx.lineTo(W - 12, sy + len);
+      ctx.stroke();
+    }
+
+    // 路面
+    var roadG = ctx.createLinearGradient(ROAD_X, 0, ROAD_X + ROAD_W, 0);
+    roadG.addColorStop(0, '#111827');
+    roadG.addColorStop(0.5, '#1f2937');
+    roadG.addColorStop(1, '#111827');
+    ctx.fillStyle = roadG;
+    ctx.fillRect(ROAD_X, 0, ROAD_W, H);
+
+    // 路缘实线
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
+    ctx.fillRect(ROAD_X - 4, 0, 4, H);
+    ctx.fillRect(ROAD_X + ROAD_W, 0, 4, H);
+
+    // 车道虚线
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (var l = 1; l < LANES; l++) {
+      var lx = ROAD_X + LANE_W * l;
+      for (var y = -76 + dashOffset; y < H + 40; y += 76) {
+        ctx.beginPath();
+        ctx.moveTo(lx, y);
+        ctx.lineTo(lx, y + 36);
+        ctx.stroke();
+      }
+    }
+    ctx.lineCap = 'butt';
+
+    // 车流
+    for (var c = 0; c < cars.length; c++) {
+      drawCar(cars[c].x, cars[c].y, cars[c].color, false);
+    }
+
+    // 玩家赛车
+    ctx.save();
+    ctx.translate(player.x, PLAYER_Y);
+    ctx.rotate(player.tilt);
+    // 车头灯光晕
+    var glow = ctx.createRadialGradient(0, -CAR_H / 2 - 14, 2, 0, -CAR_H / 2 - 14, 42);
+    glow.addColorStop(0, 'rgba(254, 249, 195, 0.35)');
+    glow.addColorStop(1, 'rgba(254, 249, 195, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -CAR_H / 2 - 14, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    drawCar(player.x, PLAYER_Y, '#3b82f6', true);
+
+    // 粒子
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 飘字
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var tt = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = '800 20px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ft.text, ft.x, ft.y - tt * 26);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+      e.preventDefault();
+      moveLane(-1);
+    } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+      e.preventDefault();
+      moveLane(1);
+    }
+  });
+
+  function canvasPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: (e.clientX - rect.left) / rect.width * W,
+      y: (e.clientY - rect.top) / rect.height * H
+    };
+  }
+
+  var drag = { active: false, startX: 0, startY: 0, used: false, pointerId: null };
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    if (phase !== 'playing') return;
+    var p = canvasPos(e);
+    if (!p) return;
+    drag.active = true;
+    drag.used = false;
+    drag.startX = p.x;
+    drag.startY = p.y;
+    drag.pointerId = e.pointerId;
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag.active || drag.used || e.pointerId !== drag.pointerId) return;
+    var p = canvasPos(e);
+    if (!p) return;
+    var dx = p.x - drag.startX;
+    if (dx > 32) {
+      moveLane(1);
+      drag.used = true;
+    } else if (dx < -32) {
+      moveLane(-1);
+      drag.used = true;
+    }
+  });
+
+  function endPointer(e) {
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+    drag.active = false;
+    if (phase !== 'playing') return;
+    var p = canvasPos(e);
+    if (!p) return;
+    var dx = p.x - drag.startX;
+    var dy = p.y - drag.startY;
+    // 轻点：按相对赛车位置切换车道
+    if (!drag.used && Math.abs(dx) < 16 && Math.abs(dy) < 16) {
+      if (p.x < player.x - 14) moveLane(-1);
+      else if (p.x > player.x + 14) moveLane(1);
+    }
+  }
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', function (e) {
+    if (e.pointerId === drag.pointerId) drag.active = false;
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  player.x = laneX(1);
+  player.targetX = laneX(1);
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
