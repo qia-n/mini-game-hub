@@ -6,14 +6,13 @@
   var DEFAULT_ACCENT = '#8a8a8a';
   var LATEST_PER_CATEGORY = 4;
 
-  var state = { keyword: '', tag: '全部' };
+  var state = { keyword: '' };
   var isCategoryPage = !!document.getElementById('category-grid');
 
   var countEl = document.getElementById('game-count');
   var lastUpdatedEl = document.getElementById('last-updated');
   var toolbarEl = document.getElementById('toolbar');
   var searchEl = document.getElementById('search-input');
-  var tagFiltersEl = document.getElementById('tag-filters');
   var browseEl = document.getElementById('browse-view');
   var resultEl = document.getElementById('result-view');
   var resultTitleEl = document.getElementById('result-title');
@@ -76,21 +75,9 @@
     return games.filter(function (g) { return g.category === id; });
   }
 
-  function allTags() {
-    var seen = {};
-    var out = [];
-    games.forEach(function (g) {
-      g.tags.forEach(function (t) {
-        if (!seen[t]) { seen[t] = true; out.push(t); }
-      });
-    });
-    return out;
-  }
-
   function filteredGames() {
     var kw = state.keyword.trim().toLowerCase();
     return games.filter(function (g) {
-      if (state.tag !== '全部' && g.tags.indexOf(state.tag) === -1) return false;
       if (!kw) return true;
       var haystack = [g.title, g.description, g.slug].concat(g.tags).join(' ').toLowerCase();
       return haystack.indexOf(kw) !== -1;
@@ -109,14 +96,6 @@
         '<p class="desc">' + escapeHtml(game.description) + '</p>' +
         '<div class="foot"><span>' + tagsHtml + '</span><span class="go">去玩 →</span></div>' +
       '</a>';
-  }
-
-  function renderTags() {
-    var tags = ['全部'].concat(allTags());
-    tagFiltersEl.innerHTML = tags.map(function (t) {
-      var active = t === state.tag;
-      return '<button type="button" class="' + (active ? 'on' : '') + '" data-tag="' + escapeHtml(t) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(t) + '</button>';
-    }).join('');
   }
 
   // ---------- 首页 ----------
@@ -164,7 +143,7 @@
 
   function renderHome() {
     var hasGames = games.length > 0;
-    var hasFilter = state.keyword.trim() !== '' || state.tag !== '全部';
+    var hasFilter = state.keyword.trim() !== '';
 
     toolbarEl.hidden = !hasGames;
     emptyEl.hidden = hasGames;
@@ -186,11 +165,11 @@
       return;
     }
 
-    // 搜索 / 标签筛选：平铺全部匹配结果（沿用时间倒序）
+    // 搜索：平铺全部匹配结果（沿用时间倒序）
     var list = filteredGames();
     browseEl.hidden = true;
     resultEl.hidden = false;
-    resultTitleEl.textContent = state.keyword.trim() ? '搜索：' + state.keyword.trim() : '标签：' + state.tag;
+    resultTitleEl.textContent = '搜索：' + state.keyword.trim();
     resultCountEl.textContent = '找到 ' + list.length + ' 款';
     homeGridEl.innerHTML = list.map(renderCard).join('');
     homeGridEl.hidden = list.length === 0;
@@ -279,16 +258,6 @@
         state.keyword = searchEl.value;
         renderHome();
       });
-    }
-    if (tagFiltersEl) {
-      tagFiltersEl.addEventListener('click', function (e) {
-        var btn = e.target.closest ? e.target.closest('button') : null;
-        if (!btn) return;
-        state.tag = btn.getAttribute('data-tag');
-        renderTags();
-        renderHome();
-      });
-      renderTags();
     }
     renderHome();
   }
