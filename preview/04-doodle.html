@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小游戏集 · 方案 D：手绘笔记本风</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #2b2b2b;
+    font: 15px/1.7 "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    background-color: #fffdf4;
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 34px 24px 44px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { display: inline; margin: 0; padding: 0 6px; font-size: 44px; line-height: 1.25; font-weight: 700; letter-spacing: 2px; background: linear-gradient(transparent 60%, #ffe066 60%); transform: rotate(-1.2deg); }
+  .sub { margin: 8px 0 0; font-size: 16px; color: #555; transform: rotate(-0.4deg); }
+  .meta { font-size: 14px; color: #666; text-align: right; transform: rotate(0.6deg); }
+  .toolbar { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .search {
+    display: flex; align-items: center; gap: 8px; flex: 0 1 300px;
+    background: #fff; border: 2.5px solid #2b2b2b;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 7px 16px; box-shadow: 3px 3px 0 #2b2b2b;
+  }
+  .search span { font-size: 15px; color: #555; white-space: nowrap; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #2b2b2b; font: inherit; font-size: 15px; }
+  .search input::placeholder { color: #999; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1; }
+  .tags button {
+    padding: 2px 11px; background: #fff; color: #444; cursor: pointer; font: inherit; font-size: 14px;
+    border: 2px solid #2b2b2b; border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+  }
+  .tags button:hover { background: #fff7cc; }
+  .tags button.on { background: #ffe066; color: #222; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px 22px; margin-top: 18px; }
+  .card {
+    position: relative; display: block; padding: 18px 18px 14px; color: inherit; text-decoration: none;
+    background: #fff; border: 2.5px solid #2b2b2b;
+    border-radius: 18px 7px 20px 8px / 8px 22px 7px 18px;
+    box-shadow: 4px 4px 0 #2b2b2b;
+    transform: rotate(-0.7deg);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:nth-child(3n + 2) { transform: rotate(0.6deg); }
+  .card:nth-child(3n) { transform: rotate(-0.15deg); }
+  .card:hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: 6px 6px 0 #2b2b2b; }
+  .card::before {
+    content: ""; position: absolute; top: -11px; left: 50%; width: 62px; height: 18px;
+    background: rgba(255, 224, 102, 0.8); transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2); border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  }
+  .top { display: flex; justify-content: space-between; font-size: 13px; color: #777; }
+  .title { margin: 10px 0 6px; font-size: 23px; line-height: 1.3; font-weight: 700; letter-spacing: 1px; }
+  .title span { background: linear-gradient(transparent 68%, #ffd6e0 68%); padding: 0 2px; }
+  .desc { margin: 0 0 14px; font-size: 15px; line-height: 1.7; color: #3a3a3a; }
+  .foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: #555; }
+  .go { white-space: nowrap; font-weight: 700; }
+  .card:hover .go { text-decoration: underline wavy #2b2b2b; text-underline-offset: 4px; }
+  .none { padding: 30px 6px; font-size: 17px; color: #555; }
+  .footer { margin-top: 30px; padding-top: 14px; border-top: 2px dashed #bdb6a0; font-size: 14px; color: #777; text-align: center; }
+  @media (max-width: 620px) {
+    .wrap { padding: 26px 16px 34px; }
+    h1 { font-size: 36px; }
+    .meta { text-align: left; }
+    .search { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>小游戏集</h1>
+      <p class="sub">每天加一个，点开就能玩，不用装～</p>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <span>找：</span>
+      <input id="q" type="search" placeholder="搜游戏名、玩法或标签…" autocomplete="off" aria-label="搜索游戏" />
+    </label>
+    <div class="tags" id="tags" role="group" aria-label="按标签筛选"></div>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <p class="none" id="none" hidden>没找到呀，换个词或者点「全部」看看。</p>
+
+  <div class="footer">© 2026 小游戏集 · 用纸和笔做的</div>
+</div>
+
+<script src="../data/games.js"></script>
+<script>
+(function () {
+  'use strict';
+  var reg = Array.isArray(window.GAME_REGISTRY) ? window.GAME_REGISTRY : [];
+  var games = reg.filter(function (g) { return g && g.slug; }).map(function (g, i) {
+    return {
+      slug: g.slug,
+      title: g.title || g.slug,
+      description: g.description || '',
+      tags: Array.isArray(g.tags) ? g.tags : [],
+      addedAt: g.addedAt || '',
+      order: i
+    };
+  }).sort(function (a, b) {
+    if (a.addedAt !== b.addedAt) return a.addedAt < b.addedAt ? 1 : -1;
+    return b.order - a.order;
+  });
+
+  var state = { kw: '', tag: '全部' };
+  var gridEl = document.getElementById('grid');
+  var tagsEl = document.getElementById('tags');
+  var qEl = document.getElementById('q');
+  var noneEl = document.getElementById('none');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function gameUrl(g) { return '../games/' + encodeURIComponent(g.slug) + '/index.html'; }
+  function allTags() {
+    var seen = {}, out = [];
+    games.forEach(function (g) { g.tags.forEach(function (t) { if (t && !seen[t]) { seen[t] = true; out.push(t); } }); });
+    return ['全部'].concat(out);
+  }
+  function filtered() {
+    var kw = state.kw.trim().toLowerCase();
+    return games.filter(function (g) {
+      if (state.tag !== '全部' && g.tags.indexOf(state.tag) === -1) return false;
+      if (!kw) return true;
+      return [g.title, g.description, g.slug].concat(g.tags).join(' ').toLowerCase().indexOf(kw) !== -1;
+    });
+  }
+  function renderTags() {
+    tagsEl.innerHTML = allTags().map(function (t) {
+      return '<button type="button" class="' + (t === state.tag ? 'on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  function render() {
+    var rows = filtered();
+    gridEl.innerHTML = rows.map(function (g) {
+      var no = ('0' + (g.order + 1)).slice(-2);
+      return '<a class="card" href="' + gameUrl(g) + '">' +
+        '<div class="top"><span>No.' + no + '</span><span>' + esc(g.addedAt.slice(5)) + '</span></div>' +
+        '<h3 class="title"><span>' + esc(g.title) + '</span></h3>' +
+        '<p class="desc">' + esc(g.description) + '</p>' +
+        '<div class="foot"><span>' + g.tags.map(function (t) { return '#' + esc(t); }).join(' ') + '</span><span class="go">去玩 →</span></div>' +
+      '</a>';
+    }).join('');
+    noneEl.hidden = rows.length > 0;
+  }
+  function renderMeta() {
+    var dates = games.map(function (g) { return g.addedAt; }).filter(Boolean).sort();
+    document.getElementById('meta').innerHTML = '一共 ' + games.length + ' 个<br />更新到 ' + esc(dates[dates.length - 1] || '');
+  }
+
+  qEl.addEventListener('input', function () { state.kw = qEl.value; render(); });
+  tagsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    state.tag = btn.getAttribute('data-tag');
+    renderTags();
+    render();
+  });
+
+  renderMeta();
+  renderTags();
+  render();
+})();
+</script>
+</body>
+</html>

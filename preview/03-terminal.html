@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小游戏集 · 方案 C：复古终端风</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #08110b; color: #8fe3a1; font: 13.5px/1.7 Consolas, "Courier New", "PingFang SC", "Microsoft YaHei", monospace; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 22px 20px 36px; }
+  .rule { color: #2f6b42; letter-spacing: -1px; overflow: hidden; white-space: nowrap; user-select: none; }
+  .title { font-size: 20px; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+  .sub { color: #4f9c66; margin-bottom: 4px; }
+  .line { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .prompt { color: #e0b25c; white-space: nowrap; }
+  #q { flex: 1; min-width: 180px; max-width: 320px; background: transparent; border: 0; border-bottom: 1px dashed #2f6b42; color: #8fe3a1; font: inherit; padding: 1px 2px; outline: none; }
+  #q:focus { border-bottom-color: #8fe3a1; }
+  #q::placeholder { color: #2f6b42; }
+  .tags { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 10px 0 4px; }
+  .tags button { background: none; border: 0; padding: 0 2px; font: inherit; color: #4f9c66; cursor: pointer; }
+  .tags button:hover { color: #8fe3a1; }
+  .tags button.on { background: #8fe3a1; color: #08110b; }
+  .entries { margin-top: 8px; border-top: 1px solid #1f3a26; }
+  .e { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: baseline; padding: 6px 4px; border-bottom: 1px dashed #17301f; color: inherit; text-decoration: none; }
+  .e:hover { background: #8fe3a1; color: #08110b; }
+  .e .no { color: #4f9c66; }
+  .e:hover .no, .e:hover .desc, .e:hover .meta { color: #08110b; }
+  .e .t { font-weight: 700; }
+  .e .desc { color: #6bbd80; }
+  .e .meta { color: #4f9c66; font-size: 12px; white-space: nowrap; }
+  .none { padding: 18px 4px; color: #4f9c66; }
+  .foot { margin-top: 18px; color: #2f6b42; font-size: 12.5px; }
+  @media (max-width: 680px) {
+    body { font-size: 13px; }
+    .e { grid-template-columns: 34px 1fr; }
+    .e .meta { display: none; }
+    .e .desc { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="rule" aria-hidden="true">========================================================================</div>
+  <div class="title">小游戏集 // DAILY GAME INDEX</div>
+  <div class="sub">每天加一个，点开就能玩，不用装。</div>
+  <div class="rule" aria-hidden="true">========================================================================</div>
+
+  <div class="line">
+    <span class="prompt">&gt; 搜索:</span>
+    <input id="q" type="search" placeholder="输入游戏名 / 玩法 / 标签" autocomplete="off" aria-label="搜索游戏" />
+    <span id="hint" style="color:#2f6b42"></span>
+  </div>
+  <div class="tags" id="tags" role="group" aria-label="按标签筛选"></div>
+
+  <main class="entries" id="entries" aria-live="polite"></main>
+  <div class="none" id="none" hidden>-- 无匹配记录，清空搜索或输入「全部」 --</div>
+
+  <div class="foot">
+    <div id="status"></div>
+    <div>-- END OF LIST -- &nbsp; © 2026 小游戏集</div>
+  </div>
+</div>
+
+<script src="../data/games.js"></script>
+<script>
+(function () {
+  'use strict';
+  var reg = Array.isArray(window.GAME_REGISTRY) ? window.GAME_REGISTRY : [];
+  var games = reg.filter(function (g) { return g && g.slug; }).map(function (g, i) {
+    return {
+      slug: g.slug,
+      title: g.title || g.slug,
+      description: g.description || '',
+      tags: Array.isArray(g.tags) ? g.tags : [],
+      addedAt: g.addedAt || '',
+      order: i
+    };
+  }).sort(function (a, b) {
+    if (a.addedAt !== b.addedAt) return a.addedAt < b.addedAt ? 1 : -1;
+    return b.order - a.order;
+  });
+
+  var state = { kw: '', tag: '全部' };
+  var entriesEl = document.getElementById('entries');
+  var tagsEl = document.getElementById('tags');
+  var qEl = document.getElementById('q');
+  var noneEl = document.getElementById('none');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function gameUrl(g) { return '../games/' + encodeURIComponent(g.slug) + '/index.html'; }
+  function allTags() {
+    var seen = {}, out = [];
+    games.forEach(function (g) { g.tags.forEach(function (t) { if (t && !seen[t]) { seen[t] = true; out.push(t); } }); });
+    return ['全部'].concat(out);
+  }
+  function filtered() {
+    var kw = state.kw.trim().toLowerCase();
+    return games.filter(function (g) {
+      if (state.tag !== '全部' && g.tags.indexOf(state.tag) === -1) return false;
+      if (!kw) return true;
+      return [g.title, g.description, g.slug].concat(g.tags).join(' ').toLowerCase().indexOf(kw) !== -1;
+    });
+  }
+  function renderTags() {
+    tagsEl.innerHTML = allTags().map(function (t) {
+      return '<button type="button" class="' + (t === state.tag ? 'on' : '') + '" data-tag="' + esc(t) + '">[' + esc(t) + ']</button>';
+    }).join('');
+  }
+  function render() {
+    var rows = filtered();
+    entriesEl.innerHTML = rows.map(function (g) {
+      var no = ('00' + (g.order + 1)).slice(-3);
+      return '<a class="e" href="' + gameUrl(g) + '">' +
+        '<span class="no">' + no + '</span>' +
+        '<span><span class="t">' + esc(g.title) + '</span> <span class="desc">— ' + esc(g.description) + '</span></span>' +
+        '<span class="meta">' + g.tags.map(esc).join('/') + ' · ' + esc(g.addedAt.slice(5)) + '</span>' +
+      '</a>';
+    }).join('');
+    noneEl.hidden = rows.length > 0;
+    document.getElementById('hint').textContent = '[' + rows.length + '/' + games.length + ']';
+  }
+  function renderMeta() {
+    var dates = games.map(function (g) { return g.addedAt; }).filter(Boolean).sort();
+    document.getElementById('status').textContent = 'TOTAL: ' + games.length + ' ENTRIES · UPDATED: ' + (dates[dates.length - 1] || '-') + ' · SORT: NEWEST FIRST';
+  }
+
+  qEl.addEventListener('input', function () { state.kw = qEl.value; render(); });
+  tagsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    state.tag = btn.getAttribute('data-tag');
+    renderTags();
+    render();
+  });
+
+  renderMeta();
+  renderTags();
+  render();
+})();
+</script>
+</body>
+</html>
