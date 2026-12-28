@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>飞镖对决 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.me strong { color: #1f5fa8; }
+  .hud-item.ai strong { color: #b23a26; }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 画布外框 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #f4ead5;
+    box-shadow: 4px 4px 0 var(--ink);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">飞镖对决</h1>
+      <p class="subtitle">301 分减分赛 · 三镖一回合 · 先恰好归零者胜</p>
+    </div>
+    <div class="best">战绩<strong id="record-label">0 胜 0 负</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item me">你的剩余<strong id="player-label">301</strong></div>
+    <div class="hud-item ai">电脑剩余<strong id="ai-label">301</strong></div>
+    <div class="hud-item">回合<strong id="round-label">1</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，和电脑来一场 301 飞镖对决</div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="420" aria-label="飞镖靶"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">玩法：你和电脑各有 301 分，轮流每回合投 3 镖，投中的分数从自己的剩余分里扣掉。你投镖时——第一次点击画面（或按空格）锁定横向位置，瞄准线左右摆动；第二次点击锁定纵向位置，准星上下摆动；准星落点就是飞镖命中点。靶心 50 分、外红心 25 分，外圈双倍区分数 ×2，中圈三倍区分数 ×3。谁先恰好减到 0 分就获胜；如果一镖把分数减成负数就是「爆镖」，本回合分数作废并换对方投。电脑的准度带随机误差，抓住机会就能赢！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🏆</div>
+      <h2 class="panel-title" id="overlay-title">飞镖对决</h2>
+      <p class="panel-desc" id="overlay-desc">这是一场 <b>301 分减分赛</b>：你和电脑各从 301 分开始，轮流每回合投 <b>3 镖</b>，投中的分数从自己剩余分里扣除。<br>轮到你时：<b>第一次点击（或按空格）锁定横向</b>，<b>第二次点击锁定纵向</b>，两次交叉的准星位置就是落点。<br>靶心内红心 50 分、外红心 25 分，外圈<b>双倍区</b>分数 ×2，中圈<b>三倍区</b>分数 ×3，其余为单倍。谁<b>先恰好减到 0 分</b>获胜；一镖减成负数算<b>爆镖</b>，本回合分数作废并轮到对方。电脑投镖带随机误差，靠稳定发挥赢下它吧！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var SIZE = 420;
+  var CX = 210;
+  var CY = 210;
+  var R = 176;              // 靶面外圈半径（双倍区外沿）
+  var START_SCORE = 301;
+  var DARTS_PER_TURN = 3;
+  var SWEEP_X_SPEED = 4.6;  // 横向瞄准线摆动角速度
+  var SWEEP_Y_SPEED = 6.0;  // 纵向瞄准线摆动角速度
+  var AI_SIGMA = 0.095;     // 电脑投镖误差（相对靶半径）
+  var AI_DELAY = 720;       // 电脑每镖间隔毫秒
+  var RECORD_KEY = 'darts-duel-record';
+  // 标准靶面 20 个分区（从正上方顺时针）
+  var SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  // 靶环比例（相对靶半径）
+  var BULL_IN = 0.037;
+  var BULL_OUT = 0.094;
+  var TRIPLE_IN = 0.582;
+  var TRIPLE_OUT = 0.629;
+  var DOUBLE_IN = 0.953;
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    playerLabel: $('player-label'),
+    aiLabel: $('ai-label'),
+    roundLabel: $('round-label'),
+    recordLabel: $('record-label'),
+    status: $('status'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var turn = 'player'; // player | ai
+  var scores = { player: START_SCORE, ai: START_SCORE };
+  var turnStartScore = START_SCORE;
+  var dartsLeft = DARTS_PER_TURN;
+  var round = 1;
+  var aiming = null; // null | { stage: 1|2, t: 0, lockedX: 0 }
+  var markers = [];  // 落点：{ x, y, owner, hit }
+  var floats = [];
+  var record = { w: 0, l: 0 };
+  var lastTime = 0;
+  var aiTimer = null;
+  var overTimer = null;
+  var audioCtx = null;
+
+  try {
+    var raw = window.localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj.w === 'number' && typeof obj.l === 'number') {
+        record = { w: obj.w, l: obj.l };
+      }
+    }
+  } catch (e) {
+    record = { w: 0, l: 0 };
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 计分规则 =====
+  // 根据画布坐标计算得分与描述
+  function scoreAt(px, py) {
+    var dx = px - CX;
+    var dy = py - CY;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > R) return { score: 0, label: '脱靶' };
+    if (d <= R * BULL_IN) return { score: 50, label: '内红心' };
+    if (d <= R * BULL_OUT) return { score: 25, label: '外红心' };
+    var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    var idx = Math.floor((deg + 9) / 18) % 20;
+    var base = SECTORS[idx];
+    if (d >= R * DOUBLE_IN) return { score: base * 2, label: '双倍 ' + base };
+    if (d >= R * TRIPLE_IN && d <= R * TRIPLE_OUT) return { score: base * 3, label: '三倍 ' + base };
+    return { score: base, label: '单倍 ' + base };
+  }
+
+  // 某分区中心方向上的点（ringRadius 为相对靶半径）
+  function sectorPoint(sectorNum, ringRadius) {
+    var idx = SECTORS.indexOf(sectorNum);
+    if (idx < 0) idx = 0;
+    var rad = idx * 18 * Math.PI / 180;
+    return {
+      x: CX + Math.sin(rad) * ringRadius * R,
+      y: CY - Math.cos(rad) * ringRadius * R
+    };
+  }
+
+  function jitter(x, y, sigma) {
+    var u = 1 - Math.random();
+    var v = Math.random();
+    var mag = sigma * Math.sqrt(-2 * Math.log(u));
+    var ang = 2 * Math.PI * v;
+    return { x: x + Math.cos(ang) * mag, y: y + Math.sin(ang) * mag };
+  }
+
+  // 电脑瞄准点：按剩余分数选择目标（三倍 20 / 单倍 20 / 双倍收尾 / 单倍精确收尾 / 红心）
+  function aiAimPoint() {
+    var rem = scores.ai;
+    var sigma = AI_SIGMA * R;
+    if (rem === 50) {
+      return jitter(CX, CY, AI_SIGMA * 0.5 * R);
+    }
+    if (rem >= 60) {
+      var p1 = sectorPoint(20, (TRIPLE_IN + TRIPLE_OUT) / 2);
+      return jitter(p1.x, p1.y, sigma);
+    }
+    if (rem > 40) {
+      var p2 = sectorPoint(20, (TRIPLE_OUT + DOUBLE_IN) / 2);
+      return jitter(p2.x, p2.y, sigma);
+    }
+    if (rem <= 20) {
+      var p3 = sectorPoint(rem, (TRIPLE_OUT + DOUBLE_IN) / 2);
+      return jitter(p3.x, p3.y, sigma);
+    }
+    if (rem % 2 === 0 && rem / 2 <= 20) {
+      var p4 = sectorPoint(rem / 2, (DOUBLE_IN + 1) / 2);
+      return jitter(p4.x, p4.y, sigma);
+    }
+    var half = Math.floor((rem - 1) / 2);
+    if (half < 1) half = 1;
+    var p5 = sectorPoint(half, (TRIPLE_OUT + DOUBLE_IN) / 2);
+    return jitter(p5.x, p5.y, sigma);
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.playerLabel.textContent = scores.player;
+    els.aiLabel.textContent = scores.ai;
+    els.roundLabel.textContent = round;
+    els.recordLabel.textContent = record.w + ' 胜 ' + record.l + ' 负';
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function addFloat(text, x, y, color) {
+    floats.push({ text: text, x: x, y: y, color: color, life: 1.0, maxLife: 1.0 });
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(aiTimer);
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    phase = 'playing';
+    turn = 'player';
+    scores = { player: START_SCORE, ai: START_SCORE };
+    turnStartScore = START_SCORE;
+    dartsLeft = DARTS_PER_TURN;
+    round = 1;
+    aiming = null;
+    markers = [];
+    floats = [];
+    els.overlay.hidden = true;
+    updateHud();
+    setStatus('轮到你了！点击画面（或按空格）<b>锁定横向</b>');
+  }
+
+  function throwDart(owner, px, py) {
+    var res = scoreAt(px, py);
+    markers.push({ x: px, y: py, owner: owner, hit: res.score });
+    var remain = scores[owner] - res.score;
+
+    if (res.score === 0) {
+      addFloat('脱靶', px, py - 6, '#6b6558');
+    } else {
+      addFloat(res.label + ' +' + res.score, px, py - 10, owner === 'player' ? '#1f5fa8' : '#b23a26');
+    }
+    playTone(owner === 'player' ? 560 : 400, 0.05, 0.05, 'triangle');
+
+    if (remain < 0) {
+      // 爆镖：本回合分数作废
+      scores[owner] = turnStartScore;
+      addFloat('爆镖！', CX, CY - R * 0.6, '#b23a26');
+      playTone(150, 0.28, 0.07, 'square');
+      updateHud();
+      endTurn(owner);
+      return;
+    }
+
+    scores[owner] = remain;
+    updateHud();
+
+    if (remain === 0) {
+      winLeg(owner);
+      return;
+    }
+
+    dartsLeft -= 1;
+    if (dartsLeft <= 0) {
+      endTurn(owner);
+      return;
+    }
+    if (owner === 'player') {
+      aiming = null;
+      setStatus('漂亮！还剩 <b>' + dartsLeft + '</b> 镖 · 点击画面（或按空格）继续瞄准');
+    }
+  }
+
+  function endTurn(owner) {
+    if (phase !== 'playing') return;
+    clearTimeout(aiTimer);
+    aiming = null;
+    if (owner === 'player') {
+      turn = 'ai';
+      dartsLeft = DARTS_PER_TURN;
+      turnStartScore = scores.ai;
+      setStatus('电脑回合，正在投镖…');
+      aiTimer = setTimeout(aiThrowStep, AI_DELAY);
+    } else {
+      turn = 'player';
+      dartsLeft = DARTS_PER_TURN;
+      turnStartScore = scores.player;
+      round += 1;
+      updateHud();
+      setStatus('轮到你了！点击画面（或按空格）<b>锁定横向</b>');
+    }
+  }
+
+  function aiThrowStep() {
+    if (phase !== 'playing' || turn !== 'ai') return;
+    var p = aiAimPoint();
+    throwDart('ai', p.x, p.y);
+    if (phase === 'playing' && turn === 'ai' && dartsLeft > 0) {
+      aiTimer = setTimeout(aiThrowStep, AI_DELAY);
+    }
+  }
+
+  function winLeg(owner) {
+    phase = 'over';
+    turn = owner;
+    clearTimeout(aiTimer);
+    aiming = null;
+    var playerWon = owner === 'player';
+    if (playerWon) record.w += 1;
+    else record.l += 1;
+    try {
+      window.localStorage.setItem(RECORD_KEY, JSON.stringify(record));
+    } catch (e) {}
+    updateHud();
+    setStatus(playerWon ? '你赢了！' : '电脑先归零，惜败…', playerWon ? 'ok' : 'warn');
+    playTone(playerWon ? 660 : 300, 0.12, 0.07, 'sine');
+    setTimeout(function () {
+      playTone(playerWon ? 990 : 220, 0.22, 0.07, 'sine');
+    }, 130);
+
+    var finalPlayer = scores.player;
+    var finalAi = scores.ai;
+    var finalRound = round;
+    var finalW = record.w;
+    var finalL = record.l;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = playerWon ? '🏆' : '🏆';
+      els.overlayTitle.textContent = playerWon ? '你赢了！' : '惜败';
+      els.overlayDesc.textContent = playerWon
+        ? '好镖！你先把 301 分恰好减到 0，再赢电脑一局吧。'
+        : '就差一点！注意别贪高分把自己打爆，留一个舒服的双倍收尾会更稳。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalPlayer + ' : ' + finalAi + '</div>' +
+        '<div>你的剩余 : 电脑剩余 · 共 ' + finalRound + ' 回合 · 战绩 ' + finalW + ' 胜 ' + finalL + ' 负</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 520);
+  }
+
+  // ===== 瞄准与输入 =====
+  function sweepX(t) {
+    return CX + Math.sin(t * SWEEP_X_SPEED) * R;
+  }
+
+  function sweepY(t) {
+    return CY + Math.sin(t * SWEEP_Y_SPEED) * R;
+  }
+
+  function handleAction() {
+    if (phase !== 'playing' || turn !== 'player') return;
+    if (!aiming) {
+      aiming = { stage: 1, t: 0, lockedX: CX };
+      playTone(440, 0.04, 0.03, 'sine');
+      setStatus('已开始瞄准 · 再次点击（或按空格）<b>锁定横向</b>');
+      return;
+    }
+    if (aiming.stage === 1) {
+      aiming.lockedX = sweepX(aiming.t);
+      aiming.stage = 2;
+      aiming.t = 0;
+      playTone(620, 0.04, 0.03, 'sine');
+      setStatus('横向已锁定 · 再次点击（或按空格）<b>锁定纵向</b>并投出');
+      return;
+    }
+    var py = sweepY(aiming.t);
+    var px = aiming.lockedX;
+    aiming = null;
+    throwDart('player', px, py);
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    for (var i = floats.length - 1; i >= 0; i--) {
+      floats[i].life -= dt;
+      if (floats[i].life <= 0) floats.splice(i, 1);
+    }
+    if (phase === 'playing' && turn === 'player' && aiming) {
+      aiming.t += dt;
+    }
+  }
+
+  // ===== 绘制 =====
+  function degToRad(a) {
+    return (a - 90) * Math.PI / 180;
+  }
+
+  function drawWedge(a0, a1, r0, r1, color) {
+    var s = degToRad(a0);
+    var e = degToRad(a1);
+    ctx.beginPath();
+    ctx.arc(CX, CY, r1, s, e);
+    ctx.arc(CX, CY, r0, e, s, true);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawBoard() {
+    // 背景
+    ctx.fillStyle = '#f4ead5';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    // 外圈黑框
+    ctx.fillStyle = '#2b2b2b';
+    ctx.beginPath();
+    ctx.arc(CX, CY, R + 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 靶面底色（奶油）
+    ctx.fillStyle = '#f4ead5';
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 20 个分区：单倍 / 双倍 / 三倍
+    for (var i = 0; i < 20; i++) {
+      var a0 = i * 18 - 9;
+      var a1 = i * 18 + 9;
+      var dark = i % 2 === 0;
+      var singleColor = dark ? '#2b2b2b' : '#f4ead5';
+      var ringColor = dark ? '#c0392b' : '#1e8a4c';
+      // 外单倍区
+      drawWedge(a0, a1, R * DOUBLE_IN, R, ringColor); // 双倍环先铺满
+      drawWedge(a0, a1, R * TRIPLE_OUT, R * DOUBLE_IN, singleColor);
+      // 三倍环
+      drawWedge(a0, a1, R * TRIPLE_IN, R * TRIPLE_OUT, ringColor);
+      // 内单倍区
+      drawWedge(a0, a1, R * BULL_OUT, R * TRIPLE_IN, singleColor);
+    }
+
+    // 外红心 / 内红心
+    ctx.fillStyle = '#1e8a4c';
+    ctx.beginPath();
+    ctx.arc(CX, CY, R * BULL_OUT, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.arc(CX, CY, R * BULL_IN, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 分隔线
+    ctx.strokeStyle = 'rgba(43, 43, 43, 0.45)';
+    ctx.lineWidth = 1.5;
+    var radii = [BULL_OUT, TRIPLE_IN, TRIPLE_OUT, DOUBLE_IN, 1];
+    for (var r = 0; r < radii.length; r++) {
+      ctx.beginPath();
+      ctx.arc(CX, CY, R * radii[r], 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (var s = 0; s < 20; s++) {
+      var rad = degToRad(s * 18 - 9);
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(rad) * R * BULL_OUT, CY + Math.sin(rad) * R * BULL_OUT);
+      ctx.lineTo(CX + Math.cos(rad) * R, CY + Math.sin(rad) * R);
+      ctx.stroke();
+    }
+
+    // 外圈数字
+    ctx.fillStyle = '#fffdf4';
+    ctx.font = '700 15px "Comic Sans MS", "KaiTi", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var n = 0; n < 20; n++) {
+      var ang = degToRad(n * 18);
+      var nr = R + 7;
+      ctx.fillText(String(SECTORS[n]), CX + Math.cos(ang) * nr, CY + Math.sin(ang) * nr);
+    }
+  }
+
+  function drawMarkers() {
+    for (var i = 0; i < markers.length; i++) {
+      var m = markers[i];
+      var col = m.owner === 'player' ? '#1f5fa8' : '#b23a26';
+      if (m.hit === 0) {
+        // 脱靶：画一个小叉
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(m.x - 5, m.y - 5);
+        ctx.lineTo(m.x + 5, m.y + 5);
+        ctx.moveTo(m.x + 5, m.y - 5);
+        ctx.lineTo(m.x - 5, m.y + 5);
+        ctx.stroke();
+        continue;
+      }
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fffdf4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#fffdf4';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawAiming() {
+    if (phase !== 'playing' || turn !== 'player' || !aiming) return;
+    ctx.save();
+    if (aiming.stage === 1) {
+      var x = sweepX(aiming.t);
+      ctx.strokeStyle = '#1f5fa8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x, CY - R);
+      ctx.lineTo(x, CY + R);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 顶部箭头
+      ctx.fillStyle = '#1f5fa8';
+      ctx.beginPath();
+      ctx.moveTo(x, CY - R - 12);
+      ctx.lineTo(x - 7, CY - R - 2);
+      ctx.lineTo(x + 7, CY - R - 2);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      var lx = aiming.lockedX;
+      var y = sweepY(aiming.t);
+      // 已锁定的横线（淡）
+      ctx.strokeStyle = 'rgba(31, 95, 168, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(lx, CY - R);
+      ctx.lineTo(lx, CY + R);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 正在摆动的纵线
+      ctx.strokeStyle = '#b23a26';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(CX - R, y);
+      ctx.lineTo(CX + R, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 交点准星
+      ctx.strokeStyle = '#2b2b2b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(lx, y, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(lx - 14, y);
+      ctx.lineTo(lx + 14, y);
+      ctx.moveTo(lx, y - 14);
+      ctx.lineTo(lx, y + 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFloats() {
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var tt = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.font = '700 19px "Comic Sans MS", "KaiTi", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      // 白描边让字在靶面上也清晰
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255, 253, 244, 0.92)';
+      ctx.strokeText(ft.text, ft.x, ft.y - tt * 26);
+      ctx.fillText(ft.text, ft.x, ft.y - tt * 26);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    drawBoard();
+    drawMarkers();
+    drawAiming();
+    drawFloats();
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.06) dt = 0.06;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 事件绑定 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    handleAction();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (phase !== 'playing') return;
+      e.preventDefault();
+      handleAction();
+    }
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

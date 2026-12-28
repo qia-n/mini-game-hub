@@ -383,5 +383,15 @@ window.GAME_REGISTRY = [
     icon: '⛸️',
     accent: '#38bdf8',
     addedAt: '2026-12-27'
+  },
+  {
+    slug: 'darts-duel',
+    title: '飞镖对决',
+    description: '两次点击瞄准，301 分减分赛对决电脑！',
+    tags: ['竞技', '精准', '回合'],
+    category: 'versus',
+    icon: '🏆',
+    accent: '#be123c',
+    addedAt: '2026-12-28'
   }
 ];

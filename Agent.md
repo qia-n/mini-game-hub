@@ -144,11 +144,11 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 
 - 三个主专栏之外的补充类只保留 `quick` 一个；不要因为个别游戏难归类就继续加新专栏，先检查是否真的不符合任一主专栏标准（在 Agent.md 里写明理由才行）。
 - 每日新增：**先随机挑一个专栏**（四个专栏等概率；由定时任务当天随机决定并在汇报中写明所选专栏与理由），再按该专栏的选题标准出题，新游戏必须**同时满足所选专栏标准**且与已有 36+ 款不重复。
-- 现有 37 款归属（`data/games.js` 的 `category` 字段）：
+- 现有 38 款归属（`data/games.js` 的 `category` 字段）：
 
 | 专栏 | 游戏（slug） |
 | --- | --- |
-| 竞技对战 `versus`（10） | `connect-four`、`reversi`、`pong-duel`、`speed-math`、`color-trap`、`schulte-grid`、`word-search`、`memory-flip`、`twenty-four`、`code-breaker` |
+| 竞技对战 `versus`（11） | `connect-four`、`reversi`、`pong-duel`、`speed-math`、`color-trap`、`schulte-grid`、`word-search`、`memory-flip`、`twenty-four`、`code-breaker`、`darts-duel` |
 | 街机手感 `arcade`（14） | `neon-breaker`、`whack-a-mole`、`snake-classic`、`tetris`、`pixel-bird`、`tower-stack`、`fruit-catcher`、`stone-skipping`、`bubble-shooter`、`rhythm-tap`、`star-shooter`、`jump-jump`、`mini-golf`、`highway-rush` |
 | 成人心智 `mind`（11） | `lights-out`、`merge-2048`、`maze-quest`、`sokoban`、`slide-puzzle`、`minesweeper`、`tower-of-hanoi`、`mini-sudoku`、`nonogram`、`pipe-connect`、`ice-slide` |
 | 速玩 `quick`（2） | `chroma-lab`、`simon-says` |
@@ -198,6 +198,7 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | 35 | word-search | 单词寻宝 | 文字 / 观察：英文单词搜索（Word Search），8×8 藏 6 词（横竖方向）与 10×10 藏 8 词（含斜向），内置 232 个带中文释义的常用词，拖拽或点选首尾字母圈词，不重叠随机布局，按难度记录最佳用时 | `games/word-search/` | 2026-12-27 |
 | 36 | highway-rush | 极速公路 | 竞速 / 街机：四车道无尽躲避赛车，按行生成 1~2 辆车流保证始终有可通行车道，路面速度从 240 递增到 620 px/s，相邻车道错车触发「惊险超车 +20 分」，撞车即结束，记录行驶距离、惊险次数与最佳得分 | `games/highway-rush/` | 2026-12-27 |
 | 37 | ice-slide | 冰面滑行 | 益智 / 规划：Canvas 冰面惯性滑行解谜，小企鹅沿方向一滑到底、撞石头或边界才停，途经冰洞即过关；随机生成 5 关（6×6 → 8×8）并用 BFS 校验有解并给出最优步数，按步数差计分（最优 100 分，每多 1 步 −15，最低 30），记录总分最佳 | `games/ice-slide/` | 2026-12-27 |
+| 38 | darts-duel | 飞镖对决 | 竞技 / 精准：Canvas 标准 20 分区飞镖靶 301 分减分赛，两次点击分别锁定横 / 纵瞄准线（桌面端空格亦可），双倍 / 三倍 / 红心按真实靶环比例计分，爆镖本回合分数作废，电脑按剩余分数智能选点并带高斯误差（三倍 20 / 双倍收尾 / 红心），先恰好归零者胜，记录胜负战绩 | `games/darts-duel/` | 2026-12-28 |
 
 ## 6. 每日新增游戏标准流程（SOP）
 
@@ -264,13 +265,13 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | 项目 | 状态 |
 | --- | --- |
 | 阶段 | 每日循环运行中（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管均已就绪） |
-| 分类体系 | 2026-12-27 建立：竞技对战（10）、街机手感（14）、成人心智（11）、速玩（2），定义见 `data/categories.js` 与第 4.5 节；定时任务改为每天随机挑一个专栏出题 |
+| 分类体系 | 2026-12-27 建立：竞技对战（11）、街机手感（14）、成人心智（11）、速玩（2），定义见 `data/categories.js` 与第 4.5 节；定时任务改为每天随机挑一个专栏出题 |
 | 首页结构 | 2026-12-27 重构为三段式：顶部导航 + 简介 + 四专栏入口 / 按专栏分区（各最新 4 款 + 看全部入口）+ 搜索筛选 / 页脚真实链接；新增专栏页 `category.html?c=<id>` |
 | 聚合页视觉 | 2026-12-27 定稿为方案 D「手绘笔记本风」（点阵纸、手写字体、歪纸片卡 + 胶带、荧光笔高亮），规范见第 4 节；四专栏用 `--marker / --tape / --tone` 与边框形态区分基调 |
-| 游戏页主题 | 2026-12-27 起全部游戏页（37 款）统一注入 `assets/css/doodle-game-theme.css`（`scripts/apply-game-theme.js`），`validate-games.js` 强制校验注入块 |
-| 已集成游戏数 | 37 |
-| 最近更新 | 2026-12-27 |
-| 最近新增游戏 | 冰面滑行（`ice-slide`，2026-12-27，成人心智专栏） |
+| 游戏页主题 | 2026-12-27 起全部游戏页（38 款）统一注入 `assets/css/doodle-game-theme.css`（`scripts/apply-game-theme.js`），`validate-games.js` 强制校验注入块 |
+| 已集成游戏数 | 38 |
+| 最近更新 | 2026-12-28 |
+| 最近新增游戏 | 飞镖对决（`darts-duel`，2026-12-28，竞技对战专栏） |
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
@@ -322,7 +323,7 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 
 - **单人闯关 / 关卡解谜类**：`sokoban`、`tower-of-hanoi`、`maze-quest`、`mini-golf`、`stone-skipping`、`nonogram`、`mini-sudoku`、`pipe-connect`、`slide-puzzle`、`ice-slide` —— 核心是「一个人慢慢想」，多人同时操作没有对抗点或同步点，强行联机只会互相干扰。
 - **单人手感 / 跑分挑战类**：`snake-classic`、`tetris`、`merge-2048`、`pixel-bird`、`jump-jump`、`fruit-catcher`、`star-shooter`、`neon-breaker`、`bubble-shooter`、`tower-stack`、`whack-a-mole`、`rhythm-tap`、`color-trap`、`chroma-lab`、`minesweeper`、`code-breaker`、`twenty-four`、`simon-says` —— 各自独立计时跑分，改成多人需要重写核心循环（实时同步 / 帧同步），投入与收益不匹配，暂保留单人。
-- **纯双人棋类 / 双人物理对战**：`reversi`（黑白棋，规则只有两方）、`pong-duel`（双人球拍物理）—— 棋类扩到 3+ 会改变博弈规则，物理对战扩到 3+ 需重做操控与碰撞，本期不做，保持单人。
+- **纯双人棋类 / 双人物理对战**：`reversi`（黑白棋，规则只有两方）、`pong-duel`（双人球拍物理）、`darts-duel`（飞镖 301 减分赛，轮流回合的精准瞄准对战，多人需共享同一块靶面的实时瞄准同步，本期保持单人对战电脑）—— 棋类扩到 3+ 会改变博弈规则，物理对战扩到 3+ 需重做操控与碰撞，本期不做，保持单人。
 
 ### 10.3 架构
 
