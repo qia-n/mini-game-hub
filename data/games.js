@@ -443,5 +443,15 @@ window.GAME_REGISTRY = [
     icon: '⚖️',
     accent: '#7c2d12',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'kenken',
+    title: '肯肯数阵',
+    description: '4×4 数阵填 1~4，行列不重复且同色笼子凑出目标数！',
+    tags: ['益智', '数学', '推理'],
+    category: 'mind',
+    icon: '🎲',
+    accent: '#5b21b6',
+    addedAt: '2026-12-28'
   }
 ];

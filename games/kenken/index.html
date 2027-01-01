@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>肯肯数阵 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.score strong { color: var(--warn); }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 数阵棋盘 */
+  .board-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    padding: 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .k-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .k-cell {
+    position: relative;
+    height: 72px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 10px 5px 12px 5px / 5px 12px 5px 10px;
+    background: #fffdf4;
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    transition: box-shadow 0.12s, transform 0.08s;
+  }
+
+  .k-cell:hover { transform: translateY(-1px); }
+
+  .k-cell.selected {
+    box-shadow: 0 0 0 3px var(--ink), 3px 3px 0 var(--ink);
+  }
+
+  .k-cell .clue {
+    position: absolute;
+    left: 6px;
+    top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5a5346;
+    line-height: 1.2;
+  }
+
+  .k-cell .val {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-cell.filled .val { color: var(--ink); }
+
+  .k-cell.conflict {
+    border-color: var(--warn);
+    background: #ffe4e0 !important;
+  }
+
+  .k-cell.conflict .val { color: var(--warn); }
+
+  /* 笼子底色（6 色循环，相邻笼子不同色） */
+  .k-cell.tint-0 { background: #fff7cc; }
+  .k-cell.tint-1 { background: #e0f2fe; }
+  .k-cell.tint-2 { background: #ffe4e6; }
+  .k-cell.tint-3 { background: #dcfce7; }
+  .k-cell.tint-4 { background: #ede9fe; }
+  .k-cell.tint-5 { background: #ffedd5; }
+
+  /* 数字键盘 */
+  .pad {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 10px;
+  }
+
+  .pad-btn {
+    flex: 1 1 0;
+    padding: 13px 4px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.12s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .pad-btn:hover { background: var(--marker); }
+
+  .pad-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .pad-btn.erase {
+    font-size: 14px;
+    background: #fff;
+  }
+
+  .pad-btn.erase:hover { background: var(--pink); }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    flex: 1 1 0;
+    padding: 12px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .hint {
+    margin: 12px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .k-cell { height: 64px; }
+    .k-cell .val { font-size: 26px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">肯肯数阵</h1>
+      <p class="subtitle">4×4 数字推理 · 每行每列 1~4 不重复 · 同色笼子凑出目标数</p>
+    </div>
+    <div class="best">最佳总分<strong id="best-label">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1/5</strong></div>
+    <div class="hud-item">用时<strong id="time-label">0s</strong></div>
+    <div class="hud-item score">总分<strong id="score-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，填满 4×4 数阵</div>
+
+  <div class="board-wrap">
+    <div class="k-board" id="board" aria-label="4×4 肯肯数阵"></div>
+  </div>
+
+  <div class="pad">
+    <button type="button" class="pad-btn" data-num="1">1</button>
+    <button type="button" class="pad-btn" data-num="2">2</button>
+    <button type="button" class="pad-btn" data-num="3">3</button>
+    <button type="button" class="pad-btn" data-num="4">4</button>
+    <button type="button" class="pad-btn erase" id="erase-btn">擦除</button>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="reset-btn">↻ 换一道本关题</button>
+  </div>
+
+  <p class="hint">玩法：这是一个 4×4 的数阵，每个格子里要填 <b>1~4</b> 中的一个数字，并且满足两条规则：<br>① <b>每一行、每一列都不能有重复数字</b>（也就是每行每列都恰好是 1、2、3、4 各一个）；<br>② 棋盘用浅色底分成了若干个「笼子」，每个笼子左上角写着提示：像 <b>7+</b> 表示这个笼子里所有数字加起来等于 7，<b>12×</b> 表示乘起来等于 12，只写一个数字（如 <b>3</b>）表示这一格就填这个数。<br>操作：先点一个格子选中它，再点下方 1~4 按钮填入（也可以按键盘数字键 1-4，「擦除」或退格键清空）。同一行或同一列出现重复数字时会变红提示。每道题都有唯一解，全部填对就过关！共 5 关，笼子数量逐关减少、推理难度递增；每关 100 分，用时超过 30 秒后每多 10 秒扣 10 分（最低 40 分），总分越高越好。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🎲</div>
+      <h2 class="panel-title" id="overlay-title">肯肯数阵</h2>
+      <p class="panel-desc" id="overlay-desc">在 <b>4×4</b> 的数阵里填入 <b>1~4</b>，满足两条规则：<br>① <b>每行每列都不能重复</b>（恰好 1、2、3、4 各一个）；<br>② 相同底色的格子属于同一个<b>笼子</b>，笼子左上角的提示表示：<b>7+</b> 是笼内数字之和为 7，<b>12×</b> 是笼内数字之积为 12，单个数字（如 <b>3</b>）表示该格直接填这个数。<br>操作：先<b>点一个格子</b>选中，再点下方 <b>1~4</b> 按钮（或键盘数字键）填入；「擦除」或退格键可清空。同一行 / 列重复会变红提示。<br>共 5 关，每关都有唯一解；每关 100 分，用时超过 30 秒后每多 10 秒扣 10 分（最低 40 分）。动动脑子，享受推理吧！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var N = 4;
+  // 5 关：笼子数量逐关减少（笼子越大越需要推理）
+  var LEVELS = [11, 10, 9, 8, 6];
+  var BASE_SCORE = 100;
+  var FREE_SECONDS = 30;
+  var PENALTY_STEP_SECONDS = 10;
+  var PENALTY_PER_STEP = 10;
+  var MIN_SCORE = 40;
+  var TINT_COUNT = 6;
+  var BEST_KEY = 'kenken-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    levelLabel: $('level-label'),
+    timeLabel: $('time-label'),
+    scoreLabel: $('score-label'),
+    bestLabel: $('best-label'),
+    status: $('status'),
+    board: $('board'),
+    eraseBtn: $('erase-btn'),
+    resetBtn: $('reset-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 预计算全部 4×4 拉丁方（576 个） =====
+  var LATS = [];
+  (function genLatin() {
+    var g = new Array(N * N);
+    function ok(r, c, v) {
+      for (var i = 0; i < c; i++) if (g[r * N + i] === v) return false;
+      for (var j = 0; j < r; j++) if (g[j * N + c] === v) return false;
+      return true;
+    }
+    function bt(pos) {
+      if (pos === N * N) {
+        LATS.push(g.slice());
+        return;
+      }
+      var r = Math.floor(pos / N);
+      var c = pos % N;
+      for (var v = 1; v <= N; v++) {
+        if (ok(r, c, v)) {
+          g[pos] = v;
+          bt(pos + 1);
+          g[pos] = 0;
+        }
+      }
+    }
+    bt(0);
+  })();
+
+  // ===== 随机工具 =====
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rnd(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // ===== 出题：随机笼子划分 + 唯一解校验 =====
+  function makeCages(targetCages) {
+    var cages = [];
+    var owner = new Array(N * N);
+    for (var i = 0; i < N * N; i++) {
+      cages.push([i]);
+      owner[i] = i;
+    }
+    var count = N * N;
+    var guard = 0;
+    while (count > targetCages && guard < 500) {
+      guard++;
+      var r = rnd(N);
+      var c = rnd(N);
+      var a = r * N + c;
+      var dirs = shuffle([[0, 1], [1, 0], [0, -1], [-1, 0]]);
+      for (var d = 0; d < dirs.length; d++) {
+        var nr = r + dirs[d][0];
+        var nc = c + dirs[d][1];
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+        var b = nr * N + nc;
+        if (owner[a] === owner[b]) continue;
+        var ca = cages[owner[a]];
+        var cb = cages[owner[b]];
+        if (ca.length + cb.length > 4) continue;
+        for (var k = 0; k < cb.length; k++) {
+          ca.push(cb[k]);
+          owner[cb[k]] = owner[a];
+        }
+        cb.length = 0;
+        count--;
+        break;
+      }
+    }
+    var out = [];
+    for (var m = 0; m < cages.length; m++) {
+      if (cages[m].length > 0) out.push(cages[m]);
+    }
+    return out;
+  }
+
+  function cageValue(ls, cage, op) {
+    if (!op) return ls[cage[0]];
+    var v = op === '+' ? 0 : 1;
+    for (var i = 0; i < cage.length; i++) {
+      v = op === '+' ? v + ls[cage[i]] : v * ls[cage[i]];
+    }
+    return v;
+  }
+
+  function countSolutions(clues) {
+    var cnt = 0;
+    for (var li = 0; li < LATS.length; li++) {
+      var ls = LATS[li];
+      var ok = true;
+      for (var ci = 0; ci < clues.length; ci++) {
+        var cl = clues[ci];
+        if (cageValue(ls, cl.cells, cl.op) !== cl.target) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        cnt++;
+        if (cnt > 1) return cnt;
+      }
+    }
+    return cnt;
+  }
+
+  function generatePuzzle(targetCages) {
+    var tc = targetCages;
+    for (var round = 0; round < 3; round++) {
+      for (var attempt = 0; attempt < 400; attempt++) {
+        var cages = makeCages(tc);
+        if (cages.length !== tc) continue;
+        var ls = LATS[rnd(LATS.length)];
+        var clues = [];
+        for (var i = 0; i < cages.length; i++) {
+          var cells = cages[i];
+          if (cells.length === 1) {
+            clues.push({ cells: cells, op: null, target: ls[cells[0]] });
+          } else {
+            var op = Math.random() < 0.55 ? '+' : '×';
+            clues.push({ cells: cells, op: op, target: cageValue(ls, cells, op) });
+          }
+        }
+        if (countSolutions(clues) === 1) {
+          return { clues: clues, solution: ls };
+        }
+      }
+      tc = Math.min(N * N, tc + 1); // 兜底：笼子多一点更容易唯一解
+    }
+    // 极端兜底：16 个单格笼子（每格给出数字）
+    var cages2 = [];
+    var ls2 = LATS[0];
+    for (var j = 0; j < N * N; j++) {
+      cages2.push({ cells: [j], op: null, target: ls2[j] });
+    }
+    return { clues: cages2, solution: ls2 };
+  }
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | clearing | over
+  var levelIndex = 0;
+  var clues = [];        // [{cells, op, target}]
+  var cageOf = [];       // 每格所属笼子下标
+  var tintOf = [];       // 每格底色编号
+  var values = [];       // 每格已填数字（0 = 空）
+  var selected = -1;
+  var startTime = 0;
+  var elapsed = 0;
+  var totalScore = 0;
+  var totalTime = 0;
+  var timerId = null;
+  var levelTimer = null;
+  var cellEls = [];
+  var audioCtx = null;
+  var best = 0;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(f0, f1, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.levelLabel.textContent = (levelIndex + 1) + '/' + LEVELS.length;
+    els.timeLabel.textContent = Math.floor(elapsed) + 's';
+    els.scoreLabel.textContent = totalScore;
+    els.bestLabel.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function statusForLevel() {
+    setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 点格子选中后按 1~4 填入 · 每行每列 1~4 不重复，同色笼子满足提示');
+  }
+
+  // ===== 棋盘渲染 =====
+  function buildBoard() {
+    els.board.innerHTML = '';
+    cellEls = [];
+    for (var i = 0; i < N * N; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'k-cell tint-' + tintOf[i];
+      btn.setAttribute('data-index', String(i));
+
+      var clueEl = document.createElement('span');
+      clueEl.className = 'clue';
+      var ci = cageOf[i];
+      var cl = clues[ci];
+      // 每个笼子只在左上角（按阅读顺序第一个格子）显示提示
+      var first = cl.cells[0];
+      for (var k = 0; k < cl.cells.length; k++) {
+        if (cl.cells[k] < first) first = cl.cells[k];
+      }
+      if (i === first) {
+        clueEl.textContent = cl.op ? (cl.target + cl.op) : String(cl.target);
+      } else {
+        clueEl.textContent = '';
+      }
+
+      var valEl = document.createElement('span');
+      valEl.className = 'val';
+
+      btn.appendChild(clueEl);
+      btn.appendChild(valEl);
+
+      (function (idx) {
+        btn.addEventListener('click', function () {
+          if (this.blur) this.blur();
+          selectCell(idx);
+        });
+      })(i);
+
+      els.board.appendChild(btn);
+      cellEls.push({ root: btn, val: valEl });
+    }
+  }
+
+  // 计算冲突格集合（同一行 / 列出现相同数字）
+  function conflictSet() {
+    var bad = {};
+    var r, c, a, b;
+    for (r = 0; r < N; r++) {
+      for (c = 0; c < N; c++) {
+        a = values[r * N + c];
+        if (!a) continue;
+        for (var c2 = c + 1; c2 < N; c2++) {
+          b = values[r * N + c2];
+          if (b === a) {
+            bad[r * N + c] = true;
+            bad[r * N + c2] = true;
+          }
+        }
+      }
+    }
+    for (c = 0; c < N; c++) {
+      for (r = 0; r < N; r++) {
+        a = values[r * N + c];
+        if (!a) continue;
+        for (var r2 = r + 1; r2 < N; r2++) {
+          b = values[r2 * N + c];
+          if (b === a) {
+            bad[r * N + c] = true;
+            bad[r2 * N + c] = true;
+          }
+        }
+      }
+    }
+    return bad;
+  }
+
+  function renderBoard() {
+    var bad = conflictSet();
+    for (var i = 0; i < N * N; i++) {
+      var ce = cellEls[i];
+      var v = values[i];
+      ce.val.textContent = v ? String(v) : '';
+      ce.root.classList.toggle('filled', v > 0);
+      ce.root.classList.toggle('selected', selected === i);
+      ce.root.classList.toggle('conflict', !!bad[i]);
+    }
+  }
+
+  // ===== 计时 =====
+  function startTimer() {
+    startTime = Date.now();
+    elapsed = 0;
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(function () {
+      if (phase !== 'playing') return;
+      elapsed = (Date.now() - startTime) / 1000;
+      updateHud();
+    }, 200);
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  // ===== 操作 =====
+  function selectCell(i) {
+    if (phase !== 'playing') return;
+    selected = i;
+    renderBoard();
+    playTone(480, 520, 0.04, 0.03, 'sine');
+  }
+
+  function fill(num) {
+    if (phase !== 'playing') return;
+    if (selected < 0) {
+      setStatus('先点一个格子选中它，再按数字填入', 'warn');
+      return;
+    }
+    values[selected] = num;
+    playTone(560 + num * 60, 620 + num * 60, 0.06, 0.035, 'sine');
+    renderBoard();
+    checkComplete();
+  }
+
+  function erase() {
+    if (phase !== 'playing') return;
+    if (selected < 0) {
+      setStatus('先点一个格子选中它', 'warn');
+      return;
+    }
+    values[selected] = 0;
+    playTone(360, 300, 0.06, 0.035, 'sine');
+    renderBoard();
+  }
+
+  function checkComplete() {
+    for (var i = 0; i < N * N; i++) {
+      if (!values[i]) return;
+    }
+    // 行列重复检查
+    var bad = conflictSet();
+    var hasConflict = false;
+    for (var k in bad) {
+      if (Object.prototype.hasOwnProperty.call(bad, k)) {
+        hasConflict = true;
+        break;
+      }
+    }
+    if (hasConflict) {
+      setStatus('填满了，但有<b>重复数字</b>（红色格子），改一改吧', 'warn');
+      playTone(220, 160, 0.2, 0.055, 'square');
+      return;
+    }
+    // 笼子检查
+    for (var ci = 0; ci < clues.length; ci++) {
+      var cl = clues[ci];
+      var v = cageValue(values, cl.cells, cl.op);
+      if (v !== cl.target) {
+        setStatus('每行每列都不重复了，但有个笼子没凑对提示数（检查 ' + (cl.op ? cl.target + cl.op : String(cl.target)) + ' 那个笼子），再想想', 'warn');
+        playTone(220, 160, 0.2, 0.055, 'square');
+        return;
+      }
+    }
+    levelClear();
+  }
+
+  function levelClear() {
+    phase = 'clearing';
+    stopTimer();
+    elapsed = (Date.now() - startTime) / 1000;
+    var over = Math.max(0, Math.floor((elapsed - FREE_SECONDS) / PENALTY_STEP_SECONDS));
+    var gain = Math.max(MIN_SCORE, BASE_SCORE - over * PENALTY_PER_STEP);
+    totalScore += gain;
+    totalTime += elapsed;
+    updateHud();
+    setStatus('答对了！本关用时 <b>' + Math.floor(elapsed) + ' 秒</b>，得 <b>+' + gain + ' 分</b>', 'ok');
+    playTone(660, 880, 0.14, 0.06, 'sine');
+    setTimeout(function () {
+      playTone(880, 1180, 0.18, 0.06, 'sine');
+    }, 130);
+
+    clearTimeout(levelTimer);
+    levelTimer = setTimeout(function () {
+      if (levelIndex + 1 < LEVELS.length) {
+        levelIndex += 1;
+        startLevel();
+      } else {
+        finishGame();
+      }
+    }, 1200);
+  }
+
+  // 贪心给笼子上色：相邻笼子不同色
+  function colorCages() {
+    var cageCount = clues.length;
+    tintOf = new Array(N * N);
+    var cageTint = new Array(cageCount);
+    for (var ci = 0; ci < cageCount; ci++) {
+      var used = {};
+      var cells = clues[ci].cells;
+      for (var k = 0; k < cells.length; k++) {
+        var cell = cells[k];
+        var r = Math.floor(cell / N);
+        var c = cell % N;
+        var nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+        for (var d = 0; d < nb.length; d++) {
+          var nr = nb[d][0];
+          var nc = nb[d][1];
+          if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+          var other = cageOf[nr * N + nc];
+          if (other >= 0 && other !== ci && cageTint[other] !== undefined) {
+            used[cageTint[other]] = true;
+          }
+        }
+      }
+      var pick = 0;
+      while (pick < TINT_COUNT && used[pick]) pick++;
+      if (pick >= TINT_COUNT) pick = ci % TINT_COUNT;
+      cageTint[ci] = pick;
+      for (var m = 0; m < cells.length; m++) tintOf[cells[m]] = pick;
+    }
+  }
+
+  function startLevel() {
+    clearTimeout(levelTimer);
+    stopTimer();
+    phase = 'playing';
+    var puzzle = generatePuzzle(LEVELS[levelIndex]);
+    clues = puzzle.clues;
+    cageOf = new Array(N * N);
+    for (var ci = 0; ci < clues.length; ci++) {
+      for (var k = 0; k < clues[ci].cells.length; k++) {
+        cageOf[clues[ci].cells[k]] = ci;
+      }
+    }
+    colorCages();
+    values = [];
+    for (var i = 0; i < N * N; i++) values.push(0);
+    selected = -1;
+    elapsed = 0;
+    buildBoard();
+    renderBoard();
+    startTimer();
+    updateHud();
+    statusForLevel();
+  }
+
+  function startGame() {
+    clearTimeout(levelTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    levelIndex = 0;
+    totalScore = 0;
+    totalTime = 0;
+    els.overlay.hidden = true;
+    startLevel();
+  }
+
+  function finishGame() {
+    phase = 'over';
+    stopTimer();
+    var isNewBest = totalScore > best;
+    if (isNewBest) {
+      best = totalScore;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('五关全部通过！总分 ' + totalScore + ' 分', 'ok');
+    playTone(660, 990, 0.2, 0.06, 'sine');
+
+    var finalScore = totalScore;
+    var finalTime = Math.floor(totalTime);
+    var bestNow = best;
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '🎲';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '全部通关！';
+    els.overlayDesc.textContent = isNewBest
+      ? '太厉害了，五个肯肯数阵全部一次推理正确，刷新了最佳总分！'
+      : '五个肯肯数阵全部填对！试试更快一点，分数还能更高。';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + finalScore + ' <small>分</small></div>' +
+      '<div>五关总用时 ' + finalTime + ' 秒 · 历史最佳 ' + bestNow + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再玩一次';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 事件绑定 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  var padBtns = document.querySelectorAll('.pad-btn[data-num]');
+  for (var p = 0; p < padBtns.length; p++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        if (this.blur) this.blur();
+        fill(parseInt(btn.getAttribute('data-num'), 10));
+      });
+    })(padBtns[p]);
+  }
+
+  els.eraseBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    erase();
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing' && phase !== 'clearing') return;
+    startLevel();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (phase !== 'playing') return;
+    var k = e.key;
+    if (k === '1' || k === '2' || k === '3' || k === '4') {
+      fill(parseInt(k, 10));
+    } else if (k === 'Backspace' || k === 'Delete' || k === '0') {
+      erase();
+    } else if (k === 'ArrowUp' && selected >= N) {
+      selectCell(selected - N);
+    } else if (k === 'ArrowDown' && selected >= 0 && selected < N * (N - 1)) {
+      selectCell(selected + N);
+    } else if (k === 'ArrowLeft' && selected > 0) {
+      selectCell(selected - 1);
+    } else if (k === 'ArrowRight' && selected >= 0 && selected < N * N - 1) {
+      selectCell(selected + 1);
+    }
+  });
+
+  // ===== 初始化 =====
+  updateHud();
+  // 初始展示一道第 1 关的棋盘（未开始）
+  clues = generatePuzzle(LEVELS[0]).clues;
+  cageOf = new Array(N * N);
+  for (var ci0 = 0; ci0 < clues.length; ci0++) {
+    for (var k0 = 0; k0 < clues[ci0].cells.length; k0++) cageOf[clues[ci0].cells[k0]] = ci0;
+  }
+  colorCages();
+  values = [];
+  for (var i0 = 0; i0 < N * N; i0++) values.push(0);
+  buildBoard();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
