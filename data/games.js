@@ -453,5 +453,15 @@ window.GAME_REGISTRY = [
     icon: '🎲',
     accent: '#5b21b6',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'battleship',
+    title: '海战棋',
+    description: '排兵布阵对战电脑，轮流开炮，先击沉对方整支舰队获胜！',
+    tags: ['对战', '策略', '海战'],
+    category: 'versus',
+    icon: '⚓',
+    accent: '#155e75',
+    addedAt: '2026-12-28'
   }
 ];

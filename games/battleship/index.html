@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>海战棋 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.score strong { color: var(--warn); }
+
+  .status {
+    max-width: 620px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 布阵面板 */
+  .place-panel {
+    max-width: 440px;
+    margin: 0 auto 14px;
+    padding: 12px 14px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fff;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .place-panel[hidden] { display: none; }
+
+  .place-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .ship-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .ship-chip {
+    padding: 6px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 10px 5px 10px 5px / 5px 10px 5px 10px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.12s, transform 0.1s;
+  }
+
+  .ship-chip:hover { background: #fff7cc; }
+
+  .ship-chip.selected { background: var(--marker); }
+
+  .ship-chip.placed {
+    background: #ece8da;
+    color: #8a8474;
+    border-color: #8a8474;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .place-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .place-controls .ghost {
+    flex: 1 1 0;
+    padding: 9px 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* 海域棋盘 */
+  .bs-boards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 760px;
+    margin: 0 auto 12px;
+    align-items: start;
+  }
+
+  .bs-boards.single {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+  }
+
+  .bs-box {
+    min-width: 0;
+    padding: 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .bs-box.hidden { display: none; }
+
+  .bs-label {
+    margin: 0 0 6px 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dim);
+  }
+
+  .bs-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #f7f2e2;
+  }
+
+  .bs-cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: 1.5px solid rgba(43, 43, 43, 0.35);
+    border-radius: 4px;
+    background: #e3f1fa;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .bs-board.my .bs-cell { cursor: default; }
+
+  .bs-board.my.placing .bs-cell { cursor: pointer; }
+
+  .bs-board.enemy.active .bs-cell:not(.miss):not(.hit):not(.sunk):hover {
+    background: #fff7cc;
+  }
+
+  /* 我方舰船 */
+  .bs-cell.ship {
+    background: #ffe066;
+    border-color: var(--ink);
+  }
+
+  /* 落点预览 */
+  .bs-cell.preview { background: #b8dcff; }
+
+  /* 未命中：小圆点 */
+  .bs-cell.miss::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26%;
+    height: 26%;
+    margin: -13% 0 0 -13%;
+    border-radius: 50%;
+    background: #2b2b2b;
+    opacity: 0.45;
+  }
+
+  /* 命中 / 击沉：红叉 */
+  .bs-cell.hit::after,
+  .bs-cell.sunk::after {
+    content: "×";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--warn);
+  }
+
+  .bs-cell.hit { background: #ffd6d0; }
+
+  .bs-cell.sunk {
+    background: #ffb8aa;
+    border-color: var(--warn);
+  }
+
+  /* 按钮行 */
+  .actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .actions [hidden] { display: none; }
+
+  .ghost {
+    flex: 1 1 0;
+    padding: 12px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .ghost:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .primary:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .hint {
+    margin: 14px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.8;
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 640px) {
+    .bs-boards {
+      grid-template-columns: 1fr;
+      max-width: 420px;
+    }
+    .bs-boards.single { grid-template-columns: minmax(0, 420px); }
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .bs-boards { gap: 12px; }
+    .bs-box { padding: 8px; }
+    .bs-cell.hit::after, .bs-cell.sunk::after { font-size: 16px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">海战棋</h1>
+      <p class="subtitle">8×8 海战对决 · 排兵布阵 · 轮流开炮 · 先击沉对方整支舰队者胜</p>
+    </div>
+    <div class="best">战绩<strong id="record-label">0 胜 0 负</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">我方舰船<strong id="my-ships-label">5/5</strong></div>
+    <div class="hud-item">敌方舰船<strong id="enemy-ships-label">5/5</strong></div>
+    <div class="hud-item score">开炮<strong id="shots-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，布置你的舰队</div>
+
+  <div class="place-panel" id="place-panel" hidden>
+    <div class="place-title">① 布置你的舰队：选一艘船，在棋盘上点击放置</div>
+    <div class="ship-chips" id="ship-chips"></div>
+    <div class="place-controls">
+      <button type="button" class="ghost" id="rotate-btn">方向：横向</button>
+      <button type="button" class="ghost" id="random-btn">随机布置</button>
+      <button type="button" class="ghost" id="clear-btn">清空重摆</button>
+    </div>
+  </div>
+
+  <div class="bs-boards single" id="boards">
+    <div class="bs-box">
+      <div class="bs-label" id="my-label">我方海域（布阵）</div>
+      <div class="bs-board my placing" id="my-board" aria-label="我方海域"></div>
+    </div>
+    <div class="bs-box hidden" id="enemy-box">
+      <div class="bs-label" id="enemy-label">敌方海域（点击开炮）</div>
+      <div class="bs-board enemy" id="enemy-board" aria-label="敌方海域"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="primary" id="start-battle-btn" disabled>开始对战</button>
+    <button type="button" class="ghost" id="restart-btn" hidden>重新开始</button>
+  </div>
+
+  <p class="hint">玩法：你与电脑各自拥有一片 <b>8×8</b> 海域和一支 5 艘船的舰队（战列舰 4 格、巡洋舰 3 格、驱逐舰 3 格、护卫舰 2 格、鱼雷艇 2 格，共占 14 格）。<br>① <b>布阵阶段</b>：在「我方海域」点格子放置选中的船，可切换横向 / 纵向（键盘 R 也可切换），或用「随机布置」一键摆好，然后点「开始对战」。<br>② <b>对战阶段</b>：点击「敌方海域」中还没打过的格子开炮——<b>命中</b>（×）就继续开炮，<b>未命中</b>（圆点）就轮到电脑开炮。<br>③ 电脑命中后也会继续追着你打，被击沉的船会整艘标红。先击沉对方全部 5 艘船的一方获胜；战绩保存在本机浏览器中。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">⚓</div>
+      <h2 class="panel-title" id="overlay-title">海战棋</h2>
+      <p class="panel-desc" id="overlay-desc">你和电脑各自在 <b>8×8</b> 海域里藏一支舰队（5 艘船：4 / 3 / 3 / 2 / 2 格）。<br>先在「我方海域」把船摆好（点击格子放置，可切换横 / 纵或随机布置），然后<b>轮流开炮</b>：点击敌方海域的格子开炮，<b>命中就继续</b>，<b>打空就换电脑</b>。<br>先击沉对方整支舰队的一方获胜！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var SIZE = 8;
+  var FLEET = [
+    { name: '战列舰', size: 4 },
+    { name: '巡洋舰', size: 3 },
+    { name: '驱逐舰', size: 3 },
+    { name: '护卫舰', size: 2 },
+    { name: '鱼雷艇', size: 2 }
+  ];
+  var RECORD_KEY = 'battleship-record';
+  var AI_DELAY = 700;
+  var AI_HIT_DELAY = 780;
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    recordLabel: $('record-label'),
+    myShipsLabel: $('my-ships-label'),
+    enemyShipsLabel: $('enemy-ships-label'),
+    shotsLabel: $('shots-label'),
+    status: $('status'),
+    placePanel: $('place-panel'),
+    shipChips: $('ship-chips'),
+    rotateBtn: $('rotate-btn'),
+    randomBtn: $('random-btn'),
+    clearBtn: $('clear-btn'),
+    boards: $('boards'),
+    myLabel: $('my-label'),
+    myBoard: $('my-board'),
+    enemyBox: $('enemy-box'),
+    enemyLabel: $('enemy-label'),
+    enemyBoard: $('enemy-board'),
+    startBattleBtn: $('start-battle-btn'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 随机工具 =====
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rnd(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | placing | battle | over
+  var orientation = 'h'; // 'h' 横向 | 'v' 纵向
+  var selectedShip = 0;
+
+  var playerGrid = [];   // 每格所属我方舰船下标，-1 为海水
+  var enemyGrid = [];    // 每格所属敌方舰船下标，-1 为海水
+  var playerShips = [];  // [{name,size,cells:[],hits,sunk}]
+  var enemyShips = [];
+
+  var playerShots = [];  // 0 未打 / 1 未命中 / 2 命中 / 3 击沉
+  var aiShots = [];      // 电脑对我方海域的射击记录
+
+  var turn = 'player';   // 'player' | 'ai'
+  var previewCells = [];
+  var aiQueue = [];
+  var aiTimer = null;
+  var startTime = 0;
+  var playerStats = { shots: 0, hits: 0 };
+  var aiStats = { shots: 0 };
+  var record = { win: 0, lose: 0 };
+
+  var myCells = [];
+  var enemyCells = [];
+  var audioCtx = null;
+
+  // 读取战绩
+  try {
+    var raw = window.localStorage.getItem(RECORD_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.win === 'number' && typeof parsed.lose === 'number') {
+        record.win = parsed.win;
+        record.lose = parsed.lose;
+      }
+    }
+  } catch (e) {
+    record = { win: 0, lose: 0 };
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(f0, f1, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 舰队生成 =====
+  function makeShips() {
+    var arr = [];
+    for (var i = 0; i < FLEET.length; i++) {
+      arr.push({ name: FLEET[i].name, size: FLEET[i].size, cells: [], hits: 0, sunk: false });
+    }
+    return arr;
+  }
+
+  function placeFleetRandom(grid, ships) {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      for (var z = 0; z < SIZE * SIZE; z++) grid[z] = -1;
+      for (var s = 0; s < ships.length; s++) {
+        ships[s].cells = [];
+        ships[s].hits = 0;
+        ships[s].sunk = false;
+      }
+      var okAll = true;
+      for (var si = 0; si < ships.length; si++) {
+        var size = ships[si].size;
+        var placed = false;
+        for (var t = 0; t < 300; t++) {
+          var horiz = Math.random() < 0.5;
+          var r = rnd(SIZE);
+          var c = rnd(SIZE);
+          var cells = [];
+          var k;
+          if (horiz) {
+            if (c + size > SIZE) continue;
+            for (k = 0; k < size; k++) cells.push(r * SIZE + c + k);
+          } else {
+            if (r + size > SIZE) continue;
+            for (k = 0; k < size; k++) cells.push((r + k) * SIZE + c);
+          }
+          var overlap = false;
+          for (k = 0; k < cells.length; k++) {
+            if (grid[cells[k]] >= 0) { overlap = true; break; }
+          }
+          if (overlap) continue;
+          for (k = 0; k < cells.length; k++) grid[cells[k]] = si;
+          ships[si].cells = cells;
+          placed = true;
+          break;
+        }
+        if (!placed) { okAll = false; break; }
+      }
+      if (okAll) return true;
+    }
+    return false;
+  }
+
+  function allSunk(ships) {
+    for (var i = 0; i < ships.length; i++) {
+      if (!ships[i].sunk) return false;
+    }
+    return true;
+  }
+
+  function remainingShips(ships) {
+    var n = 0;
+    for (var i = 0; i < ships.length; i++) {
+      if (!ships[i].sunk) n++;
+    }
+    return n;
+  }
+
+  function allPlaced() {
+    for (var i = 0; i < playerShips.length; i++) {
+      if (playerShips[i].cells.length === 0) return false;
+    }
+    return true;
+  }
+
+  function nextUnplaced() {
+    for (var i = 0; i < playerShips.length; i++) {
+      if (playerShips[i].cells.length === 0) return i;
+    }
+    return -1;
+  }
+
+  // ===== 棋盘 DOM 构建（一次性） =====
+  function buildBoards() {
+    var i;
+    for (i = 0; i < SIZE * SIZE; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bs-cell';
+      b.setAttribute('data-index', String(i));
+      (function (idx) {
+        b.addEventListener('click', function () {
+          if (this.blur) this.blur();
+          onMyCellClick(idx);
+        });
+        b.addEventListener('mouseenter', function () {
+          onMyCellHover(idx);
+        });
+        b.addEventListener('mouseleave', function () {
+          if (phase === 'placing' && previewCells.length) {
+            previewCells = [];
+            renderMyBoard();
+          }
+        });
+      })(i);
+      els.myBoard.appendChild(b);
+      myCells.push(b);
+
+      var e = document.createElement('button');
+      e.type = 'button';
+      e.className = 'bs-cell';
+      e.setAttribute('data-index', String(i));
+      (function (idx) {
+        e.addEventListener('click', function () {
+          if (this.blur) this.blur();
+          playerFire(idx);
+        });
+      })(i);
+      els.enemyBoard.appendChild(e);
+      enemyCells.push(e);
+    }
+  }
+
+  // ===== 渲染 =====
+  function updateHud() {
+    els.myShipsLabel.textContent = remainingShips(playerShips) + '/' + playerShips.length;
+    els.enemyShipsLabel.textContent = remainingShips(enemyShips) + '/' + enemyShips.length;
+    els.shotsLabel.textContent = playerStats.shots;
+    els.recordLabel.textContent = record.win + ' 胜 ' + record.lose + ' 负';
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function renderMyBoard() {
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      var cls = 'bs-cell';
+      if (playerGrid[i] >= 0) cls += ' ship';
+      if (aiShots[i] === 1) cls += ' miss';
+      else if (aiShots[i] === 2) cls += ' hit';
+      else if (aiShots[i] === 3) cls += ' sunk';
+      if (previewCells.indexOf(i) >= 0) cls += ' preview';
+      myCells[i].className = cls;
+    }
+  }
+
+  function renderEnemyBoard() {
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      var cls = 'bs-cell';
+      if (playerShots[i] === 1) cls += ' miss';
+      else if (playerShots[i] === 2) cls += ' hit';
+      else if (playerShots[i] === 3) cls += ' sunk';
+      enemyCells[i].className = cls;
+    }
+    var active = phase === 'battle' && turn === 'player';
+    if (active) els.enemyBoard.classList.add('active');
+    else els.enemyBoard.classList.remove('active');
+  }
+
+  function renderChips() {
+    els.shipChips.innerHTML = '';
+    for (var i = 0; i < playerShips.length; i++) {
+      var ship = playerShips[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ship-chip';
+      if (ship.cells.length > 0) btn.className += ' placed';
+      if (i === selectedShip && ship.cells.length === 0) btn.className += ' selected';
+      btn.textContent = ship.name + ' ' + ship.size + '格' + (ship.cells.length > 0 ? '（已放）' : '');
+      if (ship.cells.length > 0 || phase !== 'placing') {
+        btn.disabled = true;
+      } else {
+        (function (idx) {
+          btn.addEventListener('click', function () {
+            if (this.blur) this.blur();
+            if (phase !== 'placing') return;
+            selectedShip = idx;
+            previewCells = [];
+            renderAll();
+          });
+        })(i);
+      }
+      els.shipChips.appendChild(btn);
+    }
+  }
+
+  function renderAll() {
+    renderMyBoard();
+    renderEnemyBoard();
+    renderChips();
+    updateHud();
+    els.rotateBtn.textContent = '方向：' + (orientation === 'h' ? '横向' : '纵向');
+    els.startBattleBtn.disabled = !allPlaced() || phase !== 'placing';
+    els.myBoard.className = 'bs-board my' + (phase === 'placing' ? ' placing' : '');
+    els.boards.className = 'bs-boards' + (phase === 'placing' ? ' single' : '');
+  }
+
+  // ===== 布阵逻辑 =====
+  function computePlaceCells(idx, size, orient) {
+    var r = Math.floor(idx / SIZE);
+    var c = idx % SIZE;
+    var cells = [];
+    for (var k = 0; k < size; k++) {
+      var rr = orient === 'h' ? r : r + k;
+      var cc = orient === 'h' ? c + k : c;
+      if (rr >= SIZE || cc >= SIZE) return null;
+      cells.push(rr * SIZE + cc);
+    }
+    for (var m = 0; m < cells.length; m++) {
+      if (playerGrid[cells[m]] >= 0) return null;
+    }
+    return cells;
+  }
+
+  function onMyCellHover(idx) {
+    if (phase !== 'placing' || selectedShip < 0) return;
+    var ship = playerShips[selectedShip];
+    var cells = computePlaceCells(idx, ship.size, orientation);
+    if (cells) {
+      previewCells = cells;
+    } else {
+      previewCells = [];
+    }
+    renderMyBoard();
+  }
+
+  function onMyCellClick(idx) {
+    if (phase !== 'placing') return;
+    if (selectedShip < 0) {
+      setStatus('舰队已布置完毕，点「开始对战」向电脑开炮', 'warn');
+      return;
+    }
+    var ship = playerShips[selectedShip];
+    var cells = computePlaceCells(idx, ship.size, orientation);
+    if (!cells) {
+      setStatus('这里放不下「' + ship.name + '」，换个位置或切换方向', 'warn');
+      playTone(220, 160, 0.15, 0.05, 'square');
+      return;
+    }
+    for (var k = 0; k < cells.length; k++) playerGrid[cells[k]] = selectedShip;
+    ship.cells = cells;
+    playTone(520, 660, 0.07, 0.04, 'sine');
+    previewCells = [];
+    selectedShip = nextUnplaced();
+    renderAll();
+    if (selectedShip < 0) {
+      setStatus('舰队布置完毕！点「开始对战」向电脑开炮', 'ok');
+    } else {
+      setStatus('继续布置：<b>' + playerShips[selectedShip].name + '</b>（' + playerShips[selectedShip].size + ' 格）');
+    }
+  }
+
+  function toggleOrientation() {
+    if (phase !== 'placing') return;
+    orientation = orientation === 'h' ? 'v' : 'h';
+    previewCells = [];
+    renderAll();
+    playTone(440, 500, 0.05, 0.03, 'sine');
+  }
+
+  function clearPlacement() {
+    if (phase !== 'placing') return;
+    for (var i = 0; i < SIZE * SIZE; i++) playerGrid[i] = -1;
+    for (var s = 0; s < playerShips.length; s++) {
+      playerShips[s].cells = [];
+      playerShips[s].hits = 0;
+      playerShips[s].sunk = false;
+    }
+    selectedShip = 0;
+    previewCells = [];
+    renderAll();
+    setStatus('已清空，重新布置你的舰队');
+  }
+
+  function randomPlacement() {
+    if (phase !== 'placing') return;
+    placeFleetRandom(playerGrid, playerShips);
+    selectedShip = nextUnplaced();
+    previewCells = [];
+    renderAll();
+    playTone(520, 660, 0.07, 0.04, 'sine');
+    setStatus('已随机布置好 5 艘船，点「开始对战」向电脑开炮', 'ok');
+  }
+
+  // ===== 流程控制 =====
+  function startPlacement() {
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    phase = 'placing';
+    orientation = 'h';
+    selectedShip = 0;
+    previewCells = [];
+    aiQueue = [];
+
+    playerGrid = [];
+    enemyGrid = [];
+    playerShots = [];
+    aiShots = [];
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      playerGrid.push(-1);
+      enemyGrid.push(-1);
+      playerShots.push(0);
+      aiShots.push(0);
+    }
+    playerShips = makeShips();
+    enemyShips = makeShips();
+    playerStats = { shots: 0, hits: 0 };
+    aiStats = { shots: 0 };
+    turn = 'player';
+
+    els.overlay.hidden = true;
+    els.placePanel.hidden = false;
+    els.enemyBox.classList.add('hidden');
+    els.myLabel.textContent = '我方海域（布阵）';
+    els.enemyLabel.textContent = '敌方海域（点击开炮）';
+    els.startBattleBtn.hidden = false;
+    els.restartBtn.hidden = true;
+
+    renderAll();
+    setStatus('① 先布置你的舰队：选一艘船，在我方海域点击放置（可用「随机布置」一键摆好）');
+  }
+
+  function startBattle() {
+    if (phase !== 'placing' || !allPlaced()) return;
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    phase = 'battle';
+    placeFleetRandom(enemyGrid, enemyShips);
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      playerShots[i] = 0;
+      aiShots[i] = 0;
+    }
+    playerStats = { shots: 0, hits: 0 };
+    aiStats = { shots: 0 };
+    aiQueue = [];
+    turn = 'player';
+    startTime = Date.now();
+
+    els.placePanel.hidden = true;
+    els.enemyBox.classList.remove('hidden');
+    els.myLabel.textContent = '我方海域';
+    els.startBattleBtn.hidden = true;
+    els.restartBtn.hidden = false;
+
+    renderAll();
+    setStatus('② 你的回合：点击<b>敌方海域</b>的格子开炮（命中继续，打空换电脑）');
+  }
+
+  // ===== 对战逻辑 =====
+  function playerFire(idx) {
+    if (phase !== 'battle' || turn !== 'player') return;
+    if (playerShots[idx] !== 0) return;
+    playerStats.shots++;
+    var si = enemyGrid[idx];
+    if (si < 0) {
+      playerShots[idx] = 1;
+      playTone(300, 250, 0.09, 0.035, 'sine');
+      turn = 'ai';
+      renderAll();
+      setStatus('未命中……轮到电脑开炮');
+      aiTimer = setTimeout(function () { aiMove(); }, AI_DELAY);
+      return;
+    }
+    playerShots[idx] = 2;
+    playerStats.hits++;
+    var ship = enemyShips[si];
+    ship.hits++;
+    if (ship.hits >= ship.size) {
+      ship.sunk = true;
+      for (var k = 0; k < ship.cells.length; k++) playerShots[ship.cells[k]] = 3;
+      renderAll();
+      if (allSunk(enemyShips)) {
+        finish(true);
+        return;
+      }
+      playTone(660, 880, 0.14, 0.06, 'sine');
+      setStatus('命中！击沉敌方「' + ship.name + '」！继续开炮', 'ok');
+    } else {
+      playTone(520, 760, 0.1, 0.05, 'sine');
+      renderAll();
+      setStatus('命中敌方「' + ship.name + '」！继续开炮', 'ok');
+    }
+  }
+
+  function addNeighbors(idx) {
+    var r = Math.floor(idx / SIZE);
+    var c = idx % SIZE;
+    var nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+    for (var i = 0; i < nb.length; i++) {
+      var nr = nb[i][0];
+      var nc = nb[i][1];
+      if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+      var n = nr * SIZE + nc;
+      if (aiShots[n] === 0) aiQueue.push(n);
+    }
+  }
+
+  function aiChooseTarget() {
+    while (aiQueue.length > 0) {
+      var cand = aiQueue.shift();
+      if (aiShots[cand] === 0) return cand;
+    }
+    var free = [];
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      if (aiShots[i] === 0) free.push(i);
+    }
+    if (!free.length) return -1;
+    return free[rnd(free.length)];
+  }
+
+  function aiMove() {
+    if (phase !== 'battle' || turn !== 'ai') return;
+    var idx = aiChooseTarget();
+    if (idx < 0) return;
+    aiStats.shots++;
+    var si = playerGrid[idx];
+    if (si < 0) {
+      aiShots[idx] = 1;
+      playTone(300, 250, 0.09, 0.035, 'sine');
+      turn = 'player';
+      renderAll();
+      setStatus('电脑开炮：未命中。轮到你开炮了');
+      return;
+    }
+    aiShots[idx] = 2;
+    var ship = playerShips[si];
+    ship.hits++;
+    var sunkNow = false;
+    if (ship.hits >= ship.size) {
+      ship.sunk = true;
+      sunkNow = true;
+      for (var k = 0; k < ship.cells.length; k++) aiShots[ship.cells[k]] = 3;
+      aiQueue = [];
+    } else {
+      addNeighbors(idx);
+    }
+    renderAll();
+    if (sunkNow) {
+      playTone(180, 110, 0.25, 0.055, 'square');
+      setStatus('电脑开炮：击沉了你的「' + ship.name + '」！', 'warn');
+    } else {
+      playTone(420, 300, 0.12, 0.05, 'square');
+      setStatus('电脑开炮：命中！它还会继续开炮……', 'warn');
+    }
+    if (allSunk(playerShips)) {
+      finish(false);
+      return;
+    }
+    aiTimer = setTimeout(function () { aiMove(); }, AI_HIT_DELAY);
+  }
+
+  function saveRecord() {
+    try {
+      window.localStorage.setItem(RECORD_KEY, JSON.stringify(record));
+    } catch (e) {}
+  }
+
+  function finish(win) {
+    phase = 'over';
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    if (win) record.win++; else record.lose++;
+    saveRecord();
+    renderAll();
+
+    var elapsed = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+    var acc = playerStats.shots > 0 ? Math.round(playerStats.hits / playerStats.shots * 100) : 0;
+
+    els.overlayIcon.textContent = win ? '⚓' : '🌊';
+    els.overlayTitle.textContent = win ? '胜利！' : '惜败';
+    els.overlayDesc.textContent = win
+      ? '你击沉了电脑的整支舰队，海战大获全胜！换个布阵再战一局试试。'
+      : '电脑先击沉了你的舰队，调整布阵和开炮策略，再来一局！';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + (win ? '胜利' : '失败') + ' <small>命中率 ' + acc + '%</small></div>' +
+      '<div>你开炮 ' + playerStats.shots + ' 次（命中 ' + playerStats.hits + ' 次）· 电脑开炮 ' + aiStats.shots + ' 次</div>' +
+      '<div>用时 ' + elapsed + ' 秒 · 当前战绩 ' + record.win + ' 胜 ' + record.lose + ' 负</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再来一局';
+    els.overlay.hidden = false;
+
+    if (win) {
+      playTone(660, 880, 0.16, 0.06, 'sine');
+      setTimeout(function () { playTone(880, 1180, 0.2, 0.06, 'sine'); }, 150);
+    } else {
+      playTone(330, 180, 0.3, 0.055, 'triangle');
+    }
+    if (win) setStatus('胜利！你击沉了电脑的全部舰船', 'ok');
+    else setStatus('惜败：你的舰队被全部击沉', 'warn');
+  }
+
+  // ===== 事件绑定 =====
+  els.rotateBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    toggleOrientation();
+  });
+
+  els.randomBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    randomPlacement();
+  });
+
+  els.clearBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    clearPlacement();
+  });
+
+  els.startBattleBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startBattle();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startPlacement();
+  });
+
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    startPlacement();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (e.key === 'r' || e.key === 'R') {
+      if (phase === 'placing') toggleOrientation();
+    }
+  });
+
+  // ===== 初始化 =====
+  buildBoards();
+  startPlacement();
+  // 初始停在开始遮罩
+  els.overlay.hidden = false;
+})();
+</script>
+</body>
+</html>
