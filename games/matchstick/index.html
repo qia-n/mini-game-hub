@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>火柴棒算式 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.score strong { color: var(--warn); }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 算式舞台 */
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 420px;
+    min-height: 168px;
+    margin: 0 auto 12px;
+    padding: 20px 8px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .stage.shake {
+    animation: shakeAnim 0.4s ease;
+  }
+
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+  }
+
+  .equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .equation.solved .tok {
+    filter: drop-shadow(0 0 4px rgba(31, 122, 61, 0.45));
+  }
+
+  .tok {
+    position: relative;
+    width: 46px;
+    height: 84px;
+    flex: 0 0 auto;
+  }
+
+  .tok.narrow { width: 40px; }
+
+  /* 火柴段通用样式 */
+  .seg {
+    position: absolute;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+    transition: background 0.12s, transform 0.12s, opacity 0.12s;
+  }
+
+  .seg.on {
+    background: #2b2b2b;
+  }
+
+  /* 数字七段位置 */
+  .seg-a { left: 6px; top: 0; width: 34px; height: 7px; }
+  .seg-b { right: 0; top: 5px; width: 7px; height: 34px; }
+  .seg-c { right: 0; bottom: 5px; width: 7px; height: 34px; }
+  .seg-d { left: 6px; bottom: 0; width: 34px; height: 7px; }
+  .seg-e { left: 0; bottom: 5px; width: 7px; height: 34px; }
+  .seg-f { left: 0; top: 5px; width: 7px; height: 34px; }
+  .seg-g { left: 6px; top: 38.5px; width: 34px; height: 7px; }
+
+  /* 运算符段位置 */
+  .op-h { left: 5px; top: 38.5px; width: 36px; height: 7px; }
+  .op-v { left: 19.5px; top: 19px; width: 7px; height: 46px; }
+  .op-h1 { left: 5px; top: 29px; width: 36px; height: 7px; }
+  .op-h2 { left: 5px; top: 48px; width: 36px; height: 7px; }
+
+  /* 可点击状态 */
+  .seg.on.pickable {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .seg.on.pickable:hover {
+    background: #b23a26;
+    transform: scale(1.06);
+  }
+
+  .seg.on.picked {
+    background: #ffe066;
+    box-shadow: 0 0 0 2px #b23a26;
+  }
+
+  .seg.hole {
+    background: transparent;
+    border: 2px dashed rgba(178, 58, 38, 0.75);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .seg.slot {
+    border: 2px dashed rgba(43, 43, 43, 0.4);
+    background: rgba(255, 224, 102, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+    animation: pulseSlot 1s ease-in-out infinite;
+  }
+
+  .seg.slot:hover {
+    background: rgba(255, 224, 102, 0.85);
+    border-color: #2b2b2b;
+  }
+
+  @keyframes pulseSlot {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  /* 操作区 */
+  .actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    flex: 1 1 0;
+    padding: 12px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .hint {
+    margin: 12px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .tok { width: 38px; height: 74px; }
+    .tok.narrow { width: 34px; }
+    .equation { gap: 4px; }
+    .seg-a { left: 5px; width: 28px; height: 6px; }
+    .seg-b { top: 4px; width: 6px; height: 30px; }
+    .seg-c { bottom: 4px; width: 6px; height: 30px; }
+    .seg-d { left: 5px; width: 28px; height: 6px; }
+    .seg-e { bottom: 4px; width: 6px; height: 30px; }
+    .seg-f { top: 4px; width: 6px; height: 30px; }
+    .seg-g { left: 5px; top: 34px; width: 28px; height: 6px; }
+    .op-h { left: 4px; top: 34px; width: 30px; height: 6px; }
+    .op-v { left: 16px; top: 16px; width: 6px; height: 42px; }
+    .op-h1 { left: 4px; top: 25px; width: 30px; height: 6px; }
+    .op-h2 { left: 4px; top: 42px; width: 30px; height: 6px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">火柴棒算式</h1>
+      <p class="subtitle">移动 1 根火柴 · 让错误的算式成立 · 每关唯一解</p>
+    </div>
+    <div class="best">最佳总分<strong id="best-label">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1/5</strong></div>
+    <div class="hud-item">错误尝试<strong id="wrong-label">0</strong></div>
+    <div class="hud-item score">总分<strong id="score-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，移动一根火柴让算式成立</div>
+
+  <div class="stage" id="stage">
+    <div class="equation" id="equation" aria-label="火柴棒算式"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="undo-btn">↶ 撤销一步</button>
+    <button type="button" class="ghost" id="reset-btn">↻ 重开本关</button>
+  </div>
+
+  <p class="hint">玩法：屏幕上每个数字由 7 根火柴拼成（就像电子表的数字），加号 + 是两根火柴，减号 − 是一根，等号 = 是两根。每关的算式现在是错的，你只能<b>移动恰好 1 根火柴</b>：先点一根亮着的火柴把它「拿起来」（变成黄色），再点任意一个虚线空位把它放下去。放下的位置必须能拼成合法的数字或符号，不能凭空多出一根或少掉一根火柴。移动后如果算式成立就过关！提示：把 + 的竖火柴拿走会变成 −，把 − 上方的虚线空位放上竖火柴会变成 +。每关满分 100 分，每次错误尝试 −20 分（最低 40 分）；「撤销一步」可撤回刚才的移动，「重开本关」恢复初始算式并清零错误次数。共 5 关，全部都有唯一解！键盘可按 Esc 取消当前拿起的火柴。</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🔥</div>
+      <h2 class="panel-title" id="overlay-title">火柴棒算式</h2>
+      <p class="panel-desc" id="overlay-desc">每个数字由 <b>7 根火柴</b>拼成（像电子表上的数字），加号 <b>+</b> 是两根、减号 <b>−</b> 是一根、等号 <b>=</b> 是两根。每关算式都是错的，你只能<b>移动恰好 1 根火柴</b>让它成立。<br>操作：<b>先点一根亮着的火柴</b>把它拿起来（变成黄色），此时所有虚线空位会亮起，<b>再点一个虚线空位</b>把它放下。放下的位置必须能组成合法的数字或符号，否则会提示不行。<br>小技巧：把 + 的竖火柴拿走会变成 −；把 − 的竖空位放上火柴会变成 +。移动后算式不成立会扣分并自动弹回；每关满分 100 分，每次错误尝试 −20 分（最低 40 分）。共 5 关，每关都有唯一解，动脑想想吧！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  // 每关：tokens 为初始错误算式（数字为单字符），solution 为唯一解
+  var LEVELS = [
+    { tokens: '4+9=4', solution: '4+0=4' },
+    { tokens: '7-5=4', solution: '7-3=4' },
+    { tokens: '1-1=6', solution: '1-1=0' },
+    { tokens: '4+0=13', solution: '4+9=13' },
+    { tokens: '0+9=11', solution: '8+3=11' }
+  ];
+  var ALL_SEGS = 'abcdefg';
+  var SEG = {
+    0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc',
+    5: 'afgcd', 6: 'afgecd', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'
+  };
+  // 段集合 → 数字 反查表
+  var SEG2D = {};
+  (function () {
+    for (var d in SEG) {
+      if (!Object.prototype.hasOwnProperty.call(SEG, d)) continue;
+      var key = SEG[d].split('').sort().join('');
+      SEG2D[key] = parseInt(d, 10);
+    }
+  })();
+  // 运算符的段位定义：'+' 有横 h 与竖 v；'-' 只有横 h（竖 v 为空位，可加火柴）；'=' 有两条横 h1、h2
+  var OP_SLOTS = { '+': ['h', 'v'], '-': ['h'], '=': ['h1', 'h2'] };
+  var SLOT2OP = {
+    'h,v': '+',
+    'h': '-',
+    'h1,h2': '='
+  };
+  var BASE_SCORE = 100;
+  var WRONG_PENALTY = 20;
+  var MIN_SCORE = 40;
+  var BEST_KEY = 'matchstick-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    levelLabel: $('level-label'),
+    wrongLabel: $('wrong-label'),
+    scoreLabel: $('score-label'),
+    bestLabel: $('best-label'),
+    status: $('status'),
+    stage: $('stage'),
+    equation: $('equation'),
+    undoBtn: $('undo-btn'),
+    resetBtn: $('reset-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | clearing | over
+  var levelIndex = 0;
+  // 当前令牌数组：[{ kind:'digit', value:0-9 } | { kind:'op', ch:'+'|'-'|'=' }]
+  var tokens = [];
+  var picked = null;    // null | { ti, slot }
+  var history = [];     // 快照栈（用于撤销）
+  var wrongCount = 0;
+  var totalScore = 0;
+  var best = 0;
+  var levelTimer = null;
+  var revertTimer = null;
+  var audioCtx = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(f0, f1, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 数据转换 =====
+  function parseLevelTokens(str) {
+    var arr = [];
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (ch === '+' || ch === '-' || ch === '=') {
+        arr.push({ kind: 'op', ch: ch });
+      } else {
+        arr.push({ kind: 'digit', value: parseInt(ch, 10) });
+      }
+    }
+    return arr;
+  }
+
+  function cloneTokens(arr) {
+    return arr.map(function (t) {
+      if (t.kind === 'digit') return { kind: 'digit', value: t.value };
+      return { kind: 'op', ch: t.ch };
+    });
+  }
+
+  function tokensToString(arr) {
+    var s = '';
+    for (var i = 0; i < arr.length; i++) {
+      s += arr[i].kind === 'digit' ? String(arr[i].value) : arr[i].ch;
+    }
+    return s;
+  }
+
+  // 某令牌的亮段数组
+  function litSlotsOf(t) {
+    if (t.kind === 'digit') return SEG[t.value].split('');
+    return OP_SLOTS[t.ch].slice();
+  }
+
+  // 某令牌所有可放火柴的空位
+  function emptySlotsOf(t) {
+    if (t.kind === 'digit') {
+      var lit = SEG[t.value];
+      var out = [];
+      for (var i = 0; i < ALL_SEGS.length; i++) {
+        if (lit.indexOf(ALL_SEGS.charAt(i)) < 0) out.push(ALL_SEGS.charAt(i));
+      }
+      return out;
+    }
+    if (t.ch === '-') return ['v']; // 减号上方空位可加竖火柴变成加号
+    return [];
+  }
+
+  // 把段集合转为合法令牌；不合法返回 null
+  function slotsToToken(kind, slots) {
+    if (kind === 'digit') {
+      var key = slots.slice().sort().join('');
+      if (SEG2D[key] === undefined) return null;
+      return { kind: 'digit', value: SEG2D[key] };
+    }
+    var okey = slots.slice().sort().join(',');
+    if (SLOT2OP[okey] === undefined) return null;
+    return { kind: 'op', ch: SLOT2OP[okey] };
+  }
+
+  // 解析算式：返回 {valid:bool, ok:bool, text:string}
+  function evaluate(arr) {
+    var s = tokensToString(arr);
+    var m = /^(\d+)([+-])(\d+)=(\d+)$/.exec(s);
+    if (!m) return { valid: false, ok: false, text: s };
+    var a = parseInt(m[1], 10);
+    var b = parseInt(m[3], 10);
+    var c = parseInt(m[4], 10);
+    var lhs = m[2] === '+' ? a + b : a - b;
+    return { valid: true, ok: lhs === c, text: s, lhs: lhs, rhs: c };
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.levelLabel.textContent = (levelIndex + 1) + '/' + LEVELS.length;
+    els.wrongLabel.textContent = wrongCount;
+    els.scoreLabel.textContent = totalScore;
+    els.bestLabel.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function statusForLevel() {
+    setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 移动 <b>1 根</b>火柴让算式成立：先点一根亮着的火柴，再点虚线空位');
+  }
+
+  // 重新渲染算式
+  function renderEquation() {
+    els.equation.innerHTML = '';
+    els.equation.classList.remove('solved');
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var t = tokens[ti];
+      var tokEl = document.createElement('div');
+      tokEl.className = 'tok' + (t.kind === 'op' ? ' narrow' : '');
+      tokEl.setAttribute('data-ti', String(ti));
+
+      if (t.kind === 'digit') {
+        var lit = SEG[t.value];
+        for (var s = 0; s < ALL_SEGS.length; s++) {
+          var seg = ALL_SEGS.charAt(s);
+          var isLit = lit.indexOf(seg) >= 0;
+          var isHole = picked && picked.ti === ti && picked.slot === seg;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'seg seg-' + seg;
+          if (isHole) {
+            btn.className += ' hole';
+          } else if (isLit) {
+            btn.className += ' on';
+            if (picked) {
+              btn.className += ' picked';
+            } else if (phase === 'playing') {
+              btn.className += ' pickable';
+            }
+          } else if (picked) {
+            btn.className += ' slot';
+          }
+          btn.setAttribute('data-ti', String(ti));
+          btn.setAttribute('data-slot', seg);
+          bindSegClick(btn);
+          tokEl.appendChild(btn);
+        }
+      } else {
+        // 运算符
+        var slots;
+        if (t.ch === '+') slots = ['h', 'v'];
+        else if (t.ch === '-') slots = ['h', 'v']; // h 亮、v 空
+        else slots = ['h1', 'h2'];
+        for (var k = 0; k < slots.length; k++) {
+          var sl = slots[k];
+          var isLitOp = OP_SLOTS[t.ch].indexOf(sl) >= 0;
+          var isHoleOp = picked && picked.ti === ti && picked.slot === sl;
+          var b2 = document.createElement('button');
+          b2.type = 'button';
+          b2.className = 'seg op-' + sl;
+          if (isHoleOp) {
+            b2.className += ' hole';
+          } else if (isLitOp) {
+            b2.className += ' on';
+            if (picked) {
+              b2.className += ' picked';
+            } else if (phase === 'playing') {
+              b2.className += ' pickable';
+            }
+          } else if (picked) {
+            b2.className += ' slot';
+          }
+          b2.setAttribute('data-ti', String(ti));
+          b2.setAttribute('data-slot', sl);
+          bindSegClick(b2);
+          tokEl.appendChild(b2);
+        }
+      }
+      els.equation.appendChild(tokEl);
+    }
+  }
+
+  function bindSegClick(btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var ti = parseInt(this.getAttribute('data-ti'), 10);
+      var slot = this.getAttribute('data-slot');
+      onSegClick(ti, slot);
+    });
+  }
+
+  // ===== 交互逻辑 =====
+  function shakeStage() {
+    els.stage.classList.remove('shake');
+    void els.stage.offsetWidth;
+    els.stage.classList.add('shake');
+  }
+
+  function onSegClick(ti, slot) {
+    if (phase !== 'playing') return;
+    var t = tokens[ti];
+    if (!t) return;
+    var lit = litSlotsOf(t);
+    var isEmpty = lit.indexOf(slot) < 0;
+
+    if (!picked) {
+      // 拿一根亮着的火柴
+      if (!isEmpty) {
+        picked = { ti: ti, slot: slot };
+        playTone(520, 680, 0.06, 0.04, 'sine');
+        renderEquation();
+        setStatus('已拿起一根火柴 · 再点一个<b>虚线空位</b>把它放下（再点自己可取消）');
+      }
+      return;
+    }
+
+    // 已拿着火柴
+    if (picked.ti === ti && picked.slot === slot) {
+      // 点击自己 → 放回原处（取消）
+      picked = null;
+      renderEquation();
+      statusForLevel();
+      return;
+    }
+    if (!isEmpty) {
+      // 点到了另一根亮着的火柴 → 换拿那根
+      picked = { ti: ti, slot: slot };
+      playTone(520, 680, 0.06, 0.04, 'sine');
+      renderEquation();
+      setStatus('改拿这根火柴 · 再点一个<b>虚线空位</b>放下');
+      return;
+    }
+
+    // 尝试把火柴放到空位：先验证移动后源 / 目标令牌都合法
+    var srcTi = picked.ti;
+    var srcSlot = picked.slot;
+    var origSrc = tokens[srcTi];
+    var origDst = tokens[ti];
+    var srcSlots = litSlotsOf(origSrc).filter(function (x) { return x !== srcSlot; });
+    var dstSlots = litSlotsOf(origDst).concat([slot]);
+    var newSrc, newDst;
+
+    if (srcTi === ti) {
+      // 同一个字符内挪动：拿走 srcSlot、放上 slot 后必须仍是一个合法字符
+      var combined = slotsToToken(origDst.kind, dstSlots.filter(function (x) { return x !== srcSlot; }));
+      if (!combined) {
+        shakeStage();
+        playTone(180, 140, 0.18, 0.06, 'square');
+        setStatus(origDst.kind === 'digit' ? '这样挪完拼不成一个数字，换个空位试试' : '这里放不了火柴，换个空位试试', 'warn');
+        return;
+      }
+      newSrc = combined;
+      newDst = combined;
+    } else {
+      newDst = slotsToToken(origDst.kind, dstSlots);
+      if (!newDst) {
+        shakeStage();
+        playTone(180, 140, 0.18, 0.06, 'square');
+        setStatus(origDst.kind === 'digit' ? '这个位置放下去拼不成一个数字，换个空位试试' : '这里放不了火柴，换个空位试试', 'warn');
+        return;
+      }
+      newSrc = slotsToToken(origSrc.kind, srcSlots);
+      if (!newSrc) {
+        shakeStage();
+        playTone(180, 140, 0.18, 0.06, 'square');
+        setStatus('拿走这根火柴后原来的字符就不成立了，换一根试试', 'warn');
+        return;
+      }
+    }
+
+    // 应用移动
+    history.push({ tokens: cloneTokens(tokens), picked: null });
+    tokens[srcTi] = newSrc;
+    tokens[ti] = newDst;
+    picked = null;
+    renderEquation();
+    playTone(560, 420, 0.08, 0.045, 'triangle');
+
+    // 判断结果
+    var r = evaluate(tokens);
+    if (r.valid && r.ok) {
+      levelClear();
+    } else {
+      wrongCount += 1;
+      updateHud();
+      var msg = r.valid
+        ? '算式还不成立：' + r.text.replace('=', ' = ') + '（左边是 ' + r.lhs + '，右边是 ' + r.rhs + '），火柴已自动弹回'
+        : '这不成一个算式，火柴已自动弹回';
+      setStatus(msg, 'warn');
+      playTone(220, 150, 0.22, 0.06, 'square');
+      shakeStage();
+      var snap = history[history.length - 1];
+      clearTimeout(revertTimer);
+      revertTimer = setTimeout(function () {
+        if (phase !== 'playing') return;
+        tokens = cloneTokens(snap.tokens);
+        picked = null;
+        renderEquation();
+        setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 再试一次：移动 <b>1 根</b>火柴让算式成立');
+      }, 900);
+    }
+  }
+
+  function levelClear() {
+    phase = 'clearing';
+    var gain = Math.max(MIN_SCORE, BASE_SCORE - wrongCount * WRONG_PENALTY);
+    totalScore += gain;
+    updateHud();
+    els.equation.classList.add('solved');
+    var eqText = tokensToString(tokens);
+    setStatus('答对了！' + eqText.replace('=', ' = ') + ' 成立 · 本关得 <b>+' + gain + ' 分</b>', 'ok');
+    playTone(660, 880, 0.14, 0.06, 'sine');
+    setTimeout(function () {
+      playTone(880, 1180, 0.18, 0.06, 'sine');
+    }, 130);
+
+    clearTimeout(levelTimer);
+    levelTimer = setTimeout(function () {
+      if (levelIndex + 1 < LEVELS.length) {
+        levelIndex += 1;
+        startLevel();
+      } else {
+        finishGame();
+      }
+    }, 1150);
+  }
+
+  function startLevel() {
+    clearTimeout(revertTimer);
+    phase = 'playing';
+    tokens = parseLevelTokens(LEVELS[levelIndex].tokens);
+    picked = null;
+    history = [];
+    wrongCount = 0;
+    updateHud();
+    renderEquation();
+    statusForLevel();
+  }
+
+  function startGame() {
+    clearTimeout(levelTimer);
+    clearTimeout(revertTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    levelIndex = 0;
+    totalScore = 0;
+    els.overlay.hidden = true;
+    startLevel();
+  }
+
+  function undo() {
+    if (phase !== 'playing') return;
+    clearTimeout(revertTimer);
+    if (picked) {
+      picked = null;
+      renderEquation();
+      statusForLevel();
+      return;
+    }
+    if (!history.length) {
+      setStatus('还没有可以撤销的移动', 'warn');
+      return;
+    }
+    var snap = history.pop();
+    tokens = cloneTokens(snap.tokens);
+    picked = null;
+    renderEquation();
+    playTone(300, 240, 0.08, 0.04, 'sine');
+    setStatus('已撤销上一步，回到之前的算式');
+  }
+
+  function finishGame() {
+    phase = 'over';
+    var isNewBest = totalScore > best;
+    if (isNewBest) {
+      best = totalScore;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('五关全部通过！总分 ' + totalScore + ' 分', 'ok');
+    playTone(660, 990, 0.2, 0.06, 'sine');
+
+    var finalScore = totalScore;
+    var bestNow = best;
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '🔥';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '全部通关！';
+    els.overlayDesc.textContent = isNewBest
+      ? '太厉害了，五道火柴棒算式全部一次想通，刷新了最佳总分！'
+      : '五道火柴棒算式全部破解！少错几次就能拿到更高的分数。';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + finalScore + ' <small>分</small></div>' +
+      '<div>五关全通 · 历史最佳 ' + bestNow + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再玩一次';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 事件绑定 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.undoBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    undo();
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing' && phase !== 'clearing') return;
+    clearTimeout(levelTimer);
+    startLevel();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (phase !== 'playing') return;
+      if (picked) {
+        picked = null;
+        renderEquation();
+        statusForLevel();
+      }
+    } else if (e.key === 'z' || e.key === 'Z') {
+      undo();
+    }
+  });
+
+  // ===== 初始化 =====
+  updateHud();
+  // 初始展示第 1 关算式（不可操作，等待开始）
+  tokens = parseLevelTokens(LEVELS[0].tokens);
+  renderEquation();
+})();
+</script>
+</body>
+</html>

@@ -423,5 +423,15 @@ window.GAME_REGISTRY = [
     icon: '💧',
     accent: '#1e3a8a',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'matchstick',
+    title: '火柴棒算式',
+    description: '移动 1 根火柴，让错误的算式成立，每关唯一解！',
+    tags: ['益智', '逻辑', '推理'],
+    category: 'mind',
+    icon: '🔥',
+    accent: '#b91c1c',
+    addedAt: '2026-12-28'
   }
 ];
