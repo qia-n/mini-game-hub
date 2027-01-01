@@ -413,5 +413,15 @@ window.GAME_REGISTRY = [
     icon: '🏃',
     accent: '#9a3412',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'water-jug',
+    title: '量水谜题',
+    description: '三只无刻度水壶，倒出目标水量，步数越少越好！',
+    tags: ['益智', '规划', '逻辑'],
+    category: 'mind',
+    icon: '💧',
+    accent: '#1e3a8a',
+    addedAt: '2026-12-28'
   }
 ];
