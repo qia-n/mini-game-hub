@@ -433,5 +433,15 @@ window.GAME_REGISTRY = [
     icon: '🔥',
     accent: '#b91c1c',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'balance-fake',
+    title: '找假币',
+    description: '天平找偏轻假币，用最少称量次数锁定它！',
+    tags: ['益智', '推理', '称量'],
+    category: 'mind',
+    icon: '⚖️',
+    accent: '#7c2d12',
+    addedAt: '2026-12-28'
   }
 ];

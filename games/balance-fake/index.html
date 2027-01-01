@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>找假币 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+    --left: #1d4ed8;
+    --right: #b45309;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.score strong { color: var(--warn); }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 模式切换 */
+  .modes {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 10px;
+  }
+
+  .mode-btn {
+    flex: 1 1 0;
+    padding: 9px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .mode-btn.active {
+    background: var(--marker);
+  }
+
+  .mode-btn:active { transform: translate(1px, 1px); }
+
+  /* 硬币区 */
+  .board {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 14px 10px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .coins {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .coin {
+    position: relative;
+    width: 52px;
+    padding: 4px 0 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    border: 2px solid var(--ink);
+    border-radius: 50% 50% 46% 46% / 52% 52% 44% 44%;
+    background: #f6e7b8;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.12s, transform 0.1s, border-color 0.12s;
+  }
+
+  .coin:hover { transform: translateY(-2px); }
+
+  .coin .tag {
+    font-size: 10px;
+    font-weight: 700;
+    min-height: 14px;
+    line-height: 14px;
+    color: var(--dim);
+  }
+
+  .coin.left {
+    background: #dbeafe;
+    border-color: var(--left);
+  }
+
+  .coin.left .tag { color: var(--left); }
+
+  .coin.right {
+    background: #ffedd5;
+    border-color: var(--right);
+  }
+
+  .coin.right .tag { color: var(--right); }
+
+  /* 天平区 */
+  .scale {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 10px;
+  }
+
+  .pan-card {
+    flex: 1 1 0;
+    min-height: 78px;
+    padding: 8px 6px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.35s ease, background 0.2s;
+  }
+
+  .pan-card.up { transform: translateY(-8px) rotate(-2deg); background: #eef6ff; }
+  .pan-card.down { transform: translateY(6px) rotate(2deg); background: #fff3e6; }
+
+  .pan-card .pan-title {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  .pan-card .pan-coins {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+
+  .fulcrum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 30px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .fulcrum .tri {
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 26px solid #2b2b2b;
+    margin-bottom: 2px;
+  }
+
+  /* 操作按钮 */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    flex: 1 1 0;
+    min-width: 100px;
+    padding: 11px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .ghost.main { background: var(--marker); }
+  .ghost.main:hover { background: #fff7cc; }
+
+  .history {
+    width: 100%;
+    max-width: 420px;
+    margin: 10px auto 0;
+    padding: 8px 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 12.5px;
+    color: var(--dim);
+    min-height: 40px;
+  }
+
+  .history .h-title {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .history .h-line { line-height: 1.7; }
+
+  .hint {
+    margin: 12px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .coin { width: 46px; font-size: 15px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">找假币</h1>
+      <p class="subtitle">只有一架天平 · 假币比真币轻 · 用最少次数找出它</p>
+    </div>
+    <div class="best">最佳总分<strong id="best-label">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">关卡<strong id="level-label">1/5</strong></div>
+    <div class="hud-item">已称次数<strong id="weigh-label">0</strong></div>
+    <div class="hud-item score">总分<strong id="score-label">0</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，用天平找出那枚偏轻的假币</div>
+
+  <div class="modes">
+    <button type="button" class="mode-btn active" id="mode-place">① 放上秤盘</button>
+    <button type="button" class="mode-btn" id="mode-accuse">② 指认假币</button>
+  </div>
+
+  <div class="board">
+    <div class="coins" id="coins" aria-label="硬币列表"></div>
+  </div>
+
+  <div class="scale">
+    <div class="pan-card" id="pan-left">
+      <div class="pan-title">左盘</div>
+      <div class="pan-coins" id="left-coins">—</div>
+    </div>
+    <div class="fulcrum"><span class="tri"></span></div>
+    <div class="pan-card" id="pan-right">
+      <div class="pan-title">右盘</div>
+      <div class="pan-coins" id="right-coins">—</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost main" id="weigh-btn">⚖ 称一称</button>
+    <button type="button" class="ghost" id="clear-btn">清空秤盘</button>
+    <button type="button" class="ghost" id="reset-btn">↻ 重开本关</button>
+  </div>
+
+  <div class="history" id="history"><span class="h-title">称量记录</span><br><span class="h-line">还没有称过。</span></div>
+
+  <p class="hint">玩法：每关有一堆外观一模一样的硬币，其中<b>恰好有 1 枚假币，而且假币比真币轻</b>。你有一架天平，每次可以把任意硬币放到左盘或右盘然后「称一称」：天平会告诉你左盘轻、右盘轻，还是两边一样重（平衡）。利用结果一步步排除，最终找出那枚假币！操作方式：默认在「① 放上秤盘」模式，点硬币会循环切换 <b>未放 → 左盘 → 右盘 → 未放</b>；放好后点「⚖ 称一称」。想提交答案时，切到「② 指认假币」模式，再点你认为是假币的那一枚。指认错误会扣 20 分并可以继续称量；指认正确就过关。共 5 关（3 / 6 / 9 / 12 / 15 枚硬币），最少称量次数依次为 1 / 2 / 2 / 3 / 3 次；每关满分 100 分，多用 1 次称量扣 20 分、指认错误每次扣 20 分（最低 40 分），总分越高越好！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">⚖️</div>
+      <h2 class="panel-title" id="overlay-title">找假币</h2>
+      <p class="panel-desc" id="overlay-desc">每关有一堆硬币，其中<b>恰好 1 枚是假币，而且假币比真币轻</b>。你有一架天平：把硬币分别放到<b>左盘</b>和<b>右盘</b>，然后点「称一称」，它会告诉你<b>哪边更轻</b>或者<b>两边平衡</b>。<br>操作：在「① 放上秤盘」模式下，点硬币循环切换 <b>未放 → 左盘 → 右盘 → 未放</b>；放好后点「⚖ 称一称」。想提交答案时切到「② 指认假币」模式，点你认定的那枚硬币。指认错会扣 20 分（可以继续称量），指认对就过关。<br>共 5 关（3 / 6 / 9 / 12 / 15 枚），最少称量次数依次为 <b>1 / 2 / 2 / 3 / 3 次</b>。每关满分 100 分，多称 1 次扣 20 分、错认每次扣 20 分（最低 40 分）。动动脑子，别乱称！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  // 每关：硬币数量 n、最少称量次数 opt（3^k ≥ n）
+  var LEVELS = [
+    { n: 3, opt: 1 },
+    { n: 6, opt: 2 },
+    { n: 9, opt: 2 },
+    { n: 12, opt: 3 },
+    { n: 15, opt: 3 }
+  ];
+  var BASE_SCORE = 100;
+  var EXTRA_WEIGH_PENALTY = 20;
+  var WRONG_ACCUSE_PENALTY = 20;
+  var MIN_SCORE = 40;
+  var REAL_W = 10;
+  var FAKE_W = 9;
+  var BEST_KEY = 'balance-fake-best';
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    levelLabel: $('level-label'),
+    weighLabel: $('weigh-label'),
+    scoreLabel: $('score-label'),
+    bestLabel: $('best-label'),
+    status: $('status'),
+    modePlace: $('mode-place'),
+    modeAccuse: $('mode-accuse'),
+    coins: $('coins'),
+    panLeft: $('pan-left'),
+    panRight: $('pan-right'),
+    leftCoins: $('left-coins'),
+    rightCoins: $('right-coins'),
+    weighBtn: $('weigh-btn'),
+    clearBtn: $('clear-btn'),
+    resetBtn: $('reset-btn'),
+    history: $('history'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | clearing | over
+  var levelIndex = 0;
+  var coinCount = 3;
+  var fakeIndex = 0;       // 0-based 假币位置
+  var placement = [];      // 0 未放 / 1 左盘 / 2 右盘
+  var mode = 'place';      // place | accuse
+  var weighCount = 0;
+  var wrongAccuse = 0;
+  var totalScore = 0;
+  var history = [];        // { left:[...], right:[...], result:'left'|'right'|'balance' }
+  var coinEls = [];
+  var levelTimer = null;
+  var audioCtx = null;
+  var best = 0;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(f0, f1, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 界面更新 =====
+  function curLevel() {
+    return LEVELS[levelIndex];
+  }
+
+  function updateHud() {
+    els.levelLabel.textContent = (levelIndex + 1) + '/' + LEVELS.length;
+    els.weighLabel.textContent = weighCount;
+    els.scoreLabel.textContent = totalScore;
+    els.bestLabel.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function statusForLevel() {
+    var lv = curLevel();
+    setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · <b>' + lv.n + '</b> 枚硬币中有 1 枚偏轻的假币 · 最少 <b>' + lv.opt + '</b> 次称量可找出');
+  }
+
+  function buildCoins() {
+    els.coins.innerHTML = '';
+    coinEls = [];
+    for (var i = 0; i < coinCount; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'coin';
+      btn.setAttribute('data-index', String(i));
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = String(i + 1);
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '';
+      btn.appendChild(num);
+      btn.appendChild(tag);
+      (function (idx) {
+        btn.addEventListener('click', function () {
+          if (this.blur) this.blur();
+          onCoinClick(idx);
+        });
+      })(i);
+      els.coins.appendChild(btn);
+      coinEls.push({ root: btn, tag: tag });
+    }
+  }
+
+  function renderCoins() {
+    for (var i = 0; i < coinCount; i++) {
+      var p = placement[i];
+      var c = coinEls[i];
+      c.root.classList.toggle('left', p === 1);
+      c.root.classList.toggle('right', p === 2);
+      c.tag.textContent = p === 1 ? '左盘' : (p === 2 ? '右盘' : '');
+    }
+  }
+
+  function renderPans() {
+    var left = [];
+    var right = [];
+    for (var i = 0; i < coinCount; i++) {
+      if (placement[i] === 1) left.push(i + 1);
+      if (placement[i] === 2) right.push(i + 1);
+    }
+    els.leftCoins.textContent = left.length ? left.join('、') : '—';
+    els.rightCoins.textContent = right.length ? right.join('、') : '—';
+    return { left: left, right: right };
+  }
+
+  function renderMode() {
+    els.modePlace.classList.toggle('active', mode === 'place');
+    els.modeAccuse.classList.toggle('active', mode === 'accuse');
+  }
+
+  function renderHistory() {
+    var html = '<span class="h-title">称量记录</span><br>';
+    if (!history.length) {
+      html += '<span class="h-line">还没有称过。</span>';
+    } else {
+      for (var i = 0; i < history.length; i++) {
+        var h = history[i];
+        var resText = h.result === 'left' ? '左盘轻 ↑' : (h.result === 'right' ? '右盘轻 ↑' : '平衡 ＝');
+        html += '<span class="h-line">第 ' + (i + 1) + ' 次：左 [' + h.left.join(',') + '] ｜ 右 [' + h.right.join(',') + '] → <b>' + resText + '</b></span><br>';
+      }
+    }
+    els.history.innerHTML = html;
+  }
+
+  function resetPanTilt() {
+    els.panLeft.classList.remove('up', 'down');
+    els.panRight.classList.remove('up', 'down');
+  }
+
+  // ===== 操作 =====
+  function onCoinClick(i) {
+    if (phase !== 'playing') return;
+    if (mode === 'place') {
+      placement[i] = (placement[i] + 1) % 3; // 0→1→2→0
+      playTone(560 + placement[i] * 90, 620 + placement[i] * 90, 0.05, 0.035, 'sine');
+      resetPanTilt();
+      renderCoins();
+      renderPans();
+      setStatus('第 <b>' + (levelIndex + 1) + '</b> 关 · 放好硬币后点「⚖ 称一称」；点硬币可循环切换 左盘 / 右盘 / 未放');
+    } else {
+      accuse(i);
+    }
+  }
+
+  function weigh() {
+    if (phase !== 'playing') return;
+    var pans = renderPans();
+    if (!pans.left.length || !pans.right.length) {
+      playTone(180, 140, 0.18, 0.06, 'square');
+      setStatus('两边秤盘都要至少放 1 枚硬币才能称量哦', 'warn');
+      return;
+    }
+    var leftSum = 0;
+    var rightSum = 0;
+    for (var i = 0; i < coinCount; i++) {
+      var w = (i === fakeIndex) ? FAKE_W : REAL_W;
+      if (placement[i] === 1) leftSum += w;
+      if (placement[i] === 2) rightSum += w;
+    }
+    var result;
+    if (leftSum < rightSum) result = 'left';
+    else if (rightSum < leftSum) result = 'right';
+    else result = 'balance';
+
+    weighCount += 1;
+    history.push({ left: pans.left.slice(), right: pans.right.slice(), result: result });
+    updateHud();
+    renderHistory();
+
+    resetPanTilt();
+    if (result === 'left') {
+      els.panLeft.classList.add('up');
+      els.panRight.classList.add('down');
+    } else if (result === 'right') {
+      els.panRight.classList.add('up');
+      els.panLeft.classList.add('down');
+    }
+
+    playTone(330, 300, 0.16, 0.05, 'triangle');
+    var tip = '<br>调整秤盘继续称量，或切到「② 指认假币」点出答案';
+    if (result === 'left') {
+      setStatus('天平结果：<b>左盘更轻</b> ↑ —— 假币就在左盘里！' + tip, 'ok');
+    } else if (result === 'right') {
+      setStatus('天平结果：<b>右盘更轻</b> ↑ —— 假币就在右盘里！' + tip, 'ok');
+    } else {
+      setStatus('天平结果：<b>两边平衡</b> —— 假币不在秤盘上！' + tip, 'ok');
+    }
+  }
+
+  function accuse(i) {
+    if (phase !== 'playing') return;
+    if (weighCount <= 0) {
+      playTone(180, 140, 0.18, 0.06, 'square');
+      setStatus('还没称过呢！先至少称 1 次再指认吧', 'warn');
+      return;
+    }
+    if (i === fakeIndex) {
+      var lv = curLevel();
+      var extra = Math.max(0, weighCount - lv.opt);
+      var gain = Math.max(MIN_SCORE, BASE_SCORE - extra * EXTRA_WEIGH_PENALTY - wrongAccuse * WRONG_ACCUSE_PENALTY);
+      totalScore += gain;
+      phase = 'clearing';
+      updateHud();
+      setStatus('答对了！<b>' + (i + 1) + ' 号</b>就是那枚偏轻的假币 · 本关用了 ' + weighCount + ' 次称量（最少 ' + lv.opt + ' 次），得 <b>+' + gain + ' 分</b>', 'ok');
+      playTone(660, 880, 0.14, 0.06, 'sine');
+      setTimeout(function () {
+        playTone(880, 1180, 0.18, 0.06, 'sine');
+      }, 130);
+      clearTimeout(levelTimer);
+      levelTimer = setTimeout(function () {
+        if (levelIndex + 1 < LEVELS.length) {
+          levelIndex += 1;
+          startLevel();
+        } else {
+          finishGame();
+        }
+      }, 1150);
+    } else {
+      wrongAccuse += 1;
+      playTone(200, 130, 0.24, 0.07, 'square');
+      setStatus('<b>' + (i + 1) + ' 号</b>不是假币，它和真币一样重……再想想（指认错误 −' + WRONG_ACCUSE_PENALTY + ' 分，已错 ' + wrongAccuse + ' 次）', 'warn');
+    }
+  }
+
+  function clearPans() {
+    if (phase !== 'playing') return;
+    for (var i = 0; i < coinCount; i++) placement[i] = 0;
+    resetPanTilt();
+    renderCoins();
+    renderPans();
+    setStatus('已清空秤盘，重新摆放吧');
+  }
+
+  function startLevel() {
+    var lv = curLevel();
+    phase = 'playing';
+    coinCount = lv.n;
+    fakeIndex = Math.floor(Math.random() * coinCount);
+    placement = [];
+    for (var i = 0; i < coinCount; i++) placement.push(0);
+    mode = 'place';
+    weighCount = 0;
+    wrongAccuse = 0;
+    history = [];
+    resetPanTilt();
+    renderMode();
+    buildCoins();
+    renderCoins();
+    renderPans();
+    renderHistory();
+    updateHud();
+    statusForLevel();
+  }
+
+  function startGame() {
+    clearTimeout(levelTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    levelIndex = 0;
+    totalScore = 0;
+    els.overlay.hidden = true;
+    startLevel();
+  }
+
+  function finishGame() {
+    phase = 'over';
+    var isNewBest = totalScore > best;
+    if (isNewBest) {
+      best = totalScore;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('五关全部通过！总分 ' + totalScore + ' 分', 'ok');
+    playTone(660, 990, 0.2, 0.06, 'sine');
+
+    var finalScore = totalScore;
+    var bestNow = best;
+
+    els.overlayIcon.textContent = isNewBest ? '🏆' : '⚖️';
+    els.overlayTitle.textContent = isNewBest ? '新纪录！' : '全部通关！';
+    els.overlayDesc.textContent = isNewBest
+      ? '太厉害了，每关都用最少的称量次数找出了假币，刷新了最佳总分！'
+      : '五枚假币全部落网！学会把硬币分成三组来称，就能用最少的次数找出假币，拿更高分。';
+    els.overlayStats.innerHTML =
+      '<div class="big">' + finalScore + ' <small>分</small></div>' +
+      '<div>五关全通 · 历史最佳 ' + bestNow + ' 分</div>';
+    els.overlayStats.hidden = false;
+    els.overlayBtn.textContent = '再玩一次';
+    els.overlay.hidden = false;
+  }
+
+  // ===== 事件绑定 =====
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.modePlace.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    mode = 'place';
+    renderMode();
+    setStatus('当前模式：<b>放上秤盘</b> · 点硬币循环切换 左盘 / 右盘 / 未放');
+  });
+
+  els.modeAccuse.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    mode = 'accuse';
+    renderMode();
+    setStatus('当前模式：<b>指认假币</b> · 点你认为偏轻的那枚硬币（指认错误会扣分）', 'warn');
+  });
+
+  els.weighBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    weigh();
+  });
+
+  els.clearBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    clearPans();
+  });
+
+  els.resetBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing' && phase !== 'clearing') return;
+    clearTimeout(levelTimer);
+    startLevel();
+  });
+
+  // ===== 初始化 =====
+  updateHud();
+  coinCount = LEVELS[0].n;
+  for (var i0 = 0; i0 < coinCount; i0++) placement.push(0);
+  buildCoins();
+  renderCoins();
+  renderPans();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
