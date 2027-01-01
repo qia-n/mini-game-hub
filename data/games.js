@@ -403,5 +403,15 @@ window.GAME_REGISTRY = [
     icon: '🍂',
     accent: '#8a6a00',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'spring-run',
+    title: '弹簧跑酷',
+    description: '一键跳跃躲障碍，二段跳吃金币，越跑越快！',
+    tags: ['街机', '跑酷', '跳跃'],
+    category: 'arcade',
+    icon: '🏃',
+    accent: '#9a3412',
+    addedAt: '2026-12-28'
   }
 ];

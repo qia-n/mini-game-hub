@@ -138,18 +138,18 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | id | 专栏 | 一句话定位 | 选题标准（必须符合） | 选题方向举例 | 数量 |
 | --- | --- | --- | --- | --- | --- |
 | `versus` | 竞技对战 | 有对手、有比分、有输赢。 | 核心乐趣来自「赢过别人」：直接对战（棋类 / 球拍 / 攻防）或同场竞速（同一道题、同一张盘、同一副牌，比快比准比分数）；规则天然支持 2 人以上，胜负或排名清晰。 | 棋类对战、球拍对打、同题抢答、同盘竞速 | 10 |
-| `arcade` | 街机手感 | 靠操作和反应说话。 | 核心是操作与即时反馈：动作、射击、弹球、跑酷、物理、节奏、反应点击；一局几十秒到几分钟，靠手感、连击与节奏感得分，不靠长线推理。 | 弹球打砖块、躲避跑酷、打地鼠、节奏音游、物理推杆 | 15 |
+| `arcade` | 街机手感 | 靠操作和反应说话。 | 核心是操作与即时反馈：动作、射击、弹球、跑酷、物理、节奏、反应点击；一局几十秒到几分钟，靠手感、连击与节奏感得分，不靠长线推理。 | 弹球打砖块、躲避跑酷、打地鼠、节奏音游、物理推杆 | 16 |
 | `mind` | 成人心智 | 慢下来想，想通了才爽。 | 核心是推理、规划与逻辑：深度解谜、策略规划、逻辑推演，需要停下来想，通常有唯一解或最优解，步数或用时越少越好。 | 推箱子、数独、数织、扫雷、接水管、数字规划 | 10 |
 | `quick` | 速玩 | 几十秒一局，随手来一把。 | **最小补充类**：30–60 秒一局、以感知 / 记忆 / 节奏复现取胜的轻量挑战，既不属于深度解谜，也没有动作手感；只收录确实放不进前三类的小体量玩法，**不滥加**。 | 色感调色、旋律复现、瞬间判断 | 2 |
 
 - 三个主专栏之外的补充类只保留 `quick` 一个；不要因为个别游戏难归类就继续加新专栏，先检查是否真的不符合任一主专栏标准（在 Agent.md 里写明理由才行）。
 - 每日新增：**先随机挑一个专栏**（四个专栏等概率；由定时任务当天随机决定并在汇报中写明所选专栏与理由），再按该专栏的选题标准出题，新游戏必须**同时满足所选专栏标准**且与已有 36+ 款不重复。
-- 现有 39 款归属（`data/games.js` 的 `category` 字段）：
+- 现有 40 款归属（`data/games.js` 的 `category` 字段）：
 
 | 专栏 | 游戏（slug） |
 | --- | --- |
 | 竞技对战 `versus`（11） | `connect-four`、`reversi`、`pong-duel`、`speed-math`、`color-trap`、`schulte-grid`、`word-search`、`memory-flip`、`twenty-four`、`code-breaker`、`darts-duel` |
-| 街机手感 `arcade`（15） | `neon-breaker`、`whack-a-mole`、`snake-classic`、`tetris`、`pixel-bird`、`tower-stack`、`fruit-catcher`、`stone-skipping`、`bubble-shooter`、`rhythm-tap`、`star-shooter`、`jump-jump`、`mini-golf`、`highway-rush`、`leaf-slash` |
+| 街机手感 `arcade`（16） | `neon-breaker`、`whack-a-mole`、`snake-classic`、`tetris`、`pixel-bird`、`tower-stack`、`fruit-catcher`、`stone-skipping`、`bubble-shooter`、`rhythm-tap`、`star-shooter`、`jump-jump`、`mini-golf`、`highway-rush`、`leaf-slash`、`spring-run` |
 | 成人心智 `mind`（11） | `lights-out`、`merge-2048`、`maze-quest`、`sokoban`、`slide-puzzle`、`minesweeper`、`tower-of-hanoi`、`mini-sudoku`、`nonogram`、`pipe-connect`、`ice-slide` |
 | 速玩 `quick`（2） | `chroma-lab`、`simon-says` |
 
@@ -200,6 +200,7 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | 37 | ice-slide | 冰面滑行 | 益智 / 规划：Canvas 冰面惯性滑行解谜，小企鹅沿方向一滑到底、撞石头或边界才停，途经冰洞即过关；随机生成 5 关（6×6 → 8×8）并用 BFS 校验有解并给出最优步数，按步数差计分（最优 100 分，每多 1 步 −15，最低 30），记录总分最佳 | `games/ice-slide/` | 2026-12-27 |
 | 38 | darts-duel | 飞镖对决 | 竞技 / 精准：Canvas 标准 20 分区飞镖靶 301 分减分赛，两次点击分别锁定横 / 纵瞄准线（桌面端空格亦可），双倍 / 三倍 / 红心按真实靶环比例计分，爆镖本回合分数作废，电脑按剩余分数智能选点并带高斯误差（三倍 20 / 双倍收尾 / 红心），先恰好归零者胜，记录胜负战绩 | `games/darts-duel/` | 2026-12-28 |
 | 39 | leaf-slash | 一刀斩叶 | 街机 / 切击：Canvas 滑切玩法，落叶与石头从下方抛起，按住拖动划出刀光（线段-圆扫过判定）斩开落叶，绿叶 +10 / 金叶 +30，0.5 秒内连续斩击累计连斩、每 3 连斩 +30，切中石头 −1 命（共 3 命），生成间隔 1.05→0.48s、石头概率 7%→23%，记录得分与最高连斩 | `games/leaf-slash/` | 2026-12-28 |
+| 40 | spring-run | 弹簧跑酷 | 街机 / 跑酷：Canvas 横版自动奔跑跳跃，空格 / 点击起跳（初速 560、重力 1700，跳高约 92px）并可二段跳，跳过木桩 / 尖刺 / 高木桩，拾取拱形金币每枚 +10，速度 240→560 px/s 递增且障碍间距按速度放大保证可过，距离每 10px 记 1 米，撞障碍即结束，记录最佳得分 | `games/spring-run/` | 2026-12-28 |
 
 ## 6. 每日新增游戏标准流程（SOP）
 
@@ -266,13 +267,13 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 | 项目 | 状态 |
 | --- | --- |
 | 阶段 | 每日循环运行中（骨架 / 注册表 / 校验脚本 / 文档 / GitHub 推送 / Pages 托管均已就绪） |
-| 分类体系 | 2026-12-27 建立：竞技对战（11）、街机手感（15）、成人心智（11）、速玩（2），定义见 `data/categories.js` 与第 4.5 节；定时任务改为每天随机挑一个专栏出题 |
+| 分类体系 | 2026-12-27 建立：竞技对战（11）、街机手感（16）、成人心智（11）、速玩（2），定义见 `data/categories.js` 与第 4.5 节；定时任务改为每天随机挑一个专栏出题 |
 | 首页结构 | 2026-12-27 重构为三段式：顶部导航 + 简介 + 四专栏入口 / 按专栏分区（各最新 4 款 + 看全部入口）+ 搜索筛选 / 页脚真实链接；新增专栏页 `category.html?c=<id>` |
 | 聚合页视觉 | 2026-12-27 定稿为方案 D「手绘笔记本风」（点阵纸、手写字体、歪纸片卡 + 胶带、荧光笔高亮），规范见第 4 节；四专栏用 `--marker / --tape / --tone` 与边框形态区分基调 |
-| 游戏页主题 | 2026-12-27 起全部游戏页（39 款）统一注入 `assets/css/doodle-game-theme.css`（`scripts/apply-game-theme.js`），`validate-games.js` 强制校验注入块 |
-| 已集成游戏数 | 39 |
+| 游戏页主题 | 2026-12-27 起全部游戏页（40 款）统一注入 `assets/css/doodle-game-theme.css`（`scripts/apply-game-theme.js`），`validate-games.js` 强制校验注入块 |
+| 已集成游戏数 | 40 |
 | 最近更新 | 2026-12-28 |
-| 最近新增游戏 | 一刀斩叶（`leaf-slash`，2026-12-28，街机手感专栏） |
+| 最近新增游戏 | 弹簧跑酷（`spring-run`，2026-12-28，街机手感专栏） |
 | GitHub 远端 | 已配置：`origin` → <https://github.com/qia-n/mini-game-hub.git>（`main` 分支） |
 | GitHub Pages | 已开启：`main` / `/ (root)`，线上地址 <https://qia-n.github.io/mini-game-hub/> |
 | 每日定时任务 | 已创建：每天 06:00（Asia/Shanghai），首次执行 2026-12-26 06:00 |
@@ -323,7 +324,7 @@ emoji 图标或装饰（空状态图标、搜索图标、按钮图标）；霓�
 **不适合 / 暂不做联机的游戏及原因**（保持纯单人，不要硬改）：
 
 - **单人闯关 / 关卡解谜类**：`sokoban`、`tower-of-hanoi`、`maze-quest`、`mini-golf`、`stone-skipping`、`nonogram`、`mini-sudoku`、`pipe-connect`、`slide-puzzle`、`ice-slide` —— 核心是「一个人慢慢想」，多人同时操作没有对抗点或同步点，强行联机只会互相干扰。
-- **单人手感 / 跑分挑战类**：`snake-classic`、`tetris`、`merge-2048`、`pixel-bird`、`jump-jump`、`fruit-catcher`、`star-shooter`、`neon-breaker`、`bubble-shooter`、`tower-stack`、`whack-a-mole`、`rhythm-tap`、`color-trap`、`chroma-lab`、`minesweeper`、`code-breaker`、`twenty-four`、`simon-says`、`leaf-slash` —— 各自独立计时跑分，改成多人需要重写核心循环（实时同步 / 帧同步），投入与收益不匹配，暂保留单人。
+- **单人手感 / 跑分挑战类**：`snake-classic`、`tetris`、`merge-2048`、`pixel-bird`、`jump-jump`、`fruit-catcher`、`star-shooter`、`neon-breaker`、`bubble-shooter`、`tower-stack`、`whack-a-mole`、`rhythm-tap`、`color-trap`、`chroma-lab`、`minesweeper`、`code-breaker`、`twenty-four`、`simon-says`、`leaf-slash`、`spring-run` —— 各自独立计时跑分，改成多人需要重写核心循环（实时同步 / 帧同步），投入与收益不匹配，暂保留单人。
 - **纯双人棋类 / 双人物理对战**：`reversi`（黑白棋，规则只有两方）、`pong-duel`（双人球拍物理）、`darts-duel`（飞镖 301 减分赛，轮流回合的精准瞄准对战，多人需共享同一块靶面的实时瞄准同步，本期保持单人对战电脑）—— 棋类扩到 3+ 会改变博弈规则，物理对战扩到 3+ 需重做操控与碰撞，本期不做，保持单人。
 
 ### 10.3 架构
