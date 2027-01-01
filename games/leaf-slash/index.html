@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>一刀斩叶 · 小游戏聚合页</title>
+<style>
+  :root {
+    --bg: #fffdf4;
+    --card: #ffffff;
+    --border: #2b2b2b;
+    --text: #2b2b2b;
+    --dim: #6b6558;
+    --radius: 14px;
+    --marker: #ffe066;
+    --pink: #ffd6e0;
+    --ink: #2b2b2b;
+    --ok: #1f7a3d;
+    --warn: #b23a26;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 20px 18px 36px;
+  }
+
+  /* 返回链接 */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: background 0.15s;
+  }
+
+  .back:hover { background: var(--marker); }
+
+  /* 头部 */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 14px;
+  }
+
+  .title {
+    display: inline-block;
+    margin: 0;
+    padding: 0 5px;
+    font-size: clamp(24px, 4.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    transform: rotate(-1deg);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .best {
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dim);
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .best strong {
+    color: var(--ink);
+    font-size: 15px;
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 计分栏 */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.4;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-item strong {
+    font-size: 20px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item.chain strong { color: #b23a26; }
+  .hud-item.life strong { color: #1f7a3d; }
+
+  .status {
+    max-width: 420px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--dim);
+    min-height: 38px;
+  }
+
+  .status b { color: var(--ink); }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .status.warn { color: var(--warn); font-weight: 700; }
+
+  /* 画布外框 */
+  .stage {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px;
+    background: #fffdf4;
+    box-shadow: 4px 4px 0 var(--ink);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+  }
+
+  .actions {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .ghost {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
+  }
+
+  .ghost:hover { background: var(--pink); }
+
+  .ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .hint {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 主按钮 */
+  .primary {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px;
+    background: var(--marker);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s, box-shadow 0.1s;
+  }
+
+  .primary:hover { background: #fff7cc; }
+
+  .primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 遮罩面板 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 253, 244, 0.9);
+  }
+
+  .overlay[hidden] { display: none; }
+
+  .panel {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 24px 24px;
+    border: 2.5px solid var(--ink);
+    border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 62px;
+    height: 18px;
+    background: rgba(255, 224, 102, 0.82);
+    transform: translateX(-50%) rotate(-2.5deg);
+    border-left: 1px dashed rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  .panel-icon {
+    font-size: 46px;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .panel-title {
+    margin: 10px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #555046;
+    line-height: 1.75;
+  }
+
+  .panel-desc b {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--pink) 62%);
+    padding: 0 2px;
+  }
+
+  .panel-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px;
+    background: #fffdf4;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+
+  .panel-stats[hidden] { display: none; }
+
+  .panel-stats .big {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-stats .big small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 14px 28px; }
+    .hud-item strong { font-size: 18px; }
+    .panel { padding: 24px 18px 20px; }
+  }
+
+/* DOODLE-THEME-START */
+/*
+ * 手绘笔记本主题（游戏页统一样式层）
+ * 本文件由 scripts/apply-game-theme.js 注入到每个 games/<slug>/index.html 的 <style> 末尾，
+ * 规范说明见 Agent.md 第 4 节「视觉与文案规范」。只改视觉，不改玩法逻辑与数值。
+ * 设计要点：暖纸底 + 点阵、墨色 #2b2b2b、手写感字体、歪歪扭扭的墨线边框、硬边投影、荧光笔黄/粉。
+ */
+
+:root {
+  --bg: #fffdf4;
+  --card: #ffffff;
+  --border: #2b2b2b;
+  --text: #2b2b2b;
+  --dim: #6b6558;
+  --radius: 14px;
+}
+
+html, body {
+  background-color: #fffdf4 !important;
+  background-image: radial-gradient(#dcd6c2 1.1px, transparent 1.1px) !important;
+  background-size: 22px 22px !important;
+  color: #2b2b2b !important;
+  font-family: "Comic Sans MS", "Chalkboard SE", "KaiTi", "STKaiti", "楷体", "PingFang SC", cursive !important;
+}
+
+::selection { background: #2b2b2b; color: #fffdf4; }
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid #2b2b2b; outline-offset: 2px; }
+
+/* 返回链接 */
+.back {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 12px 6px / 6px 12px 6px 14px !important;
+  background: #fff !important;
+  color: #2b2b2b !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.back:hover {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 头部 */
+.title {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 5px !important;
+  background: linear-gradient(transparent 62%, #ffe066 62%) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #2b2b2b !important;
+  -webkit-text-fill-color: #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 2px !important;
+  transform: rotate(-1deg);
+}
+
+.subtitle { color: #6b6558 !important; }
+
+.best {
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px !important;
+  background: #fff !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.best strong { color: #2b2b2b !important; }
+
+/* 计分栏 */
+.hud-item {
+  background: #fff !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 6px 14px 5px / 5px 14px 6px 12px !important;
+  color: #6b6558 !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.hud-item strong { color: #2b2b2b !important; }
+
+/* 画布 / 棋盘外框：保留原背景色（部分游戏靠它做画布底色），只换成手绘纸框 */
+.stage {
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 7px 18px 8px / 8px 18px 7px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+}
+
+/* 难度 / 模式切换 */
+.mode-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.mode-btn small { color: #6b6558 !important; opacity: 1 !important; }
+
+.mode-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.mode-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.mode-btn.active small { color: #2b2b2b !important; }
+
+/* 方向键 / 功能键（文字类按键） */
+.dbtn, .pad-btn, .pbtn, .op-btn {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+  font-family: inherit !important;
+}
+
+.dbtn:hover, .pad-btn:hover, .pbtn:hover, .op-btn:hover {
+  background: #fff7cc !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.dbtn:active, .pad-btn:active, .pbtn:active, .op-btn:active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+  transform: translate(1px, 1px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.op-btn.active {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+/* 主按钮 / 次按钮 */
+.primary {
+  background: #ffe066 !important;
+  color: #2b2b2b !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 16px 6px 18px 7px / 7px 18px 6px 16px !important;
+  box-shadow: 4px 4px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  filter: none !important;
+}
+
+.primary:hover { filter: none !important; background: #fff7cc !important; }
+
+.primary:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 #2b2b2b !important;
+}
+
+.primary:disabled { opacity: 0.5 !important; box-shadow: none !important; }
+
+.ghost, .overlay-btn2 {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+  font-weight: 700 !important;
+}
+
+.ghost:hover, .overlay-btn2:hover {
+  background: #ffd6e0 !important;
+  color: #2b2b2b !important;
+  border-color: #2b2b2b !important;
+}
+
+.ghost:active, .overlay-btn2:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #2b2b2b !important;
+}
+
+.ghost:disabled { opacity: 0.45 !important; box-shadow: none !important; }
+
+/* 提示文字 */
+.hint { color: #6b6558 !important; }
+
+.status {
+  color: #6b6558 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.status b { color: #2b2b2b !important; }
+.status.ok { color: #1f7a3d !important; }
+.status.warn { color: #b23a26 !important; }
+
+.msg { color: #6b6558 !important; }
+.msg.ok { color: #1f7a3d !important; }
+.msg.warn { color: #b23a26 !important; }
+
+/* 计时条：条本身是填充色，只换颜色不动宽度动画 */
+.timer-bar { background: #ffe066 !important; }
+.timer-bar.low { background: #ff9b8a !important; }
+
+/* 飘字 */
+.float { color: #2b2b2b !important; }
+.float.good { color: #1f7a3d !important; }
+.float.bad { color: #b23a26 !important; }
+
+/* 轻提示 */
+.toast {
+  background: #fff !important;
+  color: #2b2b2b !important;
+  border: 2px solid #2b2b2b !important;
+  border-radius: 12px 5px 12px 6px / 6px 12px 5px 12px !important;
+  box-shadow: 3px 3px 0 #2b2b2b !important;
+}
+
+/* 遮罩与结算 / 开始面板 */
+.overlay {
+  background: rgba(255, 253, 244, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.panel {
+  position: relative !important;
+  background: #fff !important;
+  border: 2.5px solid #2b2b2b !important;
+  border-radius: 20px 8px 22px 9px / 9px 24px 8px 20px !important;
+  box-shadow: 6px 6px 0 #2b2b2b !important;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: rgba(255, 224, 102, 0.82);
+  transform: translateX(-50%) rotate(-2.5deg);
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.panel-icon { transform: rotate(-4deg); }
+
+.panel-title {
+  color: #2b2b2b !important;
+  letter-spacing: 1px !important;
+}
+
+.panel-desc { color: #555046 !important; }
+
+.panel-desc b {
+  color: #2b2b2b !important;
+  background: linear-gradient(transparent 62%, #ffd6e0 62%) !important;
+  padding: 0 2px !important;
+}
+
+.panel-stats {
+  background: #fffdf4 !important;
+  border: 2px dashed #2b2b2b !important;
+  border-radius: 12px 6px 14px 6px / 6px 14px 6px 12px !important;
+  color: #6b6558 !important;
+}
+
+.panel-stats .big { color: #b23a26 !important; }
+.panel-stats .big small { color: #6b6558 !important; }
+/* DOODLE-THEME-END */
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="back" href="../../index.html">← 返回游戏大厅</a>
+
+  <header class="head">
+    <div>
+      <h1 class="title">一刀斩叶</h1>
+      <p class="subtitle">挥刀划开飞起的落叶 · 连斩加分 · 小心石头</p>
+    </div>
+    <div class="best">最佳得分<strong id="best-score">0</strong></div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分<strong id="score-label">0</strong></div>
+    <div class="hud-item chain">连斩<strong id="chain-label">0</strong></div>
+    <div class="hud-item life">生命<strong id="lives-label">3</strong></div>
+  </div>
+
+  <div class="status" id="status">点击「开始游戏」，在画面上滑动挥刀斩叶</div>
+
+  <div class="stage">
+    <canvas id="game" width="420" height="560" aria-label="一刀斩叶游戏区域"></canvas>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="ghost" id="restart-btn">↻ 重新开始</button>
+  </div>
+
+  <p class="hint">玩法：落叶和石头会从画面下方抛飞起来。按住鼠标左键拖动（手机上按住手指滑动）划出一道刀光，刀光碰到落叶就能把它一分为二：绿叶 +10 分，金叶 +30 分。只要两次斩击间隔不超过 0.5 秒就会累计连斩，每满 3 连斩额外 +30 分；漏掉落叶或停顿太久连斩会中断。千万别切到灰色的石头，切中石头会扣 1 条生命（共 3 条），切完 3 条命游戏结束。随着时间推移，落叶会抛得更密更快，石头也越来越多！</p>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-icon" id="overlay-icon" aria-hidden="true">🍂</div>
+      <h2 class="panel-title" id="overlay-title">一刀斩叶</h2>
+      <p class="panel-desc" id="overlay-desc">落叶与石头会从画面下方被抛向空中再落下来。你只需要<b>按住并滑动</b>（手机是按住手指滑动，电脑是按住鼠标拖动）画出一道刀光，<b>刀光碰到落叶就能把它斩成两半</b>：绿叶 <b>+10 分</b>，金叶 <b>+30 分</b>。<br>两次斩击间隔不超过 <b>0.5 秒</b>会累计<b>连斩</b>，每满 3 连斩额外 <b>+30 分</b>；漏掉落叶或停顿太久连斩会中断。<br>小心<b>灰色石头</b>！切中石头会扣 1 条生命（共 3 条生命），三条命用完游戏结束。越往后落叶越密越快，石头也越来越多，看看你能斩出多少分！</p>
+      <div class="panel-stats" id="overlay-stats" hidden></div>
+      <button type="button" class="primary" id="overlay-btn">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 参数配置 =====
+  var W = 420;
+  var H = 560;
+  var GRAV = 900;
+  var START_LIVES = 3;
+  var CHAIN_WINDOW = 0.5;   // 连斩有效间隔（秒）
+  var CHAIN_BONUS_EVERY = 3;
+  var CHAIN_BONUS = 30;
+  var SCORE_GREEN = 10;
+  var SCORE_GOLD = 30;
+  var GOLD_CHANCE = 0.16;
+  var SPAWN_INTERVAL_START = 1.05;
+  var SPAWN_INTERVAL_MIN = 0.48;
+  var RAMP_SECONDS = 70;
+  var STONE_BASE = 0.07;
+  var STONE_MAX = 0.23;
+  var TRAIL_LIFE = 0.16;    // 刀光残影存活时间
+  var BEST_KEY = 'leaf-slash-best';
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    scoreLabel: $('score-label'),
+    chainLabel: $('chain-label'),
+    livesLabel: $('lives-label'),
+    bestScore: $('best-score'),
+    status: $('status'),
+    restartBtn: $('restart-btn'),
+    overlay: $('overlay'),
+    overlayIcon: $('overlay-icon'),
+    overlayTitle: $('overlay-title'),
+    overlayDesc: $('overlay-desc'),
+    overlayStats: $('overlay-stats'),
+    overlayBtn: $('overlay-btn')
+  };
+
+  // ===== 游戏状态 =====
+  var phase = 'idle'; // idle | playing | over
+  var objects = [];   // 落叶 / 金叶 / 石头
+  var halves = [];    // 被斩开的半片
+  var sparks = [];    // 碎屑
+  var floats = [];    // 飘字
+  var trail = [];     // 刀光轨迹点 { x, y, t }
+  var score = 0;
+  var chain = 0;
+  var maxChain = 0;
+  var lives = START_LIVES;
+  var leavesSliced = 0;
+  var elapsed = 0;
+  var spawnTimer = 0.4;
+  var comboTimer = 0;
+  var shake = 0;
+  var flash = 0;
+  var best = 0;
+  var lastTime = 0;
+  var overTimer = null;
+  var audioCtx = null;
+  var slicing = false;
+  var lastPoint = null;
+
+  try {
+    best = parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function setupCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ===== 音效（WebAudio 合成，无外部资源） =====
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, vol, type) {
+    if (!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.6), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  // ===== 界面更新 =====
+  function updateHud() {
+    els.scoreLabel.textContent = score;
+    els.chainLabel.textContent = chain;
+    els.livesLabel.textContent = lives;
+    els.bestScore.textContent = best;
+  }
+
+  function setStatus(html, type) {
+    els.status.innerHTML = html;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function addFloat(text, x, y, color) {
+    floats.push({ text: text, x: x, y: y, color: color, life: 0.9, maxLife: 0.9 });
+  }
+
+  // ===== 生成与物理 =====
+  function currentInterval() {
+    var t = Math.min(1, elapsed / RAMP_SECONDS);
+    return SPAWN_INTERVAL_START + (SPAWN_INTERVAL_MIN - SPAWN_INTERVAL_START) * t;
+  }
+
+  function currentStoneChance() {
+    var t = Math.min(1, elapsed / RAMP_SECONDS);
+    return STONE_BASE + (STONE_MAX - STONE_BASE) * t;
+  }
+
+  function spawnObject() {
+    var stoneChance = currentStoneChance();
+    var isStone = Math.random() < stoneChance;
+    var isGold = !isStone && Math.random() < GOLD_CHANCE;
+    var x = rand(52, W - 52);
+    // 朝画面中间偏一点，让落点覆盖中部
+    var vx = rand(-130, 130) + (W / 2 - x) * 0.4;
+    var vy = -rand(780, 900);
+    objects.push({
+      type: isStone ? 'stone' : (isGold ? 'gold' : 'leaf'),
+      x: x,
+      y: H + 36,
+      vx: vx,
+      vy: vy,
+      r: isStone ? 21 : 23,
+      rot: rand(0, Math.PI * 2),
+      vrot: rand(-2.6, 2.6),
+      alive: true
+    });
+  }
+
+  function sliceAt(x, y) {
+    for (var i = 0; i < objects.length; i++) {
+      var o = objects[i];
+      if (!o.alive) continue;
+      var dx = o.x - x;
+      var dy = o.y - y;
+      if (dx * dx + dy * dy <= (o.r + 6) * (o.r + 6)) {
+        hitObject(o);
+      }
+    }
+  }
+
+  // 点到线段距离是否小于阈值（用于刀光扫过判定）
+  function sliceSegment(ax, ay, bx, by) {
+    for (var i = 0; i < objects.length; i++) {
+      var o = objects[i];
+      if (!o.alive) continue;
+      var vx = bx - ax;
+      var vy = by - ay;
+      var wx = o.x - ax;
+      var wy = o.y - ay;
+      var len2 = vx * vx + vy * vy;
+      var t = len2 > 0 ? (wx * vx + wy * vy) / len2 : 0;
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+      var cx = ax + vx * t;
+      var cy = ay + vy * t;
+      var dx = o.x - cx;
+      var dy = o.y - cy;
+      var rr = o.r + 5;
+      if (dx * dx + dy * dy <= rr * rr) {
+        hitObject(o);
+      }
+    }
+  }
+
+  function hitObject(o) {
+    if (!o.alive || phase !== 'playing') return;
+    if (o.type === 'stone') {
+      o.alive = false;
+      lives -= 1;
+      chain = 0;
+      comboTimer = 0;
+      shake = 1;
+      flash = 0.4;
+      addFloat('石头！-1 生命', o.x, o.y - 16, '#b23a26');
+      playTone(120, 0.28, 0.09, 'square');
+      // 石头碎裂小石屑
+      for (var s = 0; s < 10; s++) {
+        var ang = Math.random() * Math.PI * 2;
+        var sp = rand(60, 220);
+        sparks.push({
+          x: o.x, y: o.y,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60,
+          r: rand(1.8, 4), color: '#6b6558', life: rand(0.3, 0.6), maxLife: 0.6
+        });
+      }
+      updateHud();
+      if (lives <= 0) {
+        gameOver();
+      } else {
+        setStatus('切到石头了！还剩 <b>' + lives + '</b> 条生命，小心灰色石头', 'warn');
+      }
+      return;
+    }
+
+    // 斩中落叶
+    o.alive = false;
+    var isGold = o.type === 'gold';
+    var gain = isGold ? SCORE_GOLD : SCORE_GREEN;
+    score += gain;
+    leavesSliced += 1;
+    chain += 1;
+    if (chain > maxChain) maxChain = chain;
+    comboTimer = CHAIN_WINDOW;
+
+    // 半片飞散
+    for (var h = 0; h < 2; h++) {
+      var side = h === 0 ? -1 : 1;
+      halves.push({
+        x: o.x, y: o.y,
+        vx: o.vx * 0.5 + side * rand(70, 150),
+        vy: o.vy * 0.45 - rand(40, 120),
+        rot: o.rot,
+        vrot: o.vrot + side * rand(2, 5),
+        r: o.r,
+        gold: isGold,
+        life: 0.75,
+        maxLife: 0.75
+      });
+    }
+    // 碎屑
+    for (var k = 0; k < 7; k++) {
+      var ang2 = Math.random() * Math.PI * 2;
+      var sp2 = rand(40, 170);
+      sparks.push({
+        x: o.x, y: o.y,
+        vx: Math.cos(ang2) * sp2, vy: Math.sin(ang2) * sp2 - 40,
+        r: rand(1.5, 3.4),
+        color: isGold ? '#d4a017' : '#5a9a3a',
+        life: rand(0.25, 0.5),
+        maxLife: 0.5
+      });
+    }
+
+    if (chain % CHAIN_BONUS_EVERY === 0) {
+      score += CHAIN_BONUS;
+      addFloat('连斩 ×' + chain + ' +' + CHAIN_BONUS, o.x, o.y - 22, '#b23a26');
+      playTone(1180, 0.12, 0.06, 'sine');
+      setStatus('连斩 ×<b>' + chain + '</b>！额外 +' + CHAIN_BONUS + ' 分', 'ok');
+    } else {
+      addFloat('+' + gain, o.x, o.y - 12, isGold ? '#b8860b' : '#2f6b1f');
+      playTone(isGold ? 880 : 640 + Math.min(chain, 6) * 40, 0.06, 0.045, 'triangle');
+      if (chain >= 2) {
+        setStatus('连斩 ×<b>' + chain + '</b> · 别停，继续斩！', 'ok');
+      }
+    }
+    updateHud();
+  }
+
+  // ===== 流程控制 =====
+  function startGame() {
+    clearTimeout(overTimer);
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    phase = 'playing';
+    objects = [];
+    halves = [];
+    sparks = [];
+    floats = [];
+    trail = [];
+    score = 0;
+    chain = 0;
+    maxChain = 0;
+    lives = START_LIVES;
+    leavesSliced = 0;
+    elapsed = 0;
+    spawnTimer = 0.45;
+    comboTimer = 0;
+    shake = 0;
+    flash = 0;
+    slicing = false;
+    lastPoint = null;
+    els.overlay.hidden = true;
+    updateHud();
+    setStatus('按住并滑动，划出刀光斩落叶！绿叶 +10 · 金叶 +30');
+  }
+
+  function gameOver() {
+    phase = 'over';
+    slicing = false;
+    var isNewBest = score > best;
+    if (isNewBest) {
+      best = score;
+      try {
+        window.localStorage.setItem(BEST_KEY, String(best));
+      } catch (e) {}
+    }
+    updateHud();
+    setStatus('生命耗尽，本局得分 ' + score + ' 分', 'warn');
+    playTone(180, 0.4, 0.08, 'sawtooth');
+
+    var finalScore = score;
+    var finalLeaves = leavesSliced;
+    var finalChain = maxChain;
+    var bestNow = best;
+
+    clearTimeout(overTimer);
+    overTimer = setTimeout(function () {
+      els.overlayIcon.textContent = isNewBest ? '🏆' : '🍂';
+      els.overlayTitle.textContent = isNewBest ? '新纪录！' : '游戏结束';
+      els.overlayDesc.textContent = isNewBest
+        ? '太厉害了，你刷新了最佳得分！刀光再快一点还能更高。'
+        : '手速不错！尽量一口气多斩几片叶子攒连斩，看到灰色石头就果断收刀。';
+      els.overlayStats.innerHTML =
+        '<div class="big">' + finalScore + ' <small>分</small></div>' +
+        '<div>斩叶 ' + finalLeaves + ' 片 · 最高连斩 ×' + finalChain + ' · 历史最佳 ' + bestNow + ' 分</div>';
+      els.overlayStats.hidden = false;
+      els.overlayBtn.textContent = '再来一局';
+      els.overlay.hidden = false;
+    }, 520);
+  }
+
+  // ===== 更新 =====
+  function update(dt) {
+    // 特效类
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      var sp = sparks[i];
+      sp.vy += GRAV * 0.6 * dt;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) sparks.splice(i, 1);
+    }
+    for (var h = halves.length - 1; h >= 0; h--) {
+      var hf = halves[h];
+      hf.vy += GRAV * 0.75 * dt;
+      hf.x += hf.vx * dt;
+      hf.y += hf.vy * dt;
+      hf.rot += hf.vrot * dt;
+      hf.life -= dt;
+      if (hf.life <= 0) halves.splice(h, 1);
+    }
+    for (var f = floats.length - 1; f >= 0; f--) {
+      floats[f].life -= dt;
+      if (floats[f].life <= 0) floats.splice(f, 1);
+    }
+    if (shake > 0) {
+      shake -= dt * 2.4;
+      if (shake < 0) shake = 0;
+    }
+    if (flash > 0) {
+      flash -= dt * 1.8;
+      if (flash < 0) flash = 0;
+    }
+    // 刀光残影
+    var nowMs = performance.now();
+    for (var t = trail.length - 1; t >= 0; t--) {
+      if (nowMs - trail[t].t > TRAIL_LIFE * 1000) trail.splice(t, 1);
+    }
+
+    if (phase !== 'playing') return;
+
+    elapsed += dt;
+
+    // 连斩计时
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0 && chain > 0) {
+        chain = 0;
+        updateHud();
+        if (lives > 0) setStatus('连斩中断了，重新开始累计吧');
+      }
+    }
+
+    // 生成
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTimer = currentInterval();
+      spawnObject();
+      // 25 秒后偶尔一次抛两片
+      if (elapsed > 25 && Math.random() < 0.28) spawnObject();
+    }
+
+    // 物体运动
+    for (var o = objects.length - 1; o >= 0; o--) {
+      var ob = objects[o];
+      if (!ob.alive) {
+        objects.splice(o, 1);
+        continue;
+      }
+      ob.vy += GRAV * dt;
+      ob.x += ob.vx * dt;
+      ob.y += ob.vy * dt;
+      ob.rot += ob.vrot * dt;
+      if (ob.y - ob.r > H + 50 || ob.x < -90 || ob.x > W + 90) {
+        // 落叶漏掉：连斩中断
+        if (ob.type !== 'stone' && chain > 0) {
+          chain = 0;
+          comboTimer = 0;
+          updateHud();
+        }
+        objects.splice(o, 1);
+      }
+    }
+  }
+
+  // ===== 绘制 =====
+  function drawLeafShape(x, y, r, rot, gold, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    // 叶子轮廓
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.bezierCurveTo(r * 0.95, -r * 0.55, r * 0.9, r * 0.5, 0, r);
+    ctx.bezierCurveTo(-r * 0.9, r * 0.5, -r * 0.95, -r * 0.55, 0, -r);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, -r, 0, r);
+    if (gold) {
+      g.addColorStop(0, '#f6d365');
+      g.addColorStop(1, '#c98a12');
+    } else {
+      g.addColorStop(0, '#8bc34a');
+      g.addColorStop(1, '#4d7c1f');
+    }
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = gold ? '#8a6a00' : '#2f5a12';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // 叶脉
+    ctx.strokeStyle = gold ? 'rgba(138, 106, 0, 0.65)' : 'rgba(47, 90, 18, 0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.82);
+    ctx.lineTo(0, r * 0.86);
+    ctx.stroke();
+    // 叶柄
+    ctx.beginPath();
+    ctx.moveTo(0, r);
+    ctx.lineTo(0, r + r * 0.24);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHalf(hf) {
+    var alpha = Math.max(0, hf.life / hf.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(hf.x, hf.y);
+    ctx.rotate(hf.rot);
+    // 半片叶子
+    ctx.beginPath();
+    ctx.moveTo(0, -hf.r);
+    ctx.bezierCurveTo(hf.r * 0.95, -hf.r * 0.55, hf.r * 0.9, hf.r * 0.5, 0, hf.r);
+    ctx.closePath();
+    ctx.fillStyle = hf.gold ? '#e2b233' : '#6da832';
+    ctx.fill();
+    ctx.strokeStyle = hf.gold ? '#8a6a00' : '#2f5a12';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStone(x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    var pts = 7;
+    for (var i = 0; i < pts; i++) {
+      var ang = (i / pts) * Math.PI * 2;
+      var rr = r * (i % 2 === 0 ? 1 : 0.82);
+      var px = Math.cos(ang) * rr;
+      var py = Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, -r, 0, r);
+    g.addColorStop(0, '#a8a29a');
+    g.addColorStop(1, '#6b6558');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#3d3931';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    // 石纹
+    ctx.strokeStyle = 'rgba(61, 57, 49, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.35, -r * 0.1);
+    ctx.lineTo(0, r * 0.1);
+    ctx.lineTo(r * 0.3, -r * 0.15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#fffdf4');
+    g.addColorStop(0.6, '#fdf6e3');
+    g.addColorStop(1, '#f6ecd4');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // 点阵纸纹理
+    ctx.fillStyle = 'rgba(196, 186, 160, 0.55)';
+    for (var y = 18; y < H; y += 24) {
+      for (var x = 18; x < W; x += 24) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // 底部草线
+    ctx.strokeStyle = 'rgba(77, 124, 31, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, H - 26);
+    for (var gx = 0; gx <= W; gx += 20) {
+      ctx.quadraticCurveTo(gx + 10, H - 38, gx + 20, H - 26);
+    }
+    ctx.stroke();
+  }
+
+  function drawTrail() {
+    if (trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // 外层白描边
+    ctx.strokeStyle = 'rgba(255, 253, 244, 0.85)';
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    for (var i = 0; i < trail.length; i++) {
+      if (i === 0) ctx.moveTo(trail[i].x, trail[i].y);
+      else ctx.lineTo(trail[i].x, trail[i].y);
+    }
+    ctx.stroke();
+    // 内层墨线
+    ctx.strokeStyle = 'rgba(43, 43, 43, 0.9)';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    for (var j = 0; j < trail.length; j++) {
+      if (j === 0) ctx.moveTo(trail[j].x, trail[j].y);
+      else ctx.lineTo(trail[j].x, trail[j].y);
+    }
+    ctx.stroke();
+    // 刀尖亮点
+    var tip = trail[trail.length - 1];
+    ctx.fillStyle = '#2b2b2b';
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate(rand(-1, 1) * shake * 6, rand(-1, 1) * shake * 6);
+    }
+
+    drawBackground();
+
+    // 半片
+    for (var h = 0; h < halves.length; h++) drawHalf(halves[h]);
+
+    // 物体
+    for (var i = 0; i < objects.length; i++) {
+      var o = objects[i];
+      if (!o.alive) continue;
+      if (o.type === 'stone') {
+        drawStone(o.x, o.y, o.r, o.rot);
+      } else {
+        drawLeafShape(o.x, o.y, o.r, o.rot, o.type === 'gold', 1);
+      }
+    }
+
+    // 碎屑
+    for (var s = 0; s < sparks.length; s++) {
+      var sp = sparks[s];
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    drawTrail();
+
+    // 飘字
+    for (var f = 0; f < floats.length; f++) {
+      var ft = floats[f];
+      var tt = 1 - ft.life / ft.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.font = '700 20px "Comic Sans MS", "KaiTi", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255, 253, 244, 0.92)';
+      ctx.strokeText(ft.text, ft.x, ft.y - tt * 28);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y - tt * 28);
+      ctx.restore();
+    }
+
+    // 切中石头红闪
+    if (flash > 0) {
+      ctx.fillStyle = 'rgba(178, 58, 38, ' + (flash * 0.35).toFixed(3) + ')';
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.05) dt = 0.05;
+    update(dt);
+    draw();
+    window.requestAnimationFrame(loop);
+  }
+
+  // ===== 输入控制 =====
+  function canvasPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: (e.clientX - rect.left) / rect.width * W,
+      y: (e.clientY - rect.top) / rect.height * H
+    };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    if (phase !== 'playing') return;
+    var p = canvasPos(e);
+    if (!p) return;
+    slicing = true;
+    lastPoint = p;
+    trail.push({ x: p.x, y: p.y, t: performance.now() });
+    sliceAt(p.x, p.y);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!slicing || phase !== 'playing') return;
+    var p = canvasPos(e);
+    if (!p || !lastPoint) return;
+    trail.push({ x: p.x, y: p.y, t: performance.now() });
+    sliceSegment(lastPoint.x, lastPoint.y, p.x, p.y);
+    lastPoint = p;
+  });
+
+  function endSlice(e) {
+    slicing = false;
+    lastPoint = null;
+  }
+
+  canvas.addEventListener('pointerup', endSlice);
+  canvas.addEventListener('pointercancel', endSlice);
+  canvas.addEventListener('pointerleave', endSlice);
+
+  els.overlayBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    startGame();
+  });
+
+  els.restartBtn.addEventListener('click', function () {
+    if (this.blur) this.blur();
+    if (phase !== 'playing') return;
+    startGame();
+  });
+
+  // ===== 初始化 =====
+  setupCanvas();
+  updateHud();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

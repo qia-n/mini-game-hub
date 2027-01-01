@@ -393,5 +393,15 @@ window.GAME_REGISTRY = [
     icon: '🏆',
     accent: '#be123c',
     addedAt: '2026-12-28'
+  },
+  {
+    slug: 'leaf-slash',
+    title: '一刀斩叶',
+    description: '滑动挥刀斩落叶，连斩加分，小心石头！',
+    tags: ['街机', '反应', '切击'],
+    category: 'arcade',
+    icon: '🍂',
+    accent: '#8a6a00',
+    addedAt: '2026-12-28'
   }
 ];
